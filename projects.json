@@ -1,5 +1,20 @@
 [
   {
+    "codename": "beggar-king",
+    "name": "거지왕 김춘삼",
+    "summary": "폐품을 주워 팔고 도깨비 경매장에서 한몫 잡는 생존 경제 게임",
+    "pitch": "빈털터리 김춘삼이 되어 골목과 고물상을 뒤지며 폐품을 모으고, 가방에 알뜰하게 채워 중고 거래로 팔아요. 밤이면 열리는 도깨비 경매장에서 수상한 물건에 입찰해 대박을 노리고, 빚을 갚으며 거지왕으로 성장해 가요.",
+    "status": "개발 중",
+    "created": "2026-11-30",
+    "updated": "2026-11-30",
+    "version": "",
+    "developer": "kazestory7-lab",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": ""
+  },
+  {
     "codename": "chessroom",
     "name": "체스룸",
     "summary": "원목 3D 체스판에서 AI·퍼즐·온라인 랭킹 대국을 즐기는 모바일 체스",

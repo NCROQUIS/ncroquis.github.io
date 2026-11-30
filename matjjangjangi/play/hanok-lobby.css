@@ -20,13 +20,6 @@ body.forest-ui.hanok-ui:not(.in-match){background:#21140e}
 #hanok-lobby-stage .lobby-rank-meter{position:absolute;left:46px;right:0;bottom:5px;height:6px;max-width:84px;overflow:hidden;border-radius:9px;background:#170e09;box-shadow:0 1px #88633e}
 #hanok-lobby-stage .lobby-rank-meter>span{display:block;width:var(--rank-fill,0%);height:100%;border-radius:9px;background:linear-gradient(#fff0b6,#f2b037 65%,#d0821c)}
 #hanok-lobby-stage .header-tools{position:static;display:flex;align-items:center;gap:9px;flex:none}
-#hanok-lobby-stage #lobby-wallet{position:relative;display:flex;align-items:center;width:113px;height:28px;min-height:28px;max-width:none;margin:0;padding:0 16px 0 18px;border:8px solid transparent;border-image:url('./assets/hanok-lobby/wallet-panel.webp') 22 26 fill stretch;border-image-width:10px;border-radius:0;background:none;box-shadow:none;overflow:visible}
-#hanok-lobby-stage #lobby-wallet[hidden]{display:none}
-#hanok-lobby-stage #lobby-wallet .hanok-coin{position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:29px;height:29px;border:0;border-radius:0;background:url('./assets/hanok-lobby/yeopjeon.webp') center/contain no-repeat;box-shadow:none}
-#hanok-lobby-stage #lobby-wallet .hanok-coin:before,#hanok-lobby-stage #lobby-wallet .hanok-coin:after{display:none}
-#hanok-lobby-stage #lobby-coin-count{font-size:min(14px,calc(80px / var(--coin-characters,1)));font-weight:600;letter-spacing:-.045em;line-height:1;white-space:nowrap;color:#fff9ec}
-#hanok-lobby-stage #lobby-coin-add{position:absolute;right:-15px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:44px;min-height:44px;padding:0;border:0;background:none;box-shadow:none}
-#hanok-lobby-stage #lobby-coin-add img{width:28px;height:28px}
 #hanok-lobby-stage #show-options{display:grid;place-items:center;width:36px;height:44px;min-height:44px;padding:0;border:0;background:none;box-shadow:none}
 #hanok-lobby-stage #show-options img{width:35px;height:35px;object-fit:contain}
 #hanok-lobby-stage #lobby{display:flex;flex:1;flex-direction:column;min-height:0;gap:0;margin:0;padding:0;border:0;background:none;box-shadow:none}

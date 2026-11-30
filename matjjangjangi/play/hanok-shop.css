@@ -1,0 +1,104 @@
+/* Approved original artwork. URLs and consumers intentionally share this root. */
+.forest-ui #shop.hanok-shop{container-type:inline-size;color:#fff0cb;background:#30180d url('./assets/hanok-shop/wood-background.webp') center/100% 100% no-repeat;box-shadow:0 8px 30px #0008;--list-dialog-scale:1;font-family:"Jangi Noto Sans KR",sans-serif}
+#shop.hanok-shop *{box-sizing:border-box;min-width:0}
+#shop.hanok-shop .hanok-shop-stage{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;max-height:none;padding:0;gap:0;color:#fff0cb;font:500 14px/1.2 "Jangi Noto Sans KR",sans-serif}
+#shop.hanok-shop .hanok-shop-stage:not([data-sized]){visibility:hidden}
+#shop.hanok-shop .hanok-shop-stage:before{position:absolute;content:'';inset:0 0 auto;height:27%;z-index:-1;pointer-events:none;background:linear-gradient(transparent 60%,#30180d),url('./assets/hanok-shop/header-background.webp') center top/cover}
+#shop.hanok-shop .shop-heading{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr) 113px 28px;align-items:center;flex:none;height:17cqw;min-height:50px;gap:9px;margin:0;padding:3px 8px}
+#shop.hanok-shop .hanok-shop-logo{display:block;width:100%;height:13cqw;max-height:64px;object-fit:contain}
+#shop.hanok-shop .hanok-shop-title{width:100%;height:10cqw;object-fit:contain}
+#shop.hanok-shop .shop-heading .hanok-wallet{margin-inline-end:10px;transform:translateX(-10px)}
+#shop.hanok-shop .hanok-shop-close{display:grid;place-items:center;min-height:44px;width:28px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;font:400 28px/1 sans-serif;color:#ffefc8;text-shadow:0 2px 3px #200900}
+#shop.hanok-shop .shop-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:0;flex:none;height:9cqw;min-height:34px;margin:0 4.5cqw 1.8cqw;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#shop.hanok-shop .shop-tabs:before{content:'';position:absolute;inset:0;z-index:-1;border:4cqw solid transparent;border-image:url('./assets/hanok-shop/tabs-background.webp') 0 62 fill stretch;border-image-width:0 6cqw;pointer-events:none}
+#shop.hanok-shop .shop-tabs button{position:relative;isolation:isolate;min-height:0;height:100%;margin:0;padding:0 3px;border:0;border-radius:0;background:none;box-shadow:none;color:#ffedc3;font:700 clamp(12px,4cqw,18px)/1.2 HanokTitle,serif;text-shadow:0 2px 2px #200900}
+#shop.hanok-shop .shop-tabs button[aria-pressed='true']:before{content:'';position:absolute;inset:-.3cqw -.7cqw;z-index:-1;border:3cqw solid transparent;border-image:url('./assets/hanok-shop/tab-active.webp') 0 80 fill stretch;border-image-width:0 5cqw;pointer-events:none}
+#shop.hanok-shop .shop-content{flex:1;min-height:0;container-type:normal;container-name:none;margin:0;padding:0 4.3cqw 2px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+#shop.hanok-shop .shop-content:has(#shop-skins:not([hidden])){overflow-y:auto}
+#shop.hanok-shop #shop-skins{display:flex;flex-direction:column;height:100%;min-height:0;gap:1cqw}
+#shop.hanok-shop .appearance-preview-panel{position:relative;isolation:isolate;flex:1;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);align-items:stretch;max-height:52cqw;min-height:30cqw;margin:0;padding:2.5cqw 3.8cqw;gap:1.5cqw;border:0;border-radius:0;background:none;box-shadow:none}
+#shop.hanok-shop .appearance-preview-panel:before{content:'';position:absolute;inset:0;z-index:-1;border:6cqw solid transparent;border-image:url('./assets/hanok-shop/preview-frame.webp') 65 fill stretch;border-image-width:6cqw;pointer-events:none}
+#shop.hanok-shop #appearance-preview{position:relative;--board-inset:4%;width:100%;height:100%;min-height:0;max-width:none;max-height:none;aspect-ratio:auto;overflow:hidden;border-radius:2cqw;box-shadow:0 2px 3px #0009}
+#shop.hanok-shop .appearance-preview-grid{inset:auto var(--board-inset) var(--board-inset);height:auto;aspect-ratio:9/10}
+#shop.hanok-shop .grid-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8cqw;margin:0;padding:0;border:0}
+#shop.hanok-shop .grid-choice{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:1.4cqw;min-height:22px;height:6cqw;padding:1px 4px;border:0;border-radius:0;background:none;color:#39240f;font-size:clamp(11px,3.1cqw,14px);line-height:1.2;font-weight:700;white-space:nowrap}
+#shop.hanok-shop .grid-choice:before{content:'';position:absolute;inset:0;z-index:-1;border:2cqw solid transparent;border-image:url('./assets/hanok-shop/engraving-option.webp') 0 25 fill stretch;border-image-width:0 2.8cqw;pointer-events:none}
+#shop.hanok-shop .grid-choice input{appearance:auto;width:13px;height:13px;min-height:0;margin:0;accent-color:#1b583c}
+#shop.hanok-shop .shop-settings{display:grid;grid-template:repeat(2,auto)/minmax(0,1fr);flex:none;min-height:0;max-height:none;gap:1cqw}
+#shop.hanok-shop .shop-settings>.appearance-group{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;margin:0}
+#shop.hanok-shop .appearance-group-heading{position:relative;display:flex;align-items:center;justify-content:flex-start;height:6.2cqw;min-height:20px;gap:.5cqw;margin:0}
+#shop.hanok-shop .hanok-shelf-title{flex:none;width:31%;height:5.9cqw;object-fit:contain;object-position:left}
+#shop.hanok-shop .hanok-shelf-decoration{flex:1;width:30%;height:5cqw;object-fit:fill}
+#shop.hanok-shop .appearance-group-heading h3{font-size:clamp(11px,3.5cqw,16px);color:#fff0cb}
+html[lang='ko'] #shop.hanok-shop .appearance-group-heading h3{position:absolute;width:1px;height:1px;margin:0;padding:0;clip-path:inset(50%);overflow:hidden}
+html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
+#shop.hanok-shop .appearance-nav{display:flex;flex:none;gap:1cqw}
+#shop.hanok-shop .appearance-nav button{display:grid;place-items:center;flex:none;width:6cqw;height:6cqw;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#shop.hanok-shop .appearance-nav button img{display:block;width:100%;height:100%;object-fit:contain}
+#shop.hanok-shop .appearance-choices{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3.6cqw)/4);grid-template-rows:minmax(0,1fr);gap:1.2cqw;height:26cqw;min-height:0;margin:0;padding:.5cqw .3cqw .7cqw;overflow-x:auto;overflow-y:hidden;scroll-padding-inline:.3cqw;scrollbar-width:none}
+#shop.hanok-shop .appearance-choice{position:relative;isolation:isolate;display:grid;grid-template: minmax(0,1fr) auto auto/minmax(0,1fr);align-items:center;justify-items:center;width:100%;height:100%;min-height:0;padding:1.7cqw .6cqw;gap:.7cqw;border:0;border-radius:0;background:none;box-shadow:none;color:#211b0f;font-size:clamp(11px,3.1cqw,14px);line-height:1.2;white-space:nowrap}
+#shop.hanok-shop :is(.appearance-choice,.shop-product):before{content:'';position:absolute;inset:0;z-index:-1;border:3cqw solid transparent;border-image:url('./assets/hanok-shop/product-background.webp') 28 fill stretch;border-image-width:3cqw;border-radius:0;background:none;box-shadow:none;pointer-events:none}
+#shop.hanok-shop :is(.appearance-choice:has(input:checked),.shop-effect-option[aria-pressed='true']):after{content:'';position:absolute;inset:-.4cqw;z-index:2;border:3.7cqw solid transparent;border-image:url('./assets/hanok-shop/product-selected.webp') 35 fill stretch;border-image-width:3.7cqw;border-radius:0;pointer-events:none}
+#shop.hanok-shop .appearance-choice input+span{max-width:100%;font-size:inherit;letter-spacing:-.07em;font-weight:800;white-space:nowrap}
+#shop.hanok-shop .shop-skin-status{margin:0;padding:.4cqw 1cqw;border:1px solid #c6a16f;border-radius:4cqw;background:#e8ccaa;color:#46351e;font-size:clamp(10px,2.55cqw,12px);line-height:1.2}
+#shop.hanok-shop .appearance-choice[data-applied] .shop-skin-status{background:#193d28;color:#fff1ac;border-color:#b7933d;box-shadow:inset 0 0 0 1px #e1b95d;font-size:clamp(10px,2.3cqw,11px)}
+#shop.hanok-shop .shop-skin-price{margin:0;padding:.4cqw .7cqw;border:1px solid #c6a16f;border-radius:4cqw;background:#f3cf98;color:#493018;font-size:clamp(10px,2.6cqw,12px);line-height:1.2}
+#shop.hanok-shop .shop-skin-price:before{width:10px;height:10px;margin-inline-end:3px}
+#shop.hanok-shop .stone-sample{display:flex;align-items:center;justify-content:center;width:12cqw;height:11cqw;max-width:100%;min-height:0;gap:0}
+#shop.hanok-shop .stone-sample .stone:only-child{width:100%;height:100%;max-width:100%;max-height:none;aspect-ratio:1;font-size:6.5cqw;box-shadow:none}
+#shop.hanok-shop .board-sample{display:block;width:10cqw;height:11cqw;max-height:none;aspect-ratio:9/10}
+#shop.hanok-shop .shop-footer{position:relative;display:flex;flex-direction:column;flex:none;align-items:stretch;gap:0;margin:1.4cqw 4.3cqw 2cqw;padding:0}
+#shop.hanok-shop .shop-footer .primary{position:relative;isolation:isolate;width:100%;min-height:44px;height:12.6cqw;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff0b8;font:700 clamp(20px,5.7cqw,28px)/1.2 HanokTitle,serif;text-shadow:0 2px 2px #501300;white-space:normal}
+#shop.hanok-shop .shop-footer .primary:before{position:absolute;content:'';inset:0;z-index:-1;border:5cqw solid transparent;border-image:url('./assets/hanok-shop/apply-button.webp') 0 120 fill stretch;border-image-width:0 11cqw;pointer-events:none}
+#shop.hanok-shop .shop-footer .primary:disabled{opacity:.76;color:#f1dfb6;border:0;background:none;box-shadow:none}
+#shop.hanok-shop #shop-feedback{position:absolute;bottom:100%;left:0;right:0;z-index:5;margin:0 0 4px;padding:5px 7px;border-radius:5px;background:#241306f2;color:#ffedc5;text-align:center;font-size:11px;line-height:1.4;box-shadow:0 1px 5px #0008}
+#shop.hanok-shop #shop-feedback[data-error]{color:#ffd2b0}
+#shop.hanok-shop .shop-products{padding:2cqw 0;gap:3cqw;min-height:0}
+#shop.hanok-shop .shop-product-heading h3{color:#fff1cf;font:700 5cqw/1.3 HanokTitle,serif;margin:0 0 5px}
+#shop.hanok-shop :is(.shop-product-heading p,#shop-refund-debt){color:#eed8ad;font-size:12px;line-height:1.4}
+#shop.hanok-shop .shop-product-list{gap:2.3cqw}
+#shop.hanok-shop .shop-product{position:relative;isolation:isolate;display:grid;grid-template-columns:60px minmax(0,1fr) auto;min-height:100px;gap:10px;margin:0;padding:15px 10px;border:0;border-radius:0;color:#312514;box-shadow:none;background:none}
+#shop.hanok-shop .shop-product-copy{gap:5px}
+#shop.hanok-shop .shop-product-copy>strong{font-size:16px;line-height:1.2}
+#shop.hanok-shop .shop-product-detail{font-size:11px;line-height:1.4;color:#61513c}
+#shop.hanok-shop .shop-coin-quantity{font-size:16px}
+#shop.hanok-shop .shop-coin-art{width:60px;height:60px;background:url('./assets/hanok-lobby/yeopjeon.webp') center/contain no-repeat}
+#shop.hanok-shop .shop-coin-buy{min-height:44px;max-width:110px;padding:6px 10px;border:1px solid #a87425;border-radius:8px;font-size:12px;white-space:normal;background:linear-gradient(#fff0a2,#dda337);color:#4d2a0c}
+#shop.hanok-shop .shop-effect-option{width:100%;grid-template-columns:70px minmax(0,1fr);min-height:112px;padding:14px 16px}
+#shop.hanok-shop .shop-effect-art{width:70px;height:70px;border-radius:8px}
+#shop.hanok-shop .shop-effect-status{max-width:100%;padding:3px 7px;gap:5px;font-size:11px;line-height:1.3}
+#shop.hanok-shop .shop-effect-status[data-priced]:before{width:10px}
+#shop.hanok-shop .shop-products-empty{color:#ffedc3;border-color:#b48c4d;padding:16px;font-size:13px}
+#shop.hanok-shop #shop-claim-test-coins{min-height:44px;font-size:14px}
+#shop.hanok-shop .shop-ad-offer{flex:none;grid-template-columns:32px minmax(0,1fr) auto;margin:0 0 10px;padding:10px;gap:8px;background:#f4dfb6;color:#452b10;border-color:#c59953;border-radius:9px}
+#shop.hanok-shop .shop-ad-icon{width:30px;height:30px}
+#shop.hanok-shop .shop-ad-copy h3{font-size:14px}
+#shop.hanok-shop .shop-ad-copy p{font-size:11px}
+#shop.hanok-shop .shop-ad-badge{font-size:10px}
+#shop.hanok-shop #shop-buy-remove-ads{min-height:44px;padding:6px 8px;font-size:12px}
+#shop.hanok-shop #shop-restore-ads{min-height:30px;font-size:11px}
+#shop.hanok-shop[data-density='compact'] .shop-heading{height:13cqw}
+#shop.hanok-shop[data-density='compact'] .appearance-choices{height:max(72px,20.5cqw)}
+#shop.hanok-shop[data-density='compact'] .appearance-choice{gap:.4cqw;padding:1cqw .6cqw}
+#shop.hanok-shop[data-density='compact'] .stone-sample{height:9.4cqw;width:10cqw}
+#shop.hanok-shop[data-density='compact'] .stone-sample .stone:only-child{font-size:6cqw}
+#shop.hanok-shop[data-density='compact'] .board-sample{height:9.4cqw;width:8.5cqw}
+#shop.hanok-shop[data-density='compact'] .appearance-group-heading{height:5.5cqw}
+#shop.hanok-shop[data-density='compact'] .shop-settings{gap:.5cqw}
+#shop.hanok-shop[data-density='compact'] .appearance-preview-panel{min-height:32cqw}
+#shop.hanok-shop[data-density='compact'] .shop-footer{margin-block:1cqw}
+#shop.hanok-shop[data-density='tight'] .shop-heading{height:12cqw;min-height:44px}
+#shop.hanok-shop[data-density='tight'] .shop-tabs{margin-bottom:1cqw}
+#shop.hanok-shop[data-density='tight'] .appearance-choices{height:max(62px,17.8cqw)}
+#shop.hanok-shop[data-density='tight'] .appearance-choice{gap:.2cqw;padding:.7cqw .5cqw}
+#shop.hanok-shop[data-density='tight'] .appearance-group-heading{height:4.4cqw;min-height:16px}
+#shop.hanok-shop[data-density='tight'] .stone-sample{height:8cqw;width:9cqw}
+#shop.hanok-shop[data-density='tight'] .stone-sample .stone:only-child{font-size:5.5cqw}
+#shop.hanok-shop[data-density='tight'] .board-sample{height:8cqw;width:7.2cqw}
+#shop.hanok-shop[data-density='tight'] .appearance-preview-panel{min-height:28cqw;padding:1.2cqw 3.8cqw;gap:1cqw}
+#shop.hanok-shop[data-density='tight'] .shop-footer{margin-block:.5cqw}
+#shop.hanok-shop[data-density='tight'] .shop-content{padding-bottom:0}
+#shop.hanok-shop[data-density='tight'] .shop-settings{gap:.5cqw}
+#shop.hanok-shop[data-density='tight'] .hanok-menu-dock{height:44px;min-height:44px}
+#shop.hanok-shop[data-density='tight'] #lobby-nav button[aria-current='page']{font-size:12px;padding:0 0 3px}
+#shop.hanok-shop[data-density='tight'] #lobby-nav button[aria-current='page'] .hanok-menu-icon{width:26px;height:24px}

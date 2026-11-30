@@ -1,0 +1,35 @@
+/* Full records page: the same 440px tab-page frame as the shop. */
+.forest-ui #records-dialog.hanok-records{container-type:inline-size;--ink:#1c2b17;color:#fff0cb;--list-dialog-scale:1;background:#28130b url('./assets/hanok-shared/records-background.webp') center top/100% 100% no-repeat}
+#records-dialog.hanok-records .hanok-records-stage{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;padding:0;gap:0;transform:none;font-family:"Jangi Noto Sans KR",sans-serif}
+#records-dialog.hanok-records .hanok-records-stage:not([data-sized]){visibility:hidden}
+.forest-ui #records-dialog.hanok-records #records{display:flex;flex-direction:column;flex:1;width:100%;max-width:none;min-height:0;margin:0;padding:0;gap:0}
+#records-dialog .hanok-screen-header{flex:none}
+#records-dialog #records-heading{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:start}
+#records-dialog .hanok-records-logo-button{display:block;min-width:0;min-height:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#records-dialog .hanok-records-logo-button:hover{background:none}
+#records-dialog .hanok-records-content{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:10px;padding:0 2.656748cqw 12px}
+#records-dialog #record-filters{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#records-dialog #record-filters button{background:none;color:#ffedc3}
+#records-dialog #record-filters svg{flex:none;width:5cqw;height:5cqw;max-width:20px;max-height:20px}
+#records-dialog #records>.hanok-records-content>.list-body{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:3.188098cqw 2.656748cqw 2.550478cqw 2.550478cqw;overflow:hidden}
+#records-dialog #record-list{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bd8c3d #28130b;gap:1.912859cqw;width:100%;min-width:0;margin:0;padding:0 0 4px;list-style:none}
+#records-dialog #records-empty{margin:auto;padding:24px 12px;text-align:center;color:#e5bd75;font-size:14px;background:none;border:0;box-shadow:none}
+#records-dialog .record-copy{display:contents}
+#records-dialog .record-open{display:block;width:100%;height:100%;min-height:0;margin:0;border-radius:0}
+#records-dialog .record-open:hover{background:none}
+#records-dialog .record-opponent{font-weight:inherit}
+#records-dialog .record-avatar{aspect-ratio:1;max-width:none;color:#875c35}
+#records-dialog .record-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#records-dialog .record-title{display:block;align-items:initial;gap:0}
+#records-dialog .record-outcome{padding:0;border:0}
+#records-dialog .record-context{justify-self:auto;display:block;max-width:calc(420 * var(--record-unit))}
+#records-dialog .board.record-preview{display:block;max-width:none;max-height:none;aspect-ratio:auto;margin:0;background:var(--board-surface);transform:none}
+#records-dialog .record-preview .board-lines{display:block;inset:4%;width:92%;height:92%}
+#records-dialog .record-actions{display:block}
+#records-dialog .record-actions .record-favorite{min-height:0;min-width:0;border-radius:0;box-shadow:none}
+#records-dialog .record-favorite svg{stroke-linecap:butt}
+#records-dialog .record-actions .record-visibility{min-height:0;min-width:0}
+#records-dialog.compact .hanok-screen-header{height:37px;min-height:37px;gap:6px}
+#records-dialog.compact .hanok-screen-logo{height:31px}
+#records-dialog.compact .hanok-screen-title{font-size:17px}
+#records-dialog.compact .hanok-records-content{gap:7px;padding-bottom:7px}

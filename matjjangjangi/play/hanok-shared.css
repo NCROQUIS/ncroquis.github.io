@@ -1,0 +1,16 @@
+/* Shared art: records and shop use the same background, tabs and frame sheets. */
+.phone.hanok-shared-screen,#jangi-hanok-shop .sh-phone.hanok-shared-screen,.forest-ui #shop.hanok-shop{background:#28130b url('./assets/hanok-shared/records-background.webp') center top/100% 100% no-repeat}
+#jangi-hanok-shop .sh-phone.hanok-shared-screen::before,.forest-ui #shop.hanok-shop .hanok-shop-stage::before{display:none}
+.hanok-screen-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr) 113px;align-items:center;gap:9px;flex:none;height:var(--sh-header-height,17cqw);min-height:44px;padding:3px 24px 3px 10px}
+.hanok-screen-logo{display:block;width:100%;height:14cqw;max-height:64px;object-fit:contain}
+.hanok-screen-title{margin:0;min-width:0;white-space:nowrap;font:700 clamp(15px,4.7cqw,23px)/1.2 HanokTitle,serif;color:#ffedc2;text-shadow:0 2px 2px #271006;letter-spacing:.02em}
+.hanok-screen-title-art{display:block;width:100%;height:10cqw;max-height:45px;object-fit:contain}
+.hanok-screen-header .hanok-wallet{transform:translateX(-3px)}
+.hanok-shared-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;flex:none;height:9cqw;min-height:34px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.hanok-shared-tabs::before{content:'';position:absolute;inset:0;z-index:-1;border:4cqw solid transparent;border-image:url('./assets/hanok-shop/tabs-background.webp') 0 62 fill stretch;border-image-width:0 6cqw;pointer-events:none}
+.hanok-shared-tabs>button{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:100%;min-height:0;margin:0;padding:0 3px;border:0;border-radius:0;background:none;box-shadow:none;color:#ffedc3;font:700 clamp(12px,4cqw,18px)/1.2 HanokTitle,serif;text-shadow:0 2px 2px #200900;white-space:nowrap}
+.hanok-shared-tabs>button::before{content:none}
+.hanok-shared-tabs>button:is([aria-selected='true'],[aria-pressed='true'])::before{content:'';position:absolute;inset:-.3cqw -.7cqw;z-index:-1;border:3cqw solid transparent;border-image:url('./assets/hanok-shop/tab-active.webp') 0 80 fill stretch;border-image-width:0 5cqw;pointer-events:none}
+.hanok-shared-tabs>button+button:not([aria-selected='true']):not([aria-pressed='true'])::after{content:'';position:absolute;left:0;top:23%;bottom:23%;width:1px;background:#a97134}
+.hanok-shared-frame{position:relative;isolation:isolate;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;padding:14px}
+.hanok-shared-frame::before{content:'';position:absolute;inset:0;z-index:-1;border:5cqw solid transparent;border-image:url('./assets/hanok-shop/preview-frame.webp') 65 fill stretch;border-image-width:6cqw;pointer-events:none}

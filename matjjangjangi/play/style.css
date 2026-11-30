@@ -2496,7 +2496,7 @@ dialog input { width: 100%; }
   .profile-dialog:has(#profile-rating-standing-row:not([hidden])) .profile-records > div { padding-block: 4px; }
   .profile-dialog:has(#profile-rating-standing-row:not([hidden])) .promotion-meter { padding-block: 5px; }
 }
-#shop:not(.forest-list-dialog), .mission-dialog {
+#shop:not(.forest-list-dialog,.tab-page-dialog), .mission-dialog {
   --shop-height: calc(100dvh - var(--ncq-top, 0px) - var(--ncq-bottom, 0px) - var(--shop-frame-gap, 16px));
   inset-block: var(--ncq-top, 0px) var(--ncq-bottom, 0px);
   max-height: var(--shop-height);
@@ -2506,7 +2506,7 @@ dialog input { width: 100%; }
   border-radius: 18px;
 }
 #shop { container: shop-dialog / size; }
-#shop:not(.forest-list-dialog) { width: min(510px, 94vw); height: min(740px, var(--shop-height)); }
+#shop:not(.forest-list-dialog,.tab-page-dialog) { width: min(510px, 94vw); height: min(740px, var(--shop-height)); }
 #shop form {
   display: flex;
   flex-direction: column;

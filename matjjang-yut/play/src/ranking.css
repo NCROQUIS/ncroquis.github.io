@@ -1,0 +1,40 @@
+#lobby-rank{display:flex;flex-direction:column;padding:0 max(4px,var(--ncq-right)) 0 max(4px,var(--ncq-left));gap:0;background:transparent;backdrop-filter:none;container-type:inline-size}
+.rank-window{position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;padding:12px clamp(12px,3.7cqw,20px) 15px;display:flex;flex-direction:column;gap:8px;color:#14304a;font-family:Yut Lobby Sans,Yut Lobby Korean,Yut Lobby Thai,Yut Sans,Yut Korean,Yut Thai,sans-serif}
+.rank-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:35px;flex:none;padding-inline:6px}
+.rank-heading h2{display:flex;align-items:center;gap:5px;font-size:23px;line-height:1.25;margin:0;font-weight:900;min-width:0}
+.rank-heading h2 img{width:29px;height:29px;object-fit:contain;flex:none}
+.rank-heading>span{color:#70441f;font-size:14px;line-height:1.2;text-align:right;max-width:42%;overflow-wrap:anywhere}
+.rank-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:2px;flex:none}
+.rank-tabs button{background:transparent;border:0;min-width:0;color:#754b28;min-height:38px;font-family:inherit;font-size:18px;font-weight:900;line-height:1.25;padding:5px}
+.rank-tabs button[aria-selected=true]{color:#fff;text-shadow:0 2px #154a8a}
+.rank-period,.rank-minimum{font-family:Yut Sans,Yut Korean,Yut Thai,sans-serif;flex:none;color:#805b39;font-size:11px;line-height:1.35;margin:0;text-align:center;overflow-wrap:anywhere}
+.rank-content{min-height:90px;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.rank-list{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:2px}
+.rank-row{--rank-tint:#fff5e6;display:grid;grid-template-columns:28px 35px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:51px;padding:6px 9px;border-radius:13px;background:linear-gradient(115deg,#fffdf4,var(--rank-tint));border:1px solid #c8ac8c;box-shadow:inset 0 0 0 1px #fff8ec,0 2px 1px #794c2920}
+.rank-row[data-rank="1"]{--rank-tint:#ffe683;border-color:#e5a735;box-shadow:inset 0 0 0 1px #fff5bc,0 2px 2px #99632230}
+.rank-row[data-rank="2"]{--rank-tint:#d6dbef;border-color:#a8b4d0}
+.rank-row[data-rank="3"]{--rank-tint:#ffd9bb;border-color:#d49c6c}
+.rank-place{display:grid;place-items:center;min-width:25px;min-height:25px;border:1px solid #d9b37c;border-radius:8px;background:#fff1d3;color:#644124;font-size:20px;font-weight:900;line-height:1}
+.rank-row:is([data-rank="1"],[data-rank="2"],[data-rank="3"]) .rank-place{min-height:33px;clip-path:polygon(50% 0,65% 14%,92% 8%,88% 40%,100% 63%,75% 90%,50% 100%,25% 90%,0 63%,12% 40%,8% 8%,35% 14%);border-radius:0;background:#f6bb42;text-shadow:0 1px #fff1aa;box-shadow:inset 0 0 0 2px #b47d25}
+.rank-row[data-rank="2"] .rank-place{background:#d6ddea;color:#4c566d}.rank-row[data-rank="3"] .rank-place{background:#e6a86d;color:#6e391b}
+.rank-avatar{position:relative;display:grid;place-items:center;width:35px;height:35px;flex:none;border:2px solid #dfbe70;border-radius:50%;background:#fff7df;box-shadow:0 0 0 1px #4b5a6b;overflow:hidden}
+.rank-avatar .avatar{width:30px;height:30px;scale:.88;margin:0;filter:none;opacity:1}
+.rank-avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rank-identity{display:flex;flex-direction:column;min-width:0;gap:2px}
+.rank-identity strong,.rank-my-identity strong{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900}
+.rank-identity>span,.rank-my-identity>span{font-family:Yut Sans,Yut Korean,Yut Thai,sans-serif;align-self:flex-start;font-size:10px;line-height:1.3;color:#694a27;background:#ffeab0;border-radius:10px;padding:1px 5px}
+.rank-score{white-space:nowrap;font-size:20px;color:#60371d;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
+.rank-mine{flex:none;display:grid;grid-template-columns:45px 39px minmax(0,1fr);gap:7px;align-items:center;padding:11px 10px;border:1px solid #9690e0;border-radius:17px;background:linear-gradient(130deg,#e0dcff,#f8f8ff 52%,#d5d3ff);box-shadow:inset 0 0 0 2px #fff9f6,0 3px 0 #b9a4a0;min-height:84px}
+.rank-my-place{font-size:17px;text-align:center;line-height:1.25;overflow-wrap:anywhere;font-weight:900}
+.rank-my-identity{min-width:0;display:flex;flex-direction:column;gap:3px}
+.rank-my-stats{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:4px;margin:0;border-top:1px solid #a8a3d4;padding-top:5px;font-size:11px;color:#63442e}
+.rank-my-stats dt{font-family:Yut Sans,Yut Korean,Yut Thai,sans-serif}.rank-my-stats dd{margin:0;text-align:right;font-size:17px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank-feedback{flex:none;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.rank-feedback p{font-family:Yut Sans,Yut Korean,Yut Thai,sans-serif;margin:0;font-size:10px;color:#88603c;text-align:center;line-height:1.35}
+.rank-feedback button{border:1px solid #c4a16e;background:#fff1d8;border-radius:9px;min-height:30px;padding:4px 10px;color:#583a25;font-family:inherit;font-size:12px}
+.rank-pagination{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;color:#704c31;font-size:11px}
+.rank-pagination button{width:36px;height:30px;padding:0;border:1px solid #ceac7c;background:#fff5e3;color:#633f21;border-radius:10px;font-size:25px;line-height:1}
+.rank-pagination button:disabled{opacity:.4}
+@media(min-height:900px){.rank-row{min-height:57px}.rank-mine{grid-template-columns:42px 43px minmax(0,1fr);padding-block:14px}.rank-window{gap:10px}}
+@media(max-height:720px){.rank-window{gap:5px;padding-top:10px;padding-bottom:10px}.rank-heading{min-height:30px}.rank-heading h2{font-size:20px}.rank-heading>span{font-size:12px}.rank-tabs button{min-height:33px;font-size:16px}.rank-row{min-height:45px;gap:5px;padding:5px 7px}.rank-score{font-size:17px}.rank-mine{min-height:76px;padding:8px}.rank-my-stats dd{font-size:15px}}
+@media(max-width:350px){.rank-row{grid-template-columns:25px 31px minmax(0,1fr) auto;gap:5px}.rank-avatar{width:31px;height:31px}.rank-identity strong{font-size:12px}.rank-score{font-size:16px}.rank-my-stats{grid-template-columns:auto 1fr auto 1fr;font-size:10px}.rank-my-stats dd{font-size:14px}}

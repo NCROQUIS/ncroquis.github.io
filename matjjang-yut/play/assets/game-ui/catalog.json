@@ -22,42 +22,72 @@
     },
     "button": {
       "file": "action-button.webp",
-      "width": 2206,
-      "height": 713,
+      "width": 1440,
+      "height": 254,
       "bounds": [
+        0,
+        0,
+        1440,
+        254
+      ],
+      "sourceSha256": "b4aca345d905f48b28c7e1c78746d6dd7203378848ee70cbc6f9b6dcf7a4ce30",
+      "bytes": 238126,
+      "sourceSize": [
+        2206,
+        713
+      ],
+      "sourceBounds": [
         22,
         173,
         2160,
         381
-      ],
-      "sourceSha256": "b4aca345d905f48b28c7e1c78746d6dd7203378848ee70cbc6f9b6dcf7a4ce30",
-      "bytes": 494218
+      ]
     },
     "playable": {
       "file": "piece-playable.webp",
-      "width": 1254,
-      "height": 1254,
+      "width": 627,
+      "height": 627,
       "bounds": [
+        124.0,
+        152.0,
+        373.0,
+        320.0
+      ],
+      "sourceSha256": "3f2ec4d5843ec02dfd3f4fee76f67346fffca2b060cd13a3abf19ac9a3e641fb",
+      "bytes": 123958,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceBounds": [
         248,
         304,
         746,
         640
-      ],
-      "sourceSha256": "3f2ec4d5843ec02dfd3f4fee76f67346fffca2b060cd13a3abf19ac9a3e641fb",
-      "bytes": 405230
+      ]
     },
     "selected": {
       "file": "piece-selected.webp",
-      "width": 1254,
-      "height": 1254,
+      "width": 627,
+      "height": 627,
       "bounds": [
+        30.0,
+        38.0,
+        550.0,
+        548.5
+      ],
+      "sourceSha256": "f18a529e74f12b844e7b8b3f8c6324613f839f36c255f13068ee1d63ba28f0bd",
+      "bytes": 178406,
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceBounds": [
         60,
         76,
         1100,
         1097
-      ],
-      "sourceSha256": "f18a529e74f12b844e7b8b3f8c6324613f839f36c255f13068ee1d63ba28f0bd",
-      "bytes": 567644
+      ]
     },
     "back": {
       "file": "back-button.webp",

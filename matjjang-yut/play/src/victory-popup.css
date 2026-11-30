@@ -1,0 +1,39 @@
+#winner-dialog{--victory-curtain:0;box-sizing:border-box;width:min(446px,calc(100% - var(--ncq-left) - var(--ncq-right) - 34px));max-width:446px;max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 28px);margin:auto;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);container-type:inline-size}
+#winner-dialog::backdrop{background:rgb(49 34 24 / calc(var(--victory-curtain)*.38));backdrop-filter:blur(calc(var(--victory-curtain)*3.5px))}
+#winner-dialog[data-outcome="lost"]::backdrop{background:rgb(48 39 46 / calc(var(--victory-curtain)*.4))}
+.victory-panel{position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;width:100%;max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 28px);border:2px solid #dea251;border-radius:22px;padding:26px 12px 15px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#fffef4 0%,#fff5e3 60%,#fbefdd 100%);box-shadow:inset 0 0 0 2px #fffdfa,0 16px 30px #2a180e40;transform-origin:50% 64%}
+.victory-panel>*{flex:none}
+.victory-art-space{position:relative;flex:1 1 auto;min-height:0;width:100%;aspect-ratio:1.35;isolation:isolate}
+.victory-art{position:absolute;inset:0;transform-origin:50% 78%;z-index:2}
+.victory-art img{width:100%;height:100%;object-fit:contain;max-width:none}
+.victory-burst{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.defeat-effects{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#winner-dialog[data-outcome="lost"] .victory-art{transform-origin:50% 86%}
+#winner-dialog[data-outcome="lost"] .victory-localized-title{color:#b6dbff;-webkit-text-stroke:1px #20243c;text-shadow:0 3px 0 #27314c,0 5px 0 #191e32}
+.victory-localized-title{position:absolute;left:50%;top:74%;width:54%;translate:-50% -50%;text-align:center;white-space:nowrap;font:900 clamp(20px,10cqw,45px)/1.4 'Yut Lobby Sans','Yut Lobby Korean','Yut Lobby Thai',sans-serif;color:#ffe55b;-webkit-text-stroke:1px #76300b;text-shadow:0 3px 0 #70280a,0 5px 0 #4f200f;paint-order:stroke fill}
+.victory-art[data-localized="false"] .victory-localized-title{display:none}
+#winner-dialog #winner-title{position:relative;z-index:3;margin:0 0 9px;color:#633411;text-align:center;font-size:clamp(14px,4.6cqw,21px);line-height:1.4;overflow-wrap:anywhere}
+#winner-dialog .economy-result{margin:0 0 10px;text-align:center;font-size:14px;line-height:1.4}
+#result-error{position:relative;z-index:3;margin:0 0 9px;color:#9c3422;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.victory-actions{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;z-index:3}
+.victory-button{position:relative;isolation:isolate;min-width:0;min-height:48px;border:0;padding:10px 6px;background:#0866e9;border-radius:26px;font-family:'Yut Lobby Sans','Yut Lobby Korean','Yut Lobby Thai',sans-serif;font-size:clamp(16px,5.5cqw,23px);font-weight:900;line-height:1.2;overflow-wrap:anywhere;color:#fff;text-shadow:0 2px 1px #134d91;touch-action:manipulation}
+.victory-button.leave{background:#ffb000;text-shadow:0 2px 1px #a95a08}
+.victory-button[data-art="ready"]{background:transparent}
+.victory-button canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.victory-button span{position:relative;display:block;translate:0 -2px}
+.victory-button:active:not(:disabled){translate:0 2px;filter:brightness(.97)}
+.victory-button:disabled{opacity:1;cursor:default}
+.victory-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.victory-flash{position:absolute;inset:0;background:#fff5c6;pointer-events:none;opacity:0;z-index:5}
+.victory-cloud{position:absolute;width:108px;height:42px;bottom:81px;opacity:.13;background:radial-gradient(ellipse at 28% 62%,#e6b161 0 27%,transparent 28%),radial-gradient(ellipse at 55% 30%,#e6b161 0 32%,transparent 33%),radial-gradient(ellipse at 80% 70%,#e6b161 0 38%,transparent 39%);z-index:-1}
+.victory-cloud.cloud-left{left:-18px}.victory-cloud.cloud-right{right:-18px;scale:-1 1}
+#winner-dialog .winner-medal{display:none}
+#winner-dialog[data-outcome="other"] .victory-art-space{display:none}
+#winner-dialog[data-outcome="other"] .winner-medal{display:block}
+#winner-dialog[data-art="fallback"] .victory-art img{visibility:hidden}
+#winner-dialog[data-art="fallback"] .victory-localized-title{display:block;top:50%;width:90%;white-space:normal}
+#winner-dialog[data-art="loading"] .victory-art img{visibility:hidden}
+#winner-dialog[data-art="loading"] .victory-localized-title{display:block;top:50%;width:90%;white-space:normal}
+@media(max-width:350px){.victory-panel{padding:21px 10px 12px;border-radius:19px}.victory-actions{gap:8px;margin-top:5px}}
+/* Decorations shrink first when safe bars, a banner or landscape leaves less height. */
+@media(max-height:560px){.victory-panel{padding-top:12px}.victory-art-space{height:min(40dvh,200px);aspect-ratio:auto}#winner-dialog #winner-title{font-size:14px}.victory-button{min-height:44px;padding-block:7px}}

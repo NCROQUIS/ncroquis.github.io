@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-<head><script src="ncq-build-info.js?b=3009a54d169cf318"></script>
+<head><script src="ncq-build-info.js?b=6feaa8b284a30038"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
   <script src="./ncq/safe.js"></script>
   <script src="./ncq/display.js"></script>
@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./src/throw-result.css">
   <link rel="stylesheet" href="./src/teams.css">
   <link rel="stylesheet" href="./src/online.css">
+  <link rel="stylesheet" href="./src/victory-popup.css">
   <link rel="stylesheet" href="./src/matchmaking.css">
   <link rel="stylesheet" href="./src/shop.css">
   <link rel="stylesheet" href="./src/economy.css">
@@ -32,6 +33,7 @@
   <link rel="stylesheet" href="./src/lobby-theme.css">
   <link rel="stylesheet" href="./src/lobby-raster.css">
   <link rel="stylesheet" href="./src/shop-reference.css">
+  <link rel="stylesheet" href="./src/ranking.css">
   <link rel="stylesheet" href="./src/game-art.css">
   <link rel="stylesheet" href="./src/header.css">
   <script type="module" src="./src/app.mjs"></script>
@@ -91,8 +93,22 @@
       </div>
     </section>
     <section class="lobby-page rank-screen" id="lobby-rank" aria-labelledby="rank-title" hidden>
-      <header class="plain-heading"><h2 id="rank-title" data-i18n="navRanking"></h2></header>
-      <div class="rank-empty"><span data-icon="rank" aria-hidden="true"></span><h3 data-i18n="shopRankTitle"></h3><p data-i18n="shopRankDetail"></p><button class="skin-secondary" id="ranking-home" type="button" data-i18n="navHome"></button></div>
+      <div class="shop-brand" aria-hidden="true"><img src="./assets/lobby-ui/logo.webp" width="550" height="265" alt=""></div>
+      <div class="rank-window" data-ncq-no-main>
+        <header class="rank-heading"><h2 id="rank-title"><img src="./assets/lobby-ui/icon-rank.webp" width="80" height="80" alt=""><span data-i18n="navRanking"></span></h2><span data-i18n="rankWeekly"></span></header>
+        <div class="rank-tabs" role="tablist" data-i18n-attr="aria-label:rankWeekly">
+          <button id="rank-wins" data-ranking-sort="wins" aria-selected="true" role="tab" aria-controls="rank-content" type="button" data-i18n="rankWins"></button>
+          <button id="rank-rate" data-ranking-sort="rate" aria-selected="false" role="tab" aria-controls="rank-content" type="button" data-i18n="rankRate"></button>
+        </div>
+        <p id="rank-period" class="rank-period"></p>
+        <div id="rank-content" class="rank-content" role="tabpanel" aria-labelledby="rank-wins">
+          <ol id="rank-list" class="rank-list"></ol>
+        </div>
+        <div id="rank-pagination" class="rank-pagination" hidden><button id="rank-prev" type="button" data-i18n-attr="aria-label:rankPrevious">‹</button><span id="rank-page"></span><button id="rank-next" type="button" data-i18n-attr="aria-label:rankNext">›</button></div>
+        <div class="rank-feedback"><p id="rank-status" role="status" aria-live="polite"></p><button id="rank-retry" type="button" data-i18n="rankRetry" hidden></button><button id="ranking-home" type="button" data-i18n="navHome" hidden></button></div>
+        <p id="rank-minimum" class="rank-minimum"></p>
+        <section id="rank-mine" class="rank-mine" hidden></section>
+      </div>
     </section>
     </div>
     <nav class="bottom-nav" data-i18n-attr="aria-label:navHome">
@@ -135,17 +151,7 @@
     </footer>
   </main>
   <div class="throw-result" id="throw-result" hidden aria-hidden="true"><strong class="result-name"></strong></div>
-  <dialog id="matching-dialog" aria-labelledby="matching-title" data-ncq-no-main>
-    <div class="matching-body">
-      <h2 id="matching-title" data-i18n="matchingTitle"></h2>
-      <p id="matching-format"></p>
-      <div class="matching-sticks" aria-hidden="true"><i class="matching-stick rounded"></i><i class="matching-stick flat"><span data-i18n="out_backdo"></span></i><i class="matching-stick rounded"></i><i class="matching-stick flat"></i></div>
-      <p id="matching-status" aria-live="polite" hidden></p>
-      <p class="matching-hint" data-i18n="matchingBotHint"></p>
-      <div class="matching-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="matching-actions"><button class="secondary-button" data-close type="button" data-i18n="cancel" autofocus></button><button class="secondary-button filled" id="retry-matching" type="button" data-i18n="retry" data-ncq-main="retry matchmaking" hidden></button></div>
-    </div>
-  </dialog>
+  <dialog id="matching-dialog" class="matching-presentation" aria-labelledby="matching-title" tabindex="-1"></dialog>
   <dialog id="match-intro-dialog" aria-labelledby="match-intro-title" data-ncq-no-main>
     <div class="match-intro-content">
       <h2 id="match-intro-title"></h2>
@@ -196,9 +202,19 @@
     <header class="dialog-header"><h2 id="quit-title" data-i18n="quitTitle"></h2><button class="close-button" data-close data-i18n-attr="aria-label:close" type="button">×</button></header>
     <div class="dialog-body"><p id="quit-detail" data-i18n="quitDetail"></p><div class="dialog-actions"><button class="secondary-button" id="cancel-quit" data-close data-i18n="keepPlaying" type="button" autofocus></button><button class="secondary-button filled" id="confirm-quit" data-i18n="quitGame" data-ncq-main="quit match" type="button"></button></div></div>
   </dialog>
-  <dialog id="winner-dialog" aria-labelledby="winner-title">
-    <header class="dialog-header"><h2 id="winner-title"></h2><button class="close-button" data-close data-i18n-attr="aria-label:close" type="button">×</button></header>
-    <div class="dialog-body"><div class="winner-medal" aria-hidden="true">✦</div><p class="economy-result" id="economy-result" aria-live="polite" hidden></p><button class="secondary-button filled" id="play-again-button" data-i18n="newGame" data-ncq-main="play again" type="button"></button></div>
+  <dialog id="winner-dialog" aria-labelledby="winner-title" tabindex="-1">
+    <section class="victory-panel">
+      <div class="victory-cloud cloud-left" aria-hidden="true"></div><div class="victory-cloud cloud-right" aria-hidden="true"></div>
+      <div class="victory-art-space" aria-hidden="true"><canvas class="victory-burst"></canvas><div class="victory-art"><img alt=""><span class="victory-localized-title"></span></div><canvas class="defeat-effects"></canvas></div>
+      <div class="winner-medal" aria-hidden="true">✦</div>
+      <h2 id="winner-title"></h2><p class="economy-result" id="economy-result" aria-live="polite" hidden></p>
+      <p id="result-error" role="alert" data-i18n="onlineError" hidden></p>
+      <div class="victory-actions">
+        <button class="victory-button rematch" id="play-again-button" data-ncq-main="play again" type="button"><canvas aria-hidden="true"></canvas><span data-i18n="resultRematch"></span></button>
+        <button class="victory-button leave" id="leave-result-button" data-ncq-main="leave result" type="button"><canvas aria-hidden="true"></canvas><span data-i18n="resultLeave"></span></button>
+      </div>
+      <div class="victory-flash" aria-hidden="true"></div><canvas class="victory-confetti" aria-hidden="true"></canvas>
+    </section>
   </dialog>
   <dialog id="daily-missions-dialog" aria-labelledby="daily-missions-title">
     <header class="dialog-header"><h2 id="daily-missions-title" data-i18n="dailyTitle"></h2><button class="close-button" type="button" data-close data-i18n-attr="aria-label:close">×</button></header>

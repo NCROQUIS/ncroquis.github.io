@@ -1,13 +1,13 @@
 <!doctype html>
 <html>
-  <head><script src="ncq-build-info.js?b=29530feaf5d07407"></script>
+  <head><script src="ncq-build-info.js?b=6062416bae292ccd"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
     <meta charset="utf-8" /><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script><script src="ncq-rank.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#16233f" />
     <title>강태공: 한 줄의 승부</title>
-    <script type="module" crossorigin src="./assets/index-PSy75MRk.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Cv28hynR.css">
+    <script type="module" crossorigin src="./assets/index-CsONR8fV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DTvWksID.css">
   </head>
   <body>
     <div id="app">
@@ -307,13 +307,24 @@
         </div>
       </section>
 
-      <!-- 상점 (항구의 어시장, 진주의 +) -->
-      <section id="sheet-shop" class="sheet tall" data-ncq-no-main hidden>
-        <header class="sheet-head">
-          <h2 data-i18n="place_market"></h2>
-          <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
-        </header>
-        <div id="shop-body" class="sheet-body"></div>
+      <!-- 상점 (항구의 어시장, 진주의 +): 화면 전체를 덮는 뷰 (2026-11-30). 스타일은 다른 창과 따로 '어시장 가게' (src/styles/sheet-shop.css) -->
+      <section id="sheet-shop" class="shop-view" data-ncq-no-main hidden>
+        <div class="sv-col">
+          <header class="sv-head">
+            <button class="sv-back sheet-close" data-i18n-attr="aria-label:back">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <h2 data-i18n="place_market"></h2>
+            <div class="sv-wallet">
+              <div class="sv-chip"><i class="sv-cur coin"></i><span id="shop-gold">0</span></div>
+              <button id="shop-pearl-btn" class="sv-chip"><i class="sv-cur pearl"></i><span id="shop-pearl">0</span><b class="sv-plus">+</b></button>
+              <div class="sv-chip"><i class="sv-cur key"></i><span id="shop-keys">0</span></div>
+            </div>
+          </header>
+          <div class="sv-awning" aria-hidden="true"></div>
+          <nav id="shop-tabs" class="sv-tabs"></nav>
+          <div id="shop-body" class="sv-body"></div>
+        </div>
       </section>
 
       <!-- 기록실 -->

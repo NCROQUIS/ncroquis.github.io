@@ -1,16 +1,19 @@
 <!doctype html>
 <html>
-  <head><script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
-    <meta charset="utf-8" /><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-iap.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script>
+  <head><script src="ncq-build-info.js?b=29530feaf5d07407"></script>
+<script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
+    <meta charset="utf-8" /><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script><script src="ncq-rank.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#16233f" />
     <title>강태공: 한 줄의 승부</title>
-    <script type="module" crossorigin src="./assets/index-CRFgAhTy.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DbehBeRz.css">
+    <script type="module" crossorigin src="./assets/index-PSy75MRk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cv28hynR.css">
   </head>
   <body>
     <div id="app">
       <canvas id="scene"></canvas>
+      <!-- HTML UI 틀: 기준 해상도 450×800을 Expand 방식으로 줄이고 늘려요 (src/view/ui-scale.ts) -->
+      <div id="ui">
 
       <!-- 항구 그림: 항구 화면 뒤에 깔려요 (창이 올라와도 그대로 보여요) -->
       <div id="port-bg" class="port-bg" hidden></div>
@@ -19,10 +22,11 @@
       <section id="port" class="layer port" hidden>
         <header class="topbar">
           <div class="top-left">
+            <div class="chip lv-chip"><b class="lv-t">Lv.<span id="lb-lv">1</span></b><i class="lv-bar"><b id="lb-lv-b"></b></i></div>
             <div class="chip"><i class="coin"></i><span id="lb-gold">0</span></div>
             <button id="lb-pearl" class="chip pearl-chip"><i class="pearl"></i><span id="lb-pearl-n">0</span><b class="plus">+</b></button>
           </div>
-          <button id="lb-menu" class="icon-btn menu-btn" data-i18n-attr="aria-label:menu"><i class="ti ti-menu"></i><i id="lb-menu-dot" class="dot" hidden></i></button>
+          <button id="lb-menu" class="icon-btn menu-btn" data-i18n-attr="aria-label:menu"><i class="ti ti-menu"></i><i id="lb-menu-dot" class="dot num" hidden></i></button>
           <button id="lb-settings" class="icon-btn top-right" data-i18n-attr="aria-label:settings">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.3 7.3 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.3 7.3 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.3 7.3 0 0 0 1.7 1l2.4 1 2-3.4-2-1.6ZM13 15.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4Z" transform="translate(-1 0)" />
@@ -30,23 +34,21 @@
           </button>
         </header>
         <!-- 장소: 사이드 메뉴 (2026-11-24, 사용자 지시: 항구 그림에 건물로 세우지 않고 UI로). 왼쪽 의뢰 · 기록실 · 탐사소(파견·연구) · 수족관, 오른쪽 선구점(낚싯대·줄) · 조선소(배) · 어시장(상점) -->
+        <!-- 시안 v2 (2026-11-25): 장소 7곳을 왼쪽 한 열에. 판매 카드는 첫 화면에서 빼고 어시장 칸의 시간 표시로만 -->
         <div class="port-sides">
           <div class="side-col port-side left">
-            <button class="side-icon" data-place="board"><i class="ti ti-board"></i><span class="t" data-i18n="quests"></span><span id="pl-board-s" class="s"></span><i id="pl-board-dot" class="dot" hidden></i></button>
+            <button class="side-icon" data-place="board"><i class="ti ti-board"></i><span class="t" data-i18n="quests"></span><span id="pl-board-s" class="s"></span><i id="pl-board-dot" class="dot num" hidden></i></button>
             <button class="side-icon" data-place="records"><i class="ti ti-records"></i><span class="t" data-i18n="records"></span><span id="pl-records-s" class="s"></span><i id="pl-records-dot" class="dot" hidden></i></button>
             <button class="side-icon" data-place="lab"><i class="ti ti-lab"></i><span class="t" data-i18n="place_lab"></span><span id="pl-lab-s" class="s"></span><i id="pl-lab-dot" class="dot" hidden></i></button>
             <button class="side-icon" data-place="aqua"><i class="ti ti-aqua"></i><span class="t" data-i18n="place_aqua"></span><span id="pl-aqua-s" class="s"></span><i id="pl-aqua-dot" class="dot" hidden></i></button>
+            <button class="side-icon" data-place="tackle"><i class="ti ti-gear"></i><span class="t" data-i18n="place_tackle"></span><span id="pl-tackle-s" class="s"></span><i id="pl-tackle-dot" class="dot" hidden></i></button>
+            <button class="side-icon" data-place="yard"><i class="ti ti-boat"></i><span class="t" data-i18n="place_yard"></span><span id="pl-yard-s" class="s"></span><i id="pl-yard-dot" class="dot" hidden></i></button>
+            <button class="side-icon" data-place="market"><i class="ti ti-shop"></i><span class="t" data-i18n="place_market"></span><span id="pl-market-s" class="s"></span><i id="pl-market-dot" class="dot" hidden></i></button>
           </div>
-          <!-- 주간 이벤트 · 떠돌이 상인 · 기념 팩: 두 열 사이 가운데 (떠 있을 때만) -->
-          <div class="port-offer">
+          <div class="port-offer" hidden>
             <button id="lb-event" class="lobby-card event" hidden><span id="lb-event-t" class="t"></span><span id="lb-event-s" class="s"></span></button>
             <button id="lb-merchant" class="lobby-card merchant" hidden><span class="t" data-i18n="merchant"></span><span id="lb-merchant-s" class="s"></span></button>
             <button id="lb-offer" class="lobby-card offer" hidden><span class="t" data-i18n="memo"></span><span id="lb-offer-s" class="s"></span></button>
-          </div>
-          <div class="side-col port-side right">
-            <button class="side-icon" data-place="tackle"><i class="ti ti-gear"></i><span class="t" data-i18n="place_tackle"></span><span id="pl-tackle-s" class="s"></span><i id="pl-tackle-dot" class="dot" hidden></i></button>
-            <button class="side-icon" data-place="yard"><i class="ti ti-boat"></i><span class="t" data-i18n="place_yard"></span><span id="pl-yard-s" class="s"></span><i id="pl-yard-dot" class="dot" hidden></i></button>
-            <button class="side-icon" data-place="market"><i class="ti ti-shop"></i><span class="t" data-i18n="place_market"></span><span id="pl-market-s" class="s"></span></button>
           </div>
         </div>
         <div class="port-go">
@@ -55,18 +57,28 @@
       </section>
 
       <!-- 지역 지도: 바다의 작은 지도를 누르면 열려요. 지역을 눌러 그곳으로 가요 (메인 버튼 없음) -->
-      <section id="map" class="layer map" data-ncq-no-main hidden>
-        <header class="topbar">
-          <button id="btn-map-close" class="chip map-btn" data-i18n="close"></button>
+      <!-- 시안 v2 (2026-11-25): 지도 그림 대신 지역 카드 (이름 · 모은 어종 · 주인 · 가기). 잠긴 지역은 자물쇠와 여는 조건 -->
+      <!-- 해도 (2026-11-26, 사용자 지시: 출항하면 지도 위에서 지역을 고르고 항로를 따라 나가요). 그림 위의 자리는 src/view/chart.ts -->
+      <section id="map" class="layer sea-chart" data-ncq-no-main hidden>
+        <div id="chart-view" class="chart-view">
+          <div id="chart-stage" class="chart-stage">
+            <img id="chart-img" class="chart-img" alt="" draggable="false" />
+            <svg id="chart-routes" class="chart-routes" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="chart-marks" class="chart-marks"></div>
+          </div>
+        </div>
+        <header class="chart-top">
+          <button id="btn-map-close" class="chart-back"><i class="arr" aria-hidden="true"></i><b data-i18n="chart_title"></b></button>
+          <div class="chart-money">
+            <div class="chip"><i class="coin"></i><span id="chart-gold">0</span></div>
+            <div class="chip pearl-chip"><i class="pearl"></i><span id="chart-pearl">0</span></div>
+          </div>
         </header>
-        <div class="map-area">
-          <!-- 지도 그림은 파일(src/assets/art/region-map.webp)이고, 그 위에 지역마다 누르는 자리와 이름을 얹어요 -->
-          <svg id="map-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid meet">
-            <defs><clipPath id="map-clip"><rect x="3" y="3" width="354" height="474" rx="22" /></clipPath></defs>
-            <image id="map-img" x="0" y="0" width="360" height="480" preserveAspectRatio="xMidYMid slice" clip-path="url(#map-clip)" />
-            <rect x="3" y="3" width="354" height="474" rx="22" fill="none" stroke="rgba(226,238,248,0.4)" stroke-width="2" />
-            <g id="map-regions"></g>
-          </svg>
+        <div id="chart-card" class="chart-card" hidden></div>
+        <!-- 출항 로딩 (2026-11-26, 사용자 지시: 배 움직이는 연출 대신 로딩 화면) -->
+        <div id="chart-load" class="chart-load" hidden>
+          <div class="ribbon"><span id="chart-load-name"></span></div>
+          <span class="cl-t" data-i18n="sailing"></span>
         </div>
       </section>
 
@@ -74,42 +86,53 @@
       <section id="home" class="layer sea">
         <header class="topbar">
           <div class="top-left">
+            <div class="chip lv-chip"><b class="lv-t">Lv.<span id="sea-lv">1</span></b><i class="lv-bar"><b id="sea-lv-b"></b></i></div>
             <div class="chip"><i class="coin"></i><span id="gold">0</span></div>
             <button id="sea-pearl" class="chip pearl-chip"><i class="pearl"></i><span id="pearl">0</span><b class="plus">+</b></button>
           </div>
         </header>
         <!-- 오른쪽 위 작은 지도는 캔버스에 그리고, 그 위에 지역 지도를 여는 버튼을 겹쳐요 -->
         <button id="btn-map" class="map-hit" data-i18n-attr="aria-label:map"></button>
-        <!-- 상태: 지역·구역과 날씨 예보 한 줄, 켜져 있을 때만 직감·물길·생미끼. 누르면 '바다 상황' 창 -->
+        <!-- 상태: 지역 이름, 물때(조석과 남은 시간, 사리·조금 표시), 날씨 예보 한 줄, 켜져 있을 때만 직감·물길·생미끼. 누르면 '바다 상황' 창 -->
         <div id="status" class="status">
-          <button id="st-line" class="pill st-line"><i id="st-zone-dot" class="zone-dot"></i><span id="st-zone-text"></span><i id="st-wx-icon" class="wx"></i><span id="st-wx-text"></span></button>
+          <button id="st-line" class="pill st-line"><span id="st-region"></span><span class="st-tide"><img id="st-tide-icon" class="tide-ico" alt=""><span id="st-tide-text"></span><img id="st-str" class="str-ico" alt="" hidden></span><span class="st-wxg"><i id="st-wx-icon" class="wx"></i><span id="st-wx-text"></span></span></button>
           <button id="st-intu" class="pill" hidden><span id="st-intu-text"></span></button>
           <button id="st-cur" class="pill rainbow" hidden><span id="st-cur-text"></span></button>
+          <button id="st-fever" class="pill fever" hidden><span id="st-fever-text"></span></button>
           <div id="st-bait" class="pill" hidden><span id="st-bait-text"></span></div>
           <button id="st-deep" class="pill deep" hidden><span id="st-deep-text"></span></button>
         </div>
         <!-- 왼쪽 열: 채비 (2026-11-18, 낚시의 신의 낚시터 준비 화면처럼 장착한 장비를 바다에서 보고 그 자리에서 바꿔요): 낚싯대 · 낚싯줄 · 준비(부스터·깊은 물) -->
+        <!-- 2026-11-26: 낚싯대 · 릴 · 낚싯줄 · 찌 · 바늘 · 미끼(명품 미끼 부스터) · 부스터(준비 창) -->
         <div class="side-col left kit">
           <button id="kit-rod" class="kit-slot"></button>
+          <button id="kit-reel" class="kit-slot"></button>
           <button id="kit-line" class="kit-slot"></button>
+          <button id="kit-float" class="kit-slot"></button>
+          <button id="kit-hook" class="kit-slot"></button>
+          <button id="kit-lure" class="kit-slot"></button>
           <button id="sd-prep" class="kit-slot"></button>
         </div>
-        <!-- 오른쪽 열 (작은 지도 아래): 항구 · 도감 · 의뢰 · 패스 · 전체 메뉴 -->
+        <!-- 오른쪽 열 (작은 지도 아래): 도감 · 의뢰 · 항구 · 전체 메뉴 (2026-11-26 항구를 다시 넣음) -->
         <div class="side-col right">
+          <button id="sd-dex" class="side-icon"><i class="ti ti-dex"></i><span class="t" data-i18n="dex"></span><span id="sd-dex-s" class="s"></span><i id="sd-dex-dot" class="dot num" hidden></i></button>
+          <button id="sd-quest" class="side-icon"><i class="ti ti-board"></i><span class="t" data-i18n="quests"></span><span id="sd-quest-s" class="s"></span><i id="sd-quest-dot" class="dot num" hidden></i></button>
+          <button id="sd-pass" class="side-icon" hidden><i class="ti ti-pass"></i><span class="t" data-i18n="pass_short"></span><span id="sd-pass-s" class="s"></span><i id="sd-pass-dot" class="dot" hidden></i></button>
           <button id="sd-port" class="side-icon"><i class="ti ti-harbor"></i><span class="t" data-i18n="harbor"></span><i id="sd-port-dot" class="dot" hidden></i></button>
-          <button id="sd-dex" class="side-icon"><i class="ti ti-dex"></i><span class="t" data-i18n="dex"></span><span id="sd-dex-s" class="s"></span></button>
-          <button id="sd-quest" class="side-icon"><i class="ti ti-board"></i><span class="t" data-i18n="quests"></span><span id="sd-quest-s" class="s"></span><i id="sd-quest-dot" class="dot" hidden></i></button>
-          <button id="sd-pass" class="side-icon"><i class="ti ti-pass"></i><span class="t" data-i18n="pass_short"></span><span id="sd-pass-s" class="s"></span><i id="sd-pass-dot" class="dot" hidden></i></button>
-          <button id="btn-menu" class="side-icon"><i class="ti ti-menu"></i><span class="t" data-i18n="menu"></span><i id="sd-menu-dot" class="dot" hidden></i></button>
+          <button id="btn-menu" class="side-icon"><i class="ti ti-menu"></i><span class="t" data-i18n="menu"></span><i id="sd-menu-dot" class="dot num" hidden></i></button>
         </div>
+        <!-- 신바람 (시안 v2): 오른쪽 아래 둥근 게이지. 누르면 '바다 상황' 창 -->
+        <button id="btn-fever" class="fever-btn"><span class="fv-in"><span id="fever-l" class="fv-l" data-i18n="fever_name"></span><span id="fever-n" class="fv-n"></span></span></button>
         <div class="grow"></div>
         <!-- 배가 물고기 자리 안에 있으면 그 자리의 이름과 자리를 옮기기까지 남은 시간 -->
         <p id="spot-tag" class="spot-tag" hidden><i id="spot-tag-dot" class="spot-dot"></i><span id="spot-tag-text"></span></p>
         <!-- 안내 문구 (처음 몇 판): 배 모는 법, 물고기 자리 -->
-        <p id="sea-guide" class="sea-guide" hidden></p>
         <nav class="bottom">
-          <button id="btn-cast" class="main-btn" data-ncq-main="던지기 버튼" data-i18n="cast"></button>
+          <!-- 메인 버튼: 항해 상태에서는 '낚시하기'(뱃전으로), 낚시 상태에서는 '던지기' (2026-11-30) -->
+          <button id="btn-cast" class="main-btn" data-ncq-main="던지기·낚시하기 버튼" data-i18n="cast"></button>
         </nav>
+        <!-- 낚시 상태(뱃전)에서 조타석으로 돌아가요 (2026-11-30): 왼쪽 아래 작은 타륜 -->
+        <button id="btn-helm" class="helm-btn" hidden><i class="ti ti-helm"></i><span class="hl" data-i18n="to_sail"></span></button>
         <span id="app-version" class="version"></span>
       </section>
 
@@ -119,38 +142,52 @@
         <button id="play-cancel" class="play-cancel" data-i18n="fish_cancel"></button>
       </section>
 
+      <!-- 항해 ↔ 낚시 시점 전환 (2026-11-30): 화면 전체가 검게 어두워졌다 밝아져요. 가장 어두울 때 시점이 바뀌어요 -->
+      <div id="view-fade" class="view-fade" aria-hidden="true"></div>
+
       <!-- 한 판 결과 -->
-      <!-- 결과 (2026-11-18, 낚시의 신처럼): 낚은 물고기가 장면 위에 매달려 보이고, 아래 판에 이름·크기·등급·보상과 버튼. 위에 재화 (동전이 날아가 모여요) -->
+      <!-- 결과 (2026-11-30, 사용자 지시 '게임답게'): ② 낚은 물고기를 바다 장면 위에 크게 들어 보이고 ③ 크기를 세어 올리고 별·등급 도장(이름 옆) ④ 특별 도장,
+           ⑤ 그다음 아래 판(보상·칩·버튼)이 올라오면 물고기는 위로 작게 물러나요. 줄이 끊어진 판은 판만. 순서는 src/view/ui/screens/result.ts -->
       <section id="result" class="result-layer" hidden>
         <div class="res-top">
           <div id="res-gold-chip" class="chip"><i class="coin" data-ncq-collect-icon></i><span id="res-gold">0</span></div>
           <div class="chip"><i class="pearl"></i><span id="res-pearl">0</span></div>
         </div>
-        <div id="result-art" class="res-fish"><i class="res-line"></i><canvas id="result-fish"></canvas><div id="result-grade" class="stamp"></div></div>
-        <div class="card res-card">
+        <div id="result-hero" class="res-hero" hidden>
+          <div id="result-glow" class="res-glow"></div>
+          <div id="result-art" class="res-fish">
+            <i class="res-line"></i>
+            <canvas id="result-fish"></canvas>
+          </div>
+          <div id="result-id" class="res-id">
+            <div id="result-stars" class="stars"></div>
+            <div class="res-name-row"><div id="result-grade" class="stamp"></div><h2 id="result-name"></h2></div>
+            <div id="result-size" class="size"></div>
+          </div>
+          <div id="result-marks" class="res-marks"></div>
+        </div>
+        <div id="result-card" class="card res-card">
           <button id="result-close" class="x" data-i18n-attr="aria-label:close">×</button>
           <p id="result-kicker" class="kicker"></p>
+          <!-- 시안 v2: 줄이 끊어졌으면 남은 체력 막대 -->
+          <div id="result-snap" class="snap-hp" hidden><span class="sh-l" data-i18n="hp"></span><i class="sh-bar"><b id="result-snap-b"></b></i><span id="result-snap-n" class="sh-n"></span></div>
           <div id="result-catch">
-            <div class="name-row"><div id="result-stars" class="stars"></div><h2 id="result-name"></h2></div>
-            <div id="result-size" class="size"></div>
-            <div id="result-badges" class="badges"></div>
-            <p id="result-intu" class="intu-line" hidden></p>
-            <p id="result-cur" class="intu-line cur" hidden></p>
-            <p id="result-clue" class="intu-line clue" hidden></p>
             <div class="reward"><i class="coin"></i><span id="result-gold"></span></div>
-            <div id="result-pass" class="res-pass" hidden><span id="result-pass-t"></span><i class="bar"><b id="result-pass-b"></b></i></div>
+            <!-- 진행도(레벨·직감·물길·신바람·대회·단서·조사·패스·의뢰·숙련 …)는 아이콘 칩 한 줄 (2026-11-30, 사용자 결정: 칩만) -->
+            <div id="result-chips" class="res-chips"></div>
+            <div id="result-buffs" class="buff-pick" hidden></div>
+            <div id="result-wild" class="buff-pick wild" hidden></div>
           </div>
-          <p id="result-tip" class="tip"></p>
-          <p id="result-quest" class="intu-line quest" hidden></p>
           <!-- 줄이 끊어졌을 때: 광고나 진주로 그 자리에서 이어서 해요 (한 판에 한 번) -->
           <button id="result-revive" class="main-btn" hidden></button>
-          <button id="result-revive-pearl" class="sub-btn" hidden></button>
-          <div class="result-row">
-            <button id="result-continue" class="main-btn" data-ncq-main="계속 낚시 버튼"></button>
-            <button id="result-upgrade" class="main-btn alt" data-i18n="upgrade" hidden></button>
+          <button id="result-revive-pearl" class="main-btn" hidden></button>
+          <!-- 시안 v2: 주 버튼 하나를 크게, 나머지는 같은 크기 칸 한 줄 (강화 · 미끼로 다시 · 수족관) -->
+          <button id="result-continue" class="main-btn" data-ncq-main="계속 낚시 버튼"></button>
+          <div class="res-acts">
+            <button id="result-upgrade" class="res-act" hidden><i class="ti ti-gear"></i><span data-i18n="upgrade"></span></button>
+            <button id="result-bait" class="res-act" hidden><i class="ti ti-prep"></i><span data-i18n="res_bait"></span></button>
+            <button id="result-tank" class="res-act" hidden><i class="ti ti-aqua"></i><span data-i18n="place_aqua"></span></button>
           </div>
-          <button id="result-bait" class="sub-btn" hidden></button>
-          <button id="result-tank" class="sub-btn" hidden></button>
           <button id="result-share" class="share-btn" data-i18n-attr="aria-label:share" hidden>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.2.9l-6.9-4a3 3 0 0 0 0-1.8l6.9-4A3 3 0 1 0 15 5a3 3 0 0 0 .1.9l-6.9 4a3 3 0 1 0 0 4.2l6.9 4A3 3 0 1 0 18 16Z" /></svg>
           </button>
@@ -222,6 +259,8 @@
       <section id="sheet-menu" class="sheet" data-ncq-no-main hidden>
         <header class="sheet-head">
           <h2 data-i18n="menu"></h2>
+          <!-- 시안 v2: 설정은 제목 줄에 -->
+          <button id="menu-settings" class="side-icon menu-set" data-i18n-attr="aria-label:settings"><i class="ti ti-settings"></i></button>
           <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
         </header>
         <div id="menu-body" class="sheet-body"></div>
@@ -236,16 +275,18 @@
         <div id="swap-body" class="sheet-body"></div>
       </section>
 
-      <!-- 바다 상황: 구역, 날씨와 예보, 직감, 무지개 물길 (보상형 광고 버튼이 여기 있어요) -->
+      <!-- 바다 상황: 물때(조석·물 세기), 날씨와 예보, 직감, 신바람, 무지개 물길 (보상형 광고 버튼이 여기 있어요) -->
       <section id="sheet-sea" class="sheet" data-ncq-no-main hidden>
         <header class="sheet-head">
           <h2 data-i18n="sea_title"></h2>
           <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
         </header>
         <div class="sheet-body">
-          <div class="sea-row"><i id="sea-zone-dot" class="zone-dot"></i><div class="sea-t"><b id="sea-zone"></b></div></div>
+          <div class="sea-row"><div id="tide-wheel" class="tide-wheel"></div><div class="sea-t"><b id="sea-tide"></b><span id="sea-tide-s"></span></div><button id="ad-tide" class="ad-btn" hidden></button></div>
+          <div class="sea-row"><img id="sea-str-icon" class="sea-str" alt=""><div class="sea-t"><b id="sea-str"></b><span id="sea-str-s"></span></div></div>
           <div class="sea-row"><i id="sea-wx-icon" class="wx"></i><div class="sea-t"><b id="sea-wx"></b><span id="sea-wx-s"></span></div><button id="ad-wx" class="ad-btn" hidden></button></div>
           <div id="sea-intu" class="sea-row" hidden><i class="sea-ico intu"></i><div class="sea-t"><b data-i18n="intu_name"></b><span id="sea-intu-s"></span></div><button id="ad-intu" class="ad-btn" hidden></button></div>
+          <div id="sea-fever" class="sea-row"><i class="sea-ico fever"></i><div class="sea-t"><b data-i18n="fever_name"></b><span id="sea-fever-s"></span></div><button id="ad-fever" class="ad-btn" hidden></button></div>
           <div id="sea-cur" class="sea-row" hidden><i class="sea-ico cur"></i><div class="sea-t"><b data-i18n="cur_name"></b><span id="sea-cur-s"></span></div><button id="ad-cur" class="ad-btn" hidden></button></div>
         </div>
       </section>
@@ -253,12 +294,15 @@
       <!-- 도감 -->
       <section id="sheet-dex" class="sheet tall" data-ncq-no-main hidden>
         <header class="sheet-head">
-          <h2 data-i18n="dex"></h2>
+          <!-- 시안 v2: 지역 카드 → 어종 묶음. 묶음 화면에서는 왼쪽에 뒤로 -->
+          <button id="dex-back" class="dex-back" data-i18n-attr="aria-label:back" hidden></button>
+          <h2 id="dex-title" data-i18n="dex"></h2>
           <span id="dex-count" class="sheet-sub"></span>
           <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
         </header>
         <div class="sheet-body">
           <div id="dex-reward" class="reward-bar"><span id="dex-reward-t"></span><i><b id="dex-reward-fill"></b></i></div>
+          <div id="dex-grade" class="dex-grade"></div>
           <div id="dex-list" class="grid"></div>
         </div>
       </section>
@@ -279,6 +323,25 @@
           <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
         </header>
         <div id="records-body" class="sheet-body"></div>
+      </section>
+
+      <!-- 업적 (2026-11-26, 사용자 지시: 기록실에서 떼어 따로 된 창) -->
+      <section id="sheet-ach" class="sheet tall" data-ncq-no-main hidden>
+        <header class="sheet-head">
+          <h2 data-i18n="ach_title"></h2>
+          <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
+        </header>
+        <div id="ach-body" class="sheet-body"></div>
+      </section>
+
+      <!-- 이번 주 대회 (2026-11-25): 목표 어종 하나를 가장 길게 낚은 기록의 순위 (회사 순위 서버 NcqRank) -->
+      <section id="sheet-rank" class="sheet tall" data-ncq-no-main hidden>
+        <header class="sheet-head">
+          <h2 data-i18n="rank_title"></h2>
+          <span id="rank-left" class="sheet-sub"></span>
+          <button class="x sheet-close top-right" data-i18n-attr="aria-label:close">×</button>
+        </header>
+        <div id="rank-body" class="sheet-body"></div>
       </section>
 
       <!-- 의뢰 (항구의 게시판, 바다의 왼쪽 열) -->
@@ -330,6 +393,7 @@
             <input id="vib-on" type="checkbox" class="switch" />
           </div>
           <button id="btn-feedback" class="wide-btn" data-i18n="feedback" hidden></button>
+          <button id="btn-rate" class="wide-btn" data-i18n="rate_game" hidden></button>
           <button id="btn-restore" class="wide-btn" data-i18n="restore" hidden></button>
           <button id="btn-privacy" class="wide-btn" data-i18n="privacy" hidden></button>
           <div id="test-menu" class="test" hidden>
@@ -341,14 +405,17 @@
               <button id="test-gear" data-i18n="test_gear"></button>
               <button id="test-pass" data-i18n="test_pass"></button>
               <button id="test-fill" data-i18n="test_fill"></button>
+              <button id="test-regions" data-i18n="test_regions"></button>
               <button id="test-bot" data-i18n="test_bot"></button>
               <button id="test-place" data-i18n="test_place"></button>
               <button id="test-intu" data-i18n="test_intu"></button>
               <button id="test-cur" data-i18n="test_cur"></button>
+              <button id="test-fever" data-i18n="test_fever"></button>
+              <button id="test-wx"><span data-i18n="test_wx"></span>: <b id="test-wx-v"></b></button>
               <button id="test-reset" data-i18n="test_reset"></button>
             </div>
           </div>
-          <span id="settings-version" class="version inline"></span>
+          <span id="settings-version" class="version inline" data-ncq-version></span>
         </div>
       </section>
 
@@ -361,7 +428,10 @@
         </div>
       </section>
 
+      <!-- 화면 전환: 검은 화면에서 서서히 밝아져요 (2026-11-26, 출항 로딩이 끝난 뒤) -->
+      <div id="fade" class="fade" hidden></div>
       <div id="toast" hidden></div>
+      </div>
     </div>
   </body>
 </html>

@@ -23,6 +23,7 @@
  *   공유 테스트(웹): 진짜 광고 대신 '광고 자리' 화면 (어디서 어떻게 나오는지 미리 봐요)
  *   광고를 끈 빌드: 아무것도 하지 않아요 (can·rewarded·interstitial 모두 false)
  * 광고 동의(유럽 등)는 안드로이드 앱을 열 때 NcqAds가 구글 동의 화면(UMP)으로 물어요.
+ * iOS 앱은 그 뒤 광고를 준비하기 전에 앱 추적 투명성(ATT) 동의 창을 한 번 띄워요 (아직 묻지 않은 기기만, 앱이 화면에 있을 때).
  * 공용 소리 모듈(NcqSound, 게임 레포의 ncq/sound.js)이 있으면 전면·보상형 광고(공유 테스트의 광고 자리 포함)를 보여 주는
  * 동안 모든 소리를 멈췄다가(NcqSound.pause("ad")) 닫히면 다시 켜요(resume("ad")). 게임이 소리를 NcqSound로 내면 할 일이 없어요.
  * 지표 모듈(NcqMetrics)이 있으면 광고 기록을 보내요 (게임 코드는 할 일이 없어요): ad_load(불러옴)·ad_fail(못 불러옴·못 보여 줌)·
@@ -33,13 +34,14 @@
   "use strict";
   if (w.NcqAds && w.NcqAds.version) return; // 두 번 들어와도 하나만
 
-  var VERSION = 9;
+  var VERSION = 10;
   var GAP = 60000; // 전면 광고 사이 최소 간격 (보상형 광고를 본 뒤에도)
   var START_GAP = 30000; // 앱을 열고 이 시간 안에는 전면 광고를 띄우지 않아요
   var WAIT = 10000; // 보상형 광고를 불러오며 기다리는 최대 시간
   var RETRY = [30000, 60000, 120000, 300000]; // 불러오기 실패 뒤 다시 시도 간격
   var SAFETY = 300000; // 광고가 닫혔다는 신호가 끝내 안 오면 이 시간 뒤 정리
   var MAX_AGE = 3300000; // 불러 둔 광고는 1시간쯤 지나면 못 써요 (구글 권장). 55분이 지나면 새로 불러요
+  var TRACKING_TRIES = 3; // iOS 추적 동의 창: 앱이 활성이 아니라 창 없이 끝났을 때 다시 묻는 횟수
   var CALL_WAIT = 4000; // 배너 명령이 이 시간 안에 대답이 없으면 (플러그인이 이미 떠 있는 배너를 보면 대답하지 않아요)
   var LOAD_WAIT = 30000; // 토스 광고 불러오기가 이 시간 안에 끝나지 않으면 실패로 보고 나중에 다시
   var SHOW_WAIT = 8000; // 토스 광고를 띄웠는데 이 시간 동안 아무 신호가 없으면 실패 (게임이 멈춘 채 남지 않게)
@@ -294,6 +296,7 @@
           return false;
         }
       }
+      if (env().platform === "ios") await askTracking();
       await call("initialize", {});
       // 새로 고침·다른 페이지로 오기 전에 띄운 배너가 남아 있으면 지운다 (남아 있으면 새 배너 명령이 대답하지 않아요)
       await timed(call("removeBanner", {}), CALL_WAIT).catch(noop);
@@ -309,6 +312,35 @@
       return false;
     });
     return st.init;
+  }
+
+  /** 화면에 보일 때까지 기다린다 (iOS는 앱이 활성일 때만 추적 동의 창을 띄워요) */
+  function visible() {
+    if (d.visibilityState !== "hidden") return Promise.resolve();
+    return new Promise(function (resolve) {
+      function on() {
+        if (d.visibilityState === "hidden") return;
+        d.removeEventListener("visibilitychange", on);
+        resolve();
+      }
+      d.addEventListener("visibilitychange", on);
+    });
+  }
+
+  /** iOS 앱 추적 투명성(ATT): 아직 묻지 않았으면 광고를 준비하기 전에 동의 창을 띄운다. 앱이 활성이 아니면 iOS가 창 없이
+   * 바로 대답해서(상태는 그대로 notDetermined) 화면에 보일 때 몇 번 더 물어요. 사용자의 답을 기다리는 동안은 시간 제한이 없어요. */
+  async function askTracking() {
+    try {
+      var s = await timed(call("trackingAuthorizationStatus", {}), CALL_WAIT);
+      for (var i = 0; i < TRACKING_TRIES && s && s.status === "notDetermined"; i++) {
+        await visible();
+        await sleep(i ? 1500 : 500);
+        await call("requestTrackingAuthorization", {});
+        s = await timed(call("trackingAuthorizationStatus", {}), CALL_WAIT);
+      }
+    } catch (e) {
+      warn("추적 동의 창을 띄우지 못했어요 (광고는 그대로 시도해요)", e);
+    }
   }
 
   /** 켠 지면의 전면·보상형 광고를 미리 불러 둔다 */

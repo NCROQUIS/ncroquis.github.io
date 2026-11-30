@@ -1,20 +1,5 @@
 [
   {
-    "codename": "ludoclash",
-    "name": "루도 클래시",
-    "summary": "클래식 3D 보드에서 친구와 겨루는 4인 온라인 루도",
-    "pitch": "주사위를 굴려 말 네 개를 먼저 집에 들여보내는 클래식 루도를 3D 보드로 즐겨요. 상대 말을 잡아 집으로 돌려보내고, 안전 칸을 활용해 역전을 노려 보세요. 뽑고 교배해서 나만의 말을 모아 판 위에서 뽐낼 수 있어요.",
-    "status": "개발 중",
-    "created": "2026-11-30",
-    "updated": "2026-11-30",
-    "version": "",
-    "developer": "ncroquis-dev",
-    "category": "",
-    "play": "",
-    "icon": "",
-    "stores": ""
-  },
-  {
     "codename": "beggar-king",
     "name": "거지왕 김춘삼",
     "summary": "폐품을 주워 팔고 도깨비 경매장에서 한몫 잡는 생존 경제 게임",

@@ -2137,21 +2137,6 @@ dialog input { width: 100%; }
 }
 .sound-option { cursor: pointer; }
 .sound-option input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; accent-color: var(--green); }
-#options-player {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding-block: 6px 9px;
-}
-#copy-player-id { min-height: 36px; font-size: .85rem; }
-#options-player-id, #player-id-feedback { grid-column: 1 / -1; }
-#options-player-id {
-  min-width: 0;
-  padding-inline: 5px;
-  font-size: .8rem;
-  font-weight: 500;
-}
-#player-id-feedback { color: var(--green); font-size: .78rem; }
-#player-id-feedback[data-error] { color: #a03529; }
 .record-dialog {
   inset: var(--ncq-top, 0px) var(--ncq-right, 0px) var(--ncq-bottom, 0px) var(--ncq-left, 0px);
   width: min(360px, calc(100% - var(--ncq-left, 0px) - var(--ncq-right, 0px) - 24px));

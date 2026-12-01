@@ -25,9 +25,9 @@
     "version": "0.8.0",
     "developer": "ncroquis-dev",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.chessroom",
     "icon": "ba4b443c4654",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "qbi-piggy-smash",

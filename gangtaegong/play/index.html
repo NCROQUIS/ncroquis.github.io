@@ -1,13 +1,13 @@
 <!doctype html>
 <html>
-  <head><script src="ncq-build-info.js?b=6062416bae292ccd"></script>
+  <head><script src="ncq-build-info.js?b=c087f06f6cc37cf9"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
     <meta charset="utf-8" /><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script><script src="ncq-rank.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#16233f" />
     <title>강태공: 한 줄의 승부</title>
-    <script type="module" crossorigin src="./assets/index-CsONR8fV.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DTvWksID.css">
+    <script type="module" crossorigin src="./assets/index-9fJPenjp.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-XA4VoEL-.css">
   </head>
   <body>
     <div id="app">
@@ -43,6 +43,7 @@
             <button class="side-icon" data-place="aqua"><i class="ti ti-aqua"></i><span class="t" data-i18n="place_aqua"></span><span id="pl-aqua-s" class="s"></span><i id="pl-aqua-dot" class="dot" hidden></i></button>
             <button class="side-icon" data-place="tackle"><i class="ti ti-gear"></i><span class="t" data-i18n="place_tackle"></span><span id="pl-tackle-s" class="s"></span><i id="pl-tackle-dot" class="dot" hidden></i></button>
             <button class="side-icon" data-place="yard"><i class="ti ti-boat"></i><span class="t" data-i18n="place_yard"></span><span id="pl-yard-s" class="s"></span><i id="pl-yard-dot" class="dot" hidden></i></button>
+            <button class="side-icon" data-place="gacha"><i class="ti ti-gacha"></i><span class="t" data-i18n="gacha"></span><span id="pl-gacha-s" class="s"></span><i id="pl-gacha-dot" class="dot" hidden></i></button>
             <button class="side-icon" data-place="market"><i class="ti ti-shop"></i><span class="t" data-i18n="place_market"></span><span id="pl-market-s" class="s"></span><i id="pl-market-dot" class="dot" hidden></i></button>
           </div>
           <div class="port-offer" hidden>
@@ -307,23 +308,41 @@
         </div>
       </section>
 
-      <!-- 상점 (항구의 어시장, 진주의 +): 화면 전체를 덮는 뷰 (2026-11-30). 스타일은 다른 창과 따로 '어시장 가게' (src/styles/sheet-shop.css) -->
-      <section id="sheet-shop" class="shop-view" data-ncq-no-main hidden>
-        <div class="sv-col">
-          <header class="sv-head">
-            <button class="sv-back sheet-close" data-i18n-attr="aria-label:back">
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <!-- 상점 (항구의 상점, 진주의 +): 화면 전체를 덮는 화면 (2026-12-01, 사용자 지시 '시안대로'). 탭은 특가 · 패스·혜택 · 재화 (src/view/ui/sheets/shop.ts) -->
+      <section id="sheet-shop" class="sp-view" data-ncq-no-main hidden>
+        <div class="sp-col">
+          <header class="sp-head">
+            <button class="sp-back sheet-close" data-i18n-attr="aria-label:back">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <h2 data-i18n="place_market"></h2>
-            <div class="sv-wallet">
-              <div class="sv-chip"><i class="sv-cur coin"></i><span id="shop-gold">0</span></div>
-              <button id="shop-pearl-btn" class="sv-chip"><i class="sv-cur pearl"></i><span id="shop-pearl">0</span><b class="sv-plus">+</b></button>
-              <div class="sv-chip"><i class="sv-cur key"></i><span id="shop-keys">0</span></div>
+            <div class="sp-wallet">
+              <div class="sp-chip"><i class="sp-ci c-coin"></i><span id="shop-gold">0</span></div>
+              <button id="shop-pearl-btn" class="sp-chip plus"><i class="sp-ci c-pearl"></i><span id="shop-pearl">0</span><b class="sp-plus"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></b></button>
+              <div class="sp-chip"><i class="sp-ci c-key"></i><span id="shop-keys">0</span></div>
             </div>
           </header>
-          <div class="sv-awning" aria-hidden="true"></div>
-          <nav id="shop-tabs" class="sv-tabs"></nav>
-          <div id="shop-body" class="sv-body"></div>
+          <nav id="shop-tabs" class="sp-tabs"></nav>
+          <i class="sp-rule" aria-hidden="true"></i>
+          <div id="shop-body" class="sp-body"></div>
+        </div>
+      </section>
+
+      <!-- 뽑기 (2026-12-01, 사용자 지시: 뽑기는 상점과 따로 된 화면): 장비 상자, 오늘의 무료 상자. 화면 전체를 덮어요 (src/view/ui/sheets/box.ts) -->
+      <section id="sheet-box" class="sp-view" data-ncq-no-main hidden>
+        <div class="sp-col">
+          <header class="sp-head">
+            <button class="sp-back sheet-close" data-i18n-attr="aria-label:back">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <h2 data-i18n="gacha"></h2>
+            <div class="sp-wallet">
+              <button id="box-pearl-btn" class="sp-chip plus"><i class="sp-ci c-pearl"></i><span id="box-pearl">0</span><b class="sp-plus"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></b></button>
+              <div class="sp-chip"><i class="sp-ci c-key"></i><span id="box-keys">0</span></div>
+            </div>
+          </header>
+          <i class="sp-rule" aria-hidden="true"></i>
+          <div id="box-body" class="sp-body gc-body"></div>
         </div>
       </section>
 

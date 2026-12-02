@@ -532,5 +532,8 @@
 "두 수 안에 끝내기": "Finir en deux coups",
 "세 수 안에 끝내기": "Finir en trois coups",
 "네 수 안에 끝내기": "Finir en quatre coups",
-"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Classement</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>"
+"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Classement</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
+"평가하기": "Noter le jeu",
+"푼 퍼즐 {0}개": "Puzzles résolus : {0}",
+"완료한 레슨 {0}개": "Leçons terminées : {0}"
 }

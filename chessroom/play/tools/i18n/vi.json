@@ -532,5 +532,8 @@
 "두 수 안에 끝내기": "Kết thúc trong hai nước",
 "세 수 안에 끝내기": "Kết thúc trong ba nước",
 "네 수 안에 끝내기": "Kết thúc trong bốn nước",
-"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Elo</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>"
+"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Elo</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
+"평가하기": "Đánh giá trò chơi",
+"푼 퍼즐 {0}개": "Đã giải {0} câu đố",
+"완료한 레슨 {0}개": "Đã học xong {0} bài"
 }

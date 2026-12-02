@@ -532,5 +532,8 @@
 "두 수 안에 끝내기": "İki hamlede bitir",
 "세 수 안에 끝내기": "Üç hamlede bitir",
 "네 수 안에 끝내기": "Dört hamlede bitir",
-"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Puan</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>"
+"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Puan</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
+"평가하기": "Oyunu değerlendir",
+"푼 퍼즐 {0}개": "Çözülen bulmaca: {0}",
+"완료한 레슨 {0}개": "Tamamlanan ders: {0}"
 }

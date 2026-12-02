@@ -925,5 +925,8 @@
 "두 수 안에 끝내기": "Finish within two moves",
 "세 수 안에 끝내기": "Finish within three moves",
 "네 수 안에 끝내기": "Finish within four moves",
-"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Rating</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>"
+"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Rating</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
+"평가하기": "Rate this game",
+"푼 퍼즐 {0}개": "Puzzles solved: {0}",
+"완료한 레슨 {0}개": "Lessons done: {0}"
 }

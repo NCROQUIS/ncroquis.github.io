@@ -532,5 +532,8 @@
 "두 수 안에 끝내기": "Chiudi in due mosse",
 "세 수 안에 끝내기": "Chiudi in tre mosse",
 "네 수 안에 끝내기": "Chiudi in quattro mosse",
-"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Punteggio</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>"
+"<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Punteggio</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
+"평가하기": "Valuta il gioco",
+"푼 퍼즐 {0}개": "Problemi risolti: {0}",
+"완료한 레슨 {0}개": "Lezioni completate: {0}"
 }

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "inputs": "f63c6cd99a6b963c161f68669b755518d0da46a96b84bd9a808cd1b99e1db835",
+  "sprites": {
+    "lobby-logo": {
+      "offset": [
+        -22,
+        -9
+      ],
+      "size": [
+        576,
+        333
+      ],
+      "sha256": "0e4b7bbf5c1568393569e880238284db2b106d76c25731d94ba724e82d713e2e"
+    }
+  },
+  "outputs": "46eed74526cdb907274458fb9b09428ede1e0a68efe8c487185429565408d3d5"
+}

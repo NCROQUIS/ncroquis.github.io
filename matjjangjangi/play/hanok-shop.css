@@ -4,12 +4,7 @@
 #shop.hanok-shop .hanok-shop-stage{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;max-height:none;padding:0;gap:0;color:#fff0cb;font:500 14px/1.2 "Jangi Noto Sans KR",sans-serif}
 #shop.hanok-shop .hanok-shop-stage:not([data-sized]){visibility:hidden}
 #shop.hanok-shop .hanok-shop-stage:before{position:absolute;content:'';inset:0 0 auto;height:27%;z-index:-1;pointer-events:none;background:linear-gradient(transparent 60%,#30180d),url('./assets/hanok-shop/header-background.webp') center top/cover}
-#shop.hanok-shop .shop-heading{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr) 113px 28px;align-items:center;flex:none;height:17cqw;min-height:50px;gap:9px;margin:0;padding:3px 8px}
-#shop.hanok-shop .hanok-shop-logo{display:block;width:100%;height:13cqw;max-height:64px;object-fit:contain}
-#shop.hanok-shop .hanok-shop-title{width:100%;height:10cqw;object-fit:contain}
-#shop.hanok-shop .shop-heading .hanok-wallet{margin-inline-end:10px;transform:translateX(-10px)}
-#shop.hanok-shop .hanok-shop-close{display:grid;place-items:center;min-height:44px;width:28px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;font:400 28px/1 sans-serif;color:#ffefc8;text-shadow:0 2px 3px #200900}
-#shop.hanok-shop .shop-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:0;flex:none;height:9cqw;min-height:34px;margin:0 4.5cqw 1.8cqw;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#shop.hanok-shop .shop-tabs{grid-auto-flow:row;width:calc(100% - 21 * var(--hanok-page-unit));margin:0 calc(11 * var(--hanok-page-unit)) 10px calc(10 * var(--hanok-page-unit))}
 #shop.hanok-shop .shop-content{flex:1;min-height:0;container-type:normal;container-name:none;margin:0;padding:0 4.3cqw 2px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 #shop.hanok-shop .shop-content:has(#shop-skins:not([hidden])){overflow-y:auto}
 #shop.hanok-shop #shop-skins{display:flex;flex-direction:column;height:100%;min-height:0;gap:1cqw}
@@ -74,8 +69,7 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop .shop-ad-badge{font-size:10px}
 #shop.hanok-shop #shop-buy-remove-ads{min-height:44px;padding:6px 8px;font-size:12px}
 #shop.hanok-shop #shop-restore-ads{min-height:30px;font-size:11px}
-#shop.hanok-shop[data-density='compact'] .shop-heading{height:13cqw}
-#shop.hanok-shop[data-density='compact'] .appearance-choices{height:max(72px,20.5cqw)}
+#shop.hanok-shop[data-density='compact'] .appearance-choices{height:max(64px,19cqw)}
 #shop.hanok-shop[data-density='compact'] .appearance-choice{gap:.4cqw;padding:1cqw .6cqw}
 #shop.hanok-shop[data-density='compact'] .stone-sample{height:9.4cqw;width:10cqw}
 #shop.hanok-shop[data-density='compact'] .stone-sample .stone:only-child{font-size:6cqw}
@@ -84,8 +78,6 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop[data-density='compact'] .shop-settings{gap:.5cqw}
 #shop.hanok-shop[data-density='compact'] .appearance-preview-panel{min-height:32cqw}
 #shop.hanok-shop[data-density='compact'] .shop-footer{margin-block:1cqw}
-#shop.hanok-shop[data-density='tight'] .shop-heading{height:12cqw;min-height:44px}
-#shop.hanok-shop[data-density='tight'] .shop-tabs{margin-bottom:1cqw}
 #shop.hanok-shop[data-density='tight'] .appearance-choices{height:max(62px,17.8cqw)}
 #shop.hanok-shop[data-density='tight'] .appearance-choice{gap:.2cqw;padding:.7cqw .5cqw}
 #shop.hanok-shop[data-density='tight'] .appearance-group-heading{height:4.4cqw;min-height:16px}

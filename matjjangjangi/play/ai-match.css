@@ -22,14 +22,6 @@
 .ai-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
 .ai-dialog header form{display:block;margin:0}
 .ai-dialog header button{width:44px;padding:0;border:1px solid #c5b38f;border-radius:50%;background:#fff7e5;color:#5a6e4d;font-size:26px}
-.ai-selected{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;padding:5px}
-.ai-selected strong{font-size:22px;font-weight:850}
-.ai-rank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
-.ai-rank-tabs button{padding:7px 3px;background:#e3d9bc;border:1px solid #c6b994;border-radius:9px;color:#697052;font-size:12px;font-weight:750}
-.ai-rank-tabs button.selected{background:#3c6737;color:#fff5df;border-color:#3c6737}
-#ai-rank-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(44px,1fr));gap:8px;flex:1;min-height:148px}
-#ai-rank-grid button{padding:7px;border:1px solid #cfbf9c;border-radius:10px;background:#fffaf0;color:#546347;font-size:17px;font-weight:800;box-shadow:inset 0 1px #fff}
-#ai-rank-grid button[aria-pressed=true]{background:#e8efda;border:2px solid #4b773f;color:#315e2c;box-shadow:inset 0 0 0 1px #fff8}
 .ai-dialog .ai-primary{min-height:48px;flex:none;padding:10px;border:1px solid #c89929;border-radius:11px;background:linear-gradient(#ffe69c,#e4bb5e);color:#58431c;font-weight:850;box-shadow:inset 0 1px #fff7ce,0 2px 3px #a78b5b33}
 .ai-dialog.ai-confirm{width:min(360px,calc(100vw - var(--ncq-left) - var(--ncq-right) - 28px));height:fit-content;max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 24px);padding:25px 18px 18px;text-align:center;gap:16px}
 .ai-confirm p{margin:0;color:#697052;font-size:14px;line-height:1.65;word-break:keep-all}
@@ -44,4 +36,31 @@
 #ai-match-actions button:disabled{opacity:.45;box-shadow:none}
 #ai-opponent-avatar{position:absolute;inset:0;display:grid;place-items:center;color:#315a36;font-size:22px;font-weight:850;letter-spacing:-1px}
 body.in-ai-match #opponent-panel .match-avatar>svg{display:none}
-@media(max-height:690px){.ai-dialog{padding:13px;gap:9px}.ai-dialog[open]{gap:9px}.ai-selected{padding:0}.ai-selected .ai-entry-mark{width:46px;height:46px;font-size:21px}.ai-dialog h2{font-size:19px}#ai-rank-grid{gap:6px}#ai-rank-grid button{font-size:16px}}
+@media(max-height:690px){.ai-dialog{padding:13px;gap:9px}.ai-dialog[open]{gap:9px}.ai-dialog h2{font-size:19px}}
+
+/* Approved picker: original record card and reference crops, without extra corner art. */
+#ai-rank-picker{isolation:isolate;container-type:inline-size;width:min(388px,calc(100vw - var(--ncq-left) - var(--ncq-right) - 24px));height:min(670px,calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 24px));padding:14px;border:0;border-radius:0;background:transparent;color:#422810;font-family:HanokTitle,serif;box-shadow:none}
+#ai-rank-picker[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+#ai-rank-picker::before{content:'';position:absolute;inset:0;z-index:-1;border:var(--ai-frame-border,20px) solid transparent;border-image:url('./assets/hanok-records/card.webp') 72 fill stretch;border-image-width:var(--ai-frame-border,20px);pointer-events:none}
+#ai-rank-picker::backdrop{background:rgb(8 4 2 / 64%)}
+#ai-rank-picker header{position:relative;justify-content:center;min-height:48px;padding:0 40px 6px;border-bottom:1px solid #b18347}
+#ai-rank-picker h2{margin:0;font:800 clamp(20px,6.7cqi,28px)/1.15 HanokTitle,serif;letter-spacing:-.035em;white-space:nowrap;color:#43270f}
+#ai-rank-picker header form{position:absolute;right:-4px;top:-2px}
+#ai-rank-picker .ai-rank-close{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#ai-rank-picker .ai-rank-close img{display:block;width:34px;height:34px;object-fit:contain}
+.ai-rank-scroll-frame{position:relative;isolation:isolate;min-height:0;display:grid;padding:7px 4px}
+.ai-rank-scroll-frame::before{content:'';position:absolute;inset:0;z-index:-1;border:1px solid #c5a06e;border-radius:12px;background:#f5e4c9;pointer-events:none}
+.ai-rank-wheel{position:relative;isolation:isolate;min-height:0}
+.ai-selected-art{position:absolute;left:50%;top:50%;width:calc(100% + 10px);height:68px;transform:translate(-50%,-50%);background:url('./assets/ai-rank/green-selection.webp') center/100% 100% no-repeat;pointer-events:none}
+#ai-rank-grid{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#ai-rank-grid::-webkit-scrollbar{display:none}
+.ai-rank-spacer{flex:none;height:var(--ai-wheel-padding,60px);pointer-events:none}
+#ai-rank-grid button{position:relative;flex:none;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:var(--ai-row-height,68px);min-height:44px;margin:0;padding:0 12%;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-align:center;font:800 clamp(25px,9cqi,37px)/1.05 HanokTitle,'Jangi Noto Sans KR',serif;white-space:nowrap;color:#244b27}
+#ai-rank-grid button[aria-selected=true]{padding-left:20%;color:#fff1b9;font-size:clamp(30px,11cqi,45px)}
+#ai-rank-grid button:focus-visible{outline:2px solid #b88734;outline-offset:-5px}
+.ai-rank-footer{display:grid;justify-items:center;gap:2px;min-width:0;padding-top:2px}
+#ai-selected-rank{margin:0;min-height:1.2em;font:700 clamp(12px,4cqi,16px)/1.2 'Jangi Noto Sans KR',sans-serif;color:#6b4525;white-space:nowrap}
+#ai-rank-picker #ai-start{display:block;width:100%;min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;line-height:0}
+#ai-start img{display:block;width:100%;height:auto;aspect-ratio:815/276;object-fit:contain}
+#ai-start:active{transform:translateY(1px)}
+@media(max-height:430px){#ai-rank-picker{padding:10px;width:min(350px,calc(100vw - var(--ncq-left) - var(--ncq-right) - 24px))}#ai-rank-picker[open]{gap:4px}#ai-rank-picker header{min-height:44px;padding-bottom:0}.ai-rank-footer{grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:4px}#ai-selected-rank{white-space:normal;text-align:center;font-size:12px}}

@@ -1,13 +1,14 @@
 <!doctype html>
-<html><head><script src="ncq-build-info.js?b=9dd16056e79a2caa"></script>
+<html><head><script src="ncq-build-info.js?b=45705d19b0b34ccd"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
-  <script src="./ncq/safe.js?v=90a06f3c4939"></script>
-  <script src="./ncq/display.js?v=90a06f3c4939"></script>
-  <script src="./ncq/build.js?v=90a06f3c4939"></script>
-  <script src="./ncq/motion.js?v=90a06f3c4939"></script>
-  <script src="./ncq/device.js?v=90a06f3c4939"></script>
-  <script src="./ncq/sound.js?v=90a06f3c4939"></script>
-  <script src="./ncq/save.js?v=90a06f3c4939"></script>
+  <script src="./ncq/safe.js?v=d89d6d092431"></script>
+  <script src="./ncq/viewport.js?v=d89d6d092431"></script>
+  <script src="./ncq/display.js?v=d89d6d092431"></script>
+  <script src="./ncq/build.js?v=d89d6d092431"></script>
+  <script src="./ncq/motion.js?v=d89d6d092431"></script>
+  <script src="./ncq/device.js?v=d89d6d092431"></script>
+  <script src="./ncq/sound.js?v=d89d6d092431"></script>
+  <script src="./ncq/save.js?v=d89d6d092431"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#f8f5eb">
@@ -16,19 +17,20 @@
   <link rel="preload" href="./assets/match-ui/golden-wave.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="./assets/match-ui/sakura-bloom.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="./assets/match-ui/sakura-petal.svg" as="image" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/match-ui/chrome.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./omok.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./assets/forest-ui/fonts/subsets.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./board-preview.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./forest-ui.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./lobby-layout.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./list-dialog.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./shop-layout.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./ranking-layout.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./mission-layout.css?v=90a06f3c4939">
-  <link rel="stylesheet" href="./jangi-match.css?v=90a06f3c4939">
-  <script type="module" src="./app.js?v=90a06f3c4939"></script>
-<link rel="stylesheet" href="./style.css?v=90a06f3c4939"><script src="./ncq/auth-sdk.js?v=90a06f3c4939"></script><title>맞짱 바둑 · Baduk Duel</title><link rel="stylesheet" href="./jangi-lobby-puzzle.css?v=90a06f3c4939"><link rel="stylesheet" href="./daily-puzzle.css?v=90a06f3c4939"><link rel="stylesheet" href="./jangi-rewards.css?v=90a06f3c4939">
+  <link rel="stylesheet" href="./assets/match-ui/chrome.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./omok.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./assets/forest-ui/fonts/subsets.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./board-preview.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./forest-ui.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./lobby-layout.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./list-dialog.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./shop-layout.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./ranking-layout.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./mission-layout.css?v=d89d6d092431">
+  <link rel="stylesheet" href="./jangi-match.css?v=d89d6d092431">
+  <script type="module" src="./app.js?v=d89d6d092431"></script>
+<link rel="stylesheet" href="./style.css?v=d89d6d092431"><script src="./ncq/auth-sdk.js?v=d89d6d092431"></script><title>맞짱 바둑 · Baduk Duel</title><link rel="stylesheet" href="./jangi-rewards.css?v=d89d6d092431">
+<link rel="stylesheet" href="./assets/garden-fonts/subsets.css?v=d89d6d092431"><link rel="stylesheet" href="./garden-lobby.css?v=d89d6d092431">
 </head>
 <body class="forest-ui">
   <svg class="board-grid-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -128,10 +130,7 @@
               </span>
               <span id="daily-mission-action" class="mission-details"></span>
             </button>
-<button id="show-daily-puzzle" class="mission-shortcut" type="button" aria-haspopup="dialog" aria-controls="daily-puzzle" data-i18n-attr="aria-label:puzzleEntry; title:puzzleEntry">
-          <span class="mission-shortcut-icon" aria-hidden="true"><svg class="puzzle-entry-icon" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="6"/><path d="M9 11h14M9 21h14M11 8v16M21 8v16"/><circle cx="16" cy="16" r="5"/></svg></span>
-          <span class="mission-shortcut-content"><span class="mission-shortcut-heading"><strong data-i18n="puzzleShortcutTitle"></strong></span></span>
-        </button>
+
             <button id="show-tournament" class="tournament-card" type="button" aria-haspopup="dialog" aria-controls="rankings-dialog">
               <svg class="tournament-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#nav-ranking"></use></svg>
               <strong id="lobby-championship" data-i18n="forestChampionship"></strong>
@@ -534,26 +533,7 @@
         </div>
         <p id="match-error" class="feedback" role="status" hidden=""></p>
       </section>
-    <dialog id="daily-puzzle" aria-labelledby="puzzle-title">
-      <div class="puzzle-shell">
-        <header class="puzzle-heading"><button id="puzzle-back" class="puzzle-icon-button" type="button" data-i18n-attr="aria-label:puzzleList" hidden>‹</button><div><h2 id="puzzle-title"></h2><p id="puzzle-date"></p></div><button id="puzzle-close" class="puzzle-icon-button" type="button" data-i18n-attr="aria-label:puzzleClose">×</button></header>
-        <section id="puzzle-list" class="dp-list-view">
-          <div id="puzzle-overview" class="dp-overview"><div class="dp-overview-top"><div><p id="puzzle-total-label"></p><strong class="dp-total"><span class="dp-coin" aria-hidden="true"></span>30 <span data-total-unit data-i18n="puzzleCoinUnit"></span></strong></div><div class="dp-tally"><strong id="puzzle-tally"></strong><span id="puzzle-earned"></span></div></div><div id="puzzle-progress" class="dp-progress" aria-hidden="true"><span></span><span></span><span></span></div></div>
-          <div id="puzzle-tiers" class="dp-tiers"></div>
-          <footer class="dp-list-footer"><span data-i18n="puzzleRules"></span><span data-i18n="puzzleSource"></span></footer>
-        </section>
-        <section id="puzzle-play" class="ps-play-view" hidden>
-        <div id="puzzle-challenge" class="ps-challenge"><div class="ps-prize"><small data-i18n="puzzleSolveReward"></small><strong><span id="puzzle-reward-icon" class="dp-coin" aria-hidden="true"></span><span id="puzzle-reward"></span><span id="puzzle-reward-unit" data-i18n="puzzleCoinUnit"></span></strong></div><div class="ps-goal"><strong id="puzzle-goal"></strong><div id="puzzle-steps" class="ps-steps"></div></div></div>
-        <div id="puzzle-board-slot" data-ncq-no-main>
-          <div id="puzzle-board" class="board" role="grid" data-i18n-attr="aria-label:board">
-            <div id="puzzle-grid" class="board-grid" role="rowgroup"><svg class="board-lines" viewBox="0 0 9 10" preserveAspectRatio="none" aria-hidden="true"><use href="#board-engraving"/></svg></div>
-          </div>
-        </div>
-        <div class="puzzle-feedback" role="status" aria-live="polite"><strong id="puzzle-side"></strong><p id="puzzle-status"></p></div>
-        <footer class="puzzle-actions"><button id="puzzle-hint" type="button" data-i18n="puzzleHint"></button><button id="puzzle-reset" type="button" data-i18n="puzzleReset"></button><button id="puzzle-next" class="puzzle-primary" type="button" hidden></button><button id="puzzle-list-button" type="button" data-i18n="puzzleList" hidden></button></footer>
-        </section>
-      </div>
-    </dialog>
+
 </main>
     <p id="lobby-error" class="feedback" role="status" hidden=""></p>
     <div id="play-footer" class="play-footer">
@@ -1004,6 +984,10 @@
                 <span class="stone-sample" data-stone-style="aurora" aria-hidden="true"><span class="stone black"></span><span class="stone white"></span></span>
                 <input type="radio" name="stones" value="aurora"><span data-i18n="auroraSkin"></span>
               </label>
+              <label class="appearance-choice">
+                <span class="stone-sample" data-stone-style="mokhwa" aria-hidden="true"><span class="stone black"></span><span class="stone white"></span></span>
+                <input type="radio" name="stones" value="mokhwa"><span data-i18n="mokhwaSkin"></span>
+              </label>
             </div>
           </section>
           <section class="appearance-group" aria-labelledby="shop-board-title">
@@ -1105,6 +1089,12 @@
                 </span>
                 <input type="radio" name="board" value="aurora"><span data-i18n="auroraSkin"></span>
               </label>
+              <label class="appearance-choice">
+                <span class="board-sample theme-sample" data-board-style="mokhwa" aria-hidden="true">
+                  <svg class="board-lines" viewBox="0 0 15 15" focusable="false"><use href="#board-engraving"/></svg>
+                </span>
+                <input type="radio" name="board" value="mokhwa"><span data-i18n="mokhwaSkin"></span>
+              </label>
             </div>
           </section>
         </div>
@@ -1144,12 +1134,7 @@
       <form method="dialog">
         <h2 id="coin-shortage-title" data-i18n="coinShortageTitle"></h2>
         <p id="coin-shortage-message" data-i18n="coinShortageMessage"></p>
-        <div class="coin-shortage-actions">
-          <button class="secondary" type="submit" value="no" data-i18n="coinShortageNo"
-                  data-ncq-main="Stay on the current screen"></button>
-          <button class="primary" type="submit" value="yes" data-i18n="coinShortageYes"
-                  data-ncq-main="Open the coin shop" autofocus></button>
-        </div>
+        <div class="coin-shortage-actions"><button class="primary" type="submit" value="no" data-i18n="confirm" data-ncq-main="Close insufficient coins" autofocus></button></div>
       </form>
     </dialog>
 

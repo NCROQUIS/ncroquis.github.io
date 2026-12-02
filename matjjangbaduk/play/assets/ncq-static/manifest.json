@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "inputs": "ff81c0b2297c727ef559e6ed8eee8760a0c457d935fb2001629a4c475e0a493f",
+  "sprites": {
+    "play-gold": {
+      "offset": [
+        -19,
+        -8
+      ],
+      "size": [
+        434,
+        185
+      ],
+      "sha256": "4a96b73ac5790eac221b19e0c5633594a4edde2a266c464fd94176c5801286d4"
+    },
+    "header-profile": {
+      "offset": [
+        -15,
+        -2
+      ],
+      "size": [
+        363,
+        105
+      ],
+      "sha256": "6bf8c6c3f939992e8ea8d7742f5f81470aecb4038cdb3b9e6e5d2b763263643f"
+    },
+    "rank-chip": {
+      "offset": [
+        1,
+        0
+      ],
+      "size": [
+        84,
+        43
+      ],
+      "sha256": "be7a18a049a31e903a49293594c9fee90ed10c02db825f8103b22222495f484a"
+    },
+    "header-coins": {
+      "offset": [
+        -15,
+        -2
+      ],
+      "size": [
+        287,
+        105
+      ],
+      "sha256": "4d353e0e5abc220630d010b9b912b8450d8703edaafe243e5944e96d2b37f158"
+    },
+    "button-events": {
+      "offset": [
+        -13,
+        0
+      ],
+      "size": [
+        144,
+        186
+      ],
+      "sha256": "c04fe5ce36abb40b9d20a487406c0cf9a406911af52dce47b9ed7dacb064be14"
+    },
+    "button-missions": {
+      "offset": [
+        -13,
+        0
+      ],
+      "size": [
+        143,
+        158
+      ],
+      "sha256": "6ca1c78976e5bece451f0ed477d6bae00f74a4555e05a57d0ab0b3a8c98d32c4"
+    },
+    "card-profile": {
+      "offset": [
+        -11,
+        0
+      ],
+      "size": [
+        926,
+        165
+      ],
+      "sha256": "0a086756169bc36da505a987d9336c6a1143357f1b93c886b353392636dee125"
+    },
+    "button-find-room": {
+      "offset": [
+        -9,
+        0
+      ],
+      "size": [
+        427,
+        150
+      ],
+      "sha256": "6db28ea88316a8c64f6787b8728b7342f2f1567ab240e2c6ca3c2eb24fcfef97"
+    },
+    "button-create-room": {
+      "offset": [
+        -9,
+        0
+      ],
+      "size": [
+        427,
+        150
+      ],
+      "sha256": "02877a96ab12a861766c0af3a1d386b6f30e08bb17ec9962cb28908b4742646c"
+    },
+    "gauge-track": {
+      "offset": [
+        0,
+        0
+      ],
+      "size": [
+        296,
+        41
+      ],
+      "sha256": "e1478e96df8638e49a19715e2bbce13cebfdcb4e1ad553d9a32ceaf4486a2f4e"
+    },
+    "gauge-fill": {
+      "offset": [
+        0,
+        0
+      ],
+      "size": [
+        294,
+        39
+      ],
+      "sha256": "6174d1c897f895538f1eb8a90de3152b6a52336ff2bfc44be59062bc83af3dd8"
+    },
+    "avatar-cat": {
+      "offset": [
+        -13,
+        0
+      ],
+      "size": [
+        140,
+        145
+      ],
+      "sha256": "f70ee2b08e52279e97a03b27b79f7ed4cc46b7f66c0c4a423407a9701061d931"
+    },
+    "icon-settings": {
+      "offset": [
+        -12,
+        0
+      ],
+      "size": [
+        104,
+        108
+      ],
+      "sha256": "456d6ea5525bc7b49f71902473be335501f5170dc8d31f952cc12db10c48a5b8"
+    },
+    "icon-plus": {
+      "offset": [
+        -13,
+        0
+      ],
+      "size": [
+        81,
+        85
+      ],
+      "sha256": "e4fdcc4a7668c2f064a9cb0c25e7613315d43b50d211690aa3c6973d449b92ec"
+    },
+    "navigation": {
+      "offset": [
+        -10,
+        0
+      ],
+      "size": [
+        946,
+        187
+      ],
+      "sha256": "e53a891e59b3328dd44107c81180870872e88fcd1d38dccdb28f85cf97a14907"
+    },
+    "board-bowls": {
+      "offset": [
+        -3,
+        -3
+      ],
+      "size": [
+        928,
+        160
+      ],
+      "sha256": "7704b8782034f5d85438bf83c6b00f32381215a56be1f28d3d385d2af4c2937d"
+    },
+    "board-wood": {
+      "offset": [
+        -18,
+        -4
+      ],
+      "size": [
+        669,
+        343
+      ],
+      "sha256": "dfc77232318d438ed241f46426d5068eea8b1c2a53ad49cf577c613816d60e00"
+    },
+    "title-underline": {
+      "offset": [
+        1,
+        7
+      ],
+      "size": [
+        502,
+        38
+      ],
+      "sha256": "d0d60beda1b2e74f41f7120d9861a08c038a0adc671b9da55f381af403f175a5"
+    }
+  },
+  "outputs": "33c9cad33f4bec2617e920ab3c74b02fc17cfd0f8953821baa2e4d7fba843c9a"
+}

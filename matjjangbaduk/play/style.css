@@ -451,9 +451,6 @@ body.in-match:has(#match[data-together][data-together-turn="top"]) :is(#confirm-
 #tournament-entry {flex:none;padding:8px 0 0;}
 #tournament-entry .primary {width:100%;}
 #tournament-entry[hidden] {display:none!important;}
-.server-wallet {font-size:11px;line-height:1.4;color:#fff4c2;display:flex;align-items:center;gap:5px;}
-.server-wallet .shop-coin {width:17px;height:17px;}
-#lobby-stage .server-wallet {position:absolute;top:62px;right:0;width:260px;display:block;text-align:right;font-size:24px;line-height:1.35;white-space:nowrap;}
 #rankings-dialog .tournament-entry-safety {font-size:20px;line-height:28px;color:#e9ebc2;margin:6px 0;}
 
 /* Player card states and small hourglasses from matjjangjangi@6e31ac55561daa7f89908a92cd2633e2ee53f6da:jangi.css. */
@@ -479,3 +476,5 @@ body.in-match:has(#match[data-together][data-together-turn="top"]) :is(#confirm-
 
 /* Practice engine guidance shares the existing popup frame and safe area. */
 .ai-engine-info { margin:6px 4px 10px;font-size:12px;line-height:1.4;color:#52654e; }
+
+#coin-shortage .coin-shortage-actions { grid-template-columns: minmax(0, 1fr); }

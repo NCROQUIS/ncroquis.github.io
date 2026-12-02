@@ -13,3 +13,24 @@
 .board-sample[data-board-style="sapphire"] { background-image: url("./assets/theme-skins/board-thumbnails/sapphire-735c7b3c5ead.webp"); }
 .board-sample[data-board-style="sakura"] { background-image: url("./assets/theme-skins/board-thumbnails/sakura-399df442d25a.webp"); }
 .board-sample[data-board-style="aurora"] { background-image: url("./assets/theme-skins/board-thumbnails/aurora-a9cf4e6feda6.webp"); }
+
+[data-stone-style="mokhwa"] {
+  --black-stone: url("./assets/theme-skins/mokhwa/black-stone.webp") center / 100% no-repeat;
+  --white-stone: url("./assets/theme-skins/mokhwa/white-stone.webp") center / 100% no-repeat;
+}
+
+[data-board-style="mokhwa"] {
+  --board-texture: url("./assets/theme-skins/mokhwa/board.webp");
+  --board-line: #e6d1a6;
+  --board-line-highlight: #fff2ce80;
+  --board-line-width: 1px;
+  --board-soft-line: #d9c39d9c;
+  --board-soft-highlight: #ffe5b361;
+  --board-star: #eedab2;
+  --board-corner: 1.2%;
+  --board-inset: 5.8%;
+  --board-frame-contained: 1;
+  --board-rim: inset 0 0 0 1px #d5b58a77, 0 3px 0 #351a17, 0 6px 12px #10131070;
+  --board-surface: #301514 var(--board-texture) center / cover no-repeat;
+}
+.board-sample[data-board-style="mokhwa"] { background-image: url("./assets/theme-skins/board-thumbnails/mokhwa-d4dfe3daa340.webp"); }

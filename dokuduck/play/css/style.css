@@ -276,6 +276,12 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .scr.okhole .cell.unlit > .base { opacity: .5; }                                /* 밝게 남긴 칸이 아니면 그 칸의 오리·X도 같이 어둡게 */
 .scr.okon .hintbar { z-index: 7; }                                              /* 힌트 안내 줄('확인')은 덮개 위에 */
 .btn.nudge { animation: oknudge 1.25s ease-in-out infinite; }
+.btn.nudge { position: relative; overflow: visible; }
+.btn.nudge .tthand { width: 40px; margin-left: -20px; bottom: 70%; }
+.btn.nudge .tthand.below { left: 93%; bottom: 52%; }
+.tthand.below svg { animation-name: ttpressside; }
+.tthand.below .taplbl.tt { left: 30%; top: -22px; }
+@keyframes ttpressside { 0%, 45%, 100% { transform: rotate(160deg) translateY(12px) rotate(-8deg); } 22% { transform: rotate(160deg) translateY(0) scale(.93); } }
 .guide #guide-ok.nudge { background: var(--duck); }
 @keyframes oknudge {
   0%, 62%, 100% { transform: none; outline: 0 solid rgba(255, 152, 56, 0); outline-offset: 0; }

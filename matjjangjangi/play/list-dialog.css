@@ -1,5 +1,5 @@
 /* Rankings, records, live games and the shop share the same frame and chrome. */
-.forest-ui .tab-page-dialog{position:fixed;inset-block:var(--ncq-top) var(--ncq-bottom);inset-inline:var(--ncq-left) var(--ncq-right);width:min(var(--tab-page-max-width,440px),calc(100vw - var(--ncq-left) - var(--ncq-right)));height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom));max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom));max-width:none;min-height:0;margin:auto;padding:0;border:0;border-radius:0;overflow:hidden}
+.forest-ui .tab-page-dialog{position:fixed;inset-block:var(--ncq-top) var(--ncq-bottom);inset-inline:var(--ncq-left) var(--ncq-right);width:min(var(--tab-page-max-width,var(--hanok-max-width,560px)),calc(100vw - var(--ncq-left) - var(--ncq-right)));height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom));max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom));max-width:none;min-height:0;margin:auto;padding:0;border:0;border-radius:0;overflow:hidden}
 .forest-ui .forest-list-dialog {
   --list-dialog-scale: 1;
   width: min(var(--popup-max-width, 560px), calc(100vw - var(--ncq-left) - var(--ncq-right) - 20px), var(--list-dialog-height-width, 560px));

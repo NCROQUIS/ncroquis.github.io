@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head><script src="ncq-build-info.js?b=b0dba5b48bc322fe"></script>
+<script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
+<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>루도 클래시</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/",
+  "cannon-es":"https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
+}}
+</script>
+</head>
+<body>
+<div id="banner"><div class="slot"><b>AD</b> 배너 광고 자리 (320×50)</div></div>
+<div id="app">
+<div id="top"></div>
+<button id="menuBtn" aria-label="메뉴"><i></i><i></i><i></i></button>
+<div id="menu"><div class="card">
+<div class="pane on" data-p="main">
+<div class="mt">일시정지</div><div class="ms" id="menuSub"></div>
+<div class="row">🔊 효과음<button class="tg" id="optSound"></button></div>
+<div class="row">⚡ 게임 속도<div class="seg" id="optSpeed"><button data-v="1">보통</button><button data-v="1.6">빠르게</button></div></div>
+<div class="row">💡 도착 칸 미리 보기<button class="tg" id="optHint"></button></div>
+<button class="mb resume" id="mResume">▶ 계속하기</button>
+<button class="mb rules" id="mRules">📖 규칙 보기</button>
+<button class="mb rules" id="mSurvey" style="display:none">📝 게임 설문</button>
+<button class="mb quit" id="mQuit">🚪 나가기</button>
+</div>
+<div class="pane" data-p="rules">
+<div class="mt">규칙</div><div class="ms">루도 클래시</div>
+<div class="rl">
+<b>출발</b> — 주사위 6이 나와야 말이 판에 나가요.<br>
+<b>6</b> — 6이 나오면 한 번 더 굴려요.<br>
+<b>잡기</b> — 상대 말이 있는 칸에 멈추면 그 말은 집으로 돌아가요.<br>
+<b>골인</b> — 한 바퀴 돌아 내 색 통로 끝에 모든 말을 넣으면 승리!<br>
+<b>다시 굴리기</b> — 광고를 보면 방금 굴린 주사위를 다시 굴릴 수 있어요.<br>
+<b>특수 칸·특수 말</b> — 처음 나올 때 소개 카드로 알려 줘요.
+</div>
+<button class="mb back" data-go="main">← 돌아가기</button>
+</div>
+<div class="pane" data-p="quit">
+<div class="mt">나갈까요?</div>
+<div class="warn" id="quitWarn"></div>
+<div class="two"><button class="mb back" data-go="main">취소</button><button class="mb quit" id="mQuitYes">나가기</button></div>
+</div>
+</div></div>
+<div id="mode"></div>
+<div id="toast"></div>
+<div id="dicePop"></div>
+<div id="bottom">
+<div id="msg">불러오는 중…</div>
+<button id="reroll">🎬 다시 굴리기<span class="rn">5</span><i class="rg"></i></button>
+<button id="roll" disabled>🎲 굴리기</button>
+</div>
+<div id="lobby">
+<div class="deco">
+<div class="hill h2"></div><div class="hill"></div>
+<span class="fl" style="left:8%;top:22%;--s:30px;--d:3.2s;--r:-12deg">🎲</span>
+<span class="fl" style="right:9%;top:31%;--s:26px;--d:3.8s;--r:14deg">⭐</span>
+<span class="fl" style="left:12%;top:63%;--s:22px;--d:4.2s;--r:10deg">🌼</span>
+<span class="fl" style="right:12%;top:68%;--s:32px;--d:3.5s;--r:-10deg">🎲</span>
+<span class="fl" style="left:46%;top:13%;--s:20px;--d:4.6s;--r:8deg">✨</span>
+<span class="fl" style="right:30%;bottom:6%;--s:24px;--d:3s;--r:6deg">🌷</span>
+<span class="fl" style="left:22%;bottom:5%;--s:22px;--d:3.6s;--r:-6deg">🍀</span>
+</div>
+<div class="logo"><div class="en">LUDO CLASH</div><div class="ko">루도 클래시</div></div>
+<div class="pawns"><i style="--c:#d8342c"></i><i style="--c:#2f9e44"></i><i style="--c:#f2b705"></i><i style="--c:#2463c9"></i></div>
+<div class="btns">
+<button id="ludoGo" class="go">Single Play<small id="goLv">Stage 1</small></button>
+<button id="online" class="main">Online Play<small>참가비 100골드</small></button>
+</div>
+</div>
+<div id="chooser"></div>
+<div id="stageBanner"><b></b><small></small></div>
+<div id="meCard"><div class="av" id="meAv"></div><div class="pinfo"><div class="pname" id="meName"></div><div class="psub" id="meSub"></div></div></div>
+<button id="daily"><span class="gi">🎁</span><span class="dl" id="dailyLbl">받기</span></button>
+<div id="dailyPop"><div class="card">
+<div class="t">일일 보상</div><div class="s">하루에 한 번, 매일 받을 수 있어요</div>
+<div class="big">🎁</div>
+<div class="amt"><span class="cicon"></span>300</div>
+<button class="take" id="dailyTake">받기</button>
+</div></div>
+<button id="achBtn"><span class="gi">🏆</span><span class="dl">업적</span></button>
+<div id="achSheet" class="sheetWrap"><div class="sheet">
+<div class="hd"><div class="ttl">업적<small id="achCount"></small></div><button class="x" data-close>✕</button></div>
+<div class="tabs" id="achTabs"><button data-c="stage" class="on">스테이지<i></i></button><button data-c="online">온라인 대전<i></i></button><button data-c="play">플레이<i></i></button></div>
+<div class="alist" id="achList"></div>
+</div></div>
+<div id="pfSheet" class="sheetWrap"><div class="sheet">
+<div class="hd"><div class="ttl">프로필</div><button class="x" data-close>✕</button></div>
+<div class="pfTop"><div class="av" id="pfAv"></div><div><div class="pname" id="pfName" style="font-size:17px"></div><div class="pstat" id="pfStat"></div></div></div>
+<div class="pfLbl">닉네임 변경</div>
+<div class="nickRow"><input id="nickIn" maxlength="10" placeholder="2~10자"></div>
+<div class="nickBtns" id="nickBtns"></div>
+<div class="nickMsg" id="nickMsg"></div>
+<div class="pfLbl">내 주사위 기록</div><div id="pfDice"></div>
+<div class="pfLbl">아이콘 <span id="avCnt" style="opacity:.6;font-size:12px"></span></div>
+<div class="avGrid" id="avGrid"></div>
+<div class="avHint" id="avHint">업적을 달성하면 새 아이콘이 열려요</div>
+</div></div>
+<div id="achToast"><div class="ai"></div><div><div class="k">업적 달성!</div><div class="n"></div></div></div>
+<div id="coinBar"><span class="cicon"></span><span id="goldTxt">0</span><button id="goldPlus" aria-label="골드 구매">+</button></div>
+<div id="shop"><div class="sheet">
+<div class="hd"><div class="ttl">골드 구매</div><button class="x" id="shopX">✕</button></div>
+<div class="grid" id="packs"></div>
+<div class="done" id="shopDone"></div>
+<div class="note">테스트 결제예요 — 실제로 돈이 나가지 않아요. 출시할 때 구글플레이·앱스토어 결제로 바꿔요.</div>
+</div></div>
+<div id="setup"><div class="sheet">
+<div class="sh-title">온라인 대전</div><div class="sh-line"></div>
+<div class="rib">모드 선택</div>
+<div class="grid2" id="modeGrid">
+<button class="opt" data-n="2"><span class="ic">🤝</span><b>1 vs 1</b><i class="ck">✓</i></button>
+<button class="opt" data-n="4"><span class="ic">👑</span><b>4인전</b><i class="ck">✓</i></button>
+</div>
+<div class="rib">색상 선택</div>
+<div class="grid4" id="colorGrid">
+<button class="opt" data-c="0"><span class="disc" style="--c:#d8342c"></span><i class="ck">✓</i></button>
+<button class="opt" data-c="1"><span class="disc" style="--c:#2f9e44"></span><i class="ck">✓</i></button>
+<button class="opt" data-c="2"><span class="disc" style="--c:#f2b705"></span><i class="ck">✓</i></button>
+<button class="opt" data-c="3"><span class="disc" style="--c:#2463c9"></span><i class="ck">✓</i></button>
+</div>
+<div class="snote">지금은 봇과 대전해요 · 실제 온라인 매칭은 서버 연결 후 열려요</div>
+<div class="srow"><button id="setupBack" class="back">←</button>
+<button id="playOnline" class="play">PLAY<small><span class="cicon"></span>100</small></button></div>
+<button id="adGold" class="adgold">🎬 광고 보고 <span class="cicon" style="width:18px;height:18px"></span>100 받기</button>
+</div></div>
+<div id="match"><div class="md">🎲</div><div class="mt">상대 준비 중…</div><div class="ms"></div></div>
+<div id="ad"><button class="adx">✕</button><div class="adbox"><div class="adtag">광고 · 테스트 화면</div><div class="adbody">🎬</div><div class="adtxt"></div><div class="adbar"><i></i></div></div></div>
+<div id="intro"><div class="ib"><div class="ik"></div><div class="ie"></div><div class="in"></div><div class="id"></div><div class="it">화면을 탭해서 계속</div></div></div>
+<div id="result"><div class="card">
+<h2 id="rTitle">승리!</h2><p id="rSub"></p>
+<div class="rgold" id="rGold" style="display:none"><span class="cicon"></span><span id="rGoldN">+200</span></div>
+<div id="rList"></div>
+<button id="again">다시 하기</button>
+<button id="toLobby" class="ghost">로비로</button>
+</div></div>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

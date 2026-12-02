@@ -278,9 +278,18 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .btn.nudge { animation: oknudge 1.25s ease-in-out infinite; }
 .btn.nudge { position: relative; overflow: visible; }
 .btn.nudge .tthand { width: 40px; margin-left: -20px; bottom: 70%; }
-.btn.nudge .tthand.below { left: 50%; bottom: 40%; width: 36px; margin-left: -18px; }
-.tthand.below svg { animation-name: ttpress; }
-.tthand.below .taplbl.tt { left: 95%; top: -4px; }
+.scr.okon .guide { z-index: 8; }                                              /* '알겠어요' 아래 손가락이 판 위로 보이게 */
+.btn.nudge .tthand.up { left: 50%; top: calc(100% - 6px); bottom: auto; width: 34px; margin-left: -15px; }   /* 아래에서 위로: 손끝이 버튼 아래 가장자리 (글자 밖) */
+.tthand.up svg { animation-name: ttpressup2; filter: drop-shadow(0 4px 0 rgba(58, 46, 42, .22)); }
+.tthand.up .ttwave { left: 44%; top: 0; bottom: auto; width: 34px; transform: translate(-50%, -50%) scale(.2); animation-name: ttwaveside; }
+.tthand.up .taplbl.tt { left: 92%; top: 14px; font-size: 15px; }
+.btn.nudge .tthand.right { left: -12px; top: 50%; bottom: auto; width: 34px; margin-top: -18px; }   /* 왼쪽 빈자리에서 오른쪽으로: 손끝이 버튼 왼쪽 가장자리 */
+.tthand.right svg { animation-name: ttpressright; filter: drop-shadow(0 4px 0 rgba(58, 46, 42, .22)); }
+.tthand.right .ttwave { left: 35px; top: 18px; bottom: auto; width: 34px; transform: translate(-50%, -50%) scale(.2); animation-name: ttwaveside; }
+.tthand.right .taplbl.tt { left: -14px; top: -16px; font-size: 15px; }
+@keyframes ttpressup2 { 0%, 45%, 100% { transform: translateY(10px) rotate(8deg); } 22% { transform: translateY(0) scale(.93); } }
+@keyframes ttpressright { 0%, 45%, 100% { transform: rotate(90deg) translateY(10px) rotate(-8deg); } 22% { transform: rotate(90deg) translateY(0) scale(.93); } }
+@keyframes ttwaveside { 0%, 20% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 23% { transform: translate(-50%, -50%) scale(.35); opacity: .95; } 55%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
 @keyframes ttpressside { 0%, 45%, 100% { transform: rotate(160deg) translateY(12px) rotate(-8deg); } 22% { transform: rotate(160deg) translateY(0) scale(.93); } }
 .guide #guide-ok.nudge { background: var(--duck); }
 @keyframes oknudge {

@@ -1,19 +1,19 @@
 <!doctype html>
 <html>
-  <head><script src="ncq-build-info.js?b=47f814b86c86c033"></script>
+  <head><script src="ncq-build-info.js?b=5dc1169fc8428ff5"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
     <meta charset="UTF-8" /><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#bfe8da" />
     <title>Car Out</title>
-    <script type="module" crossorigin src="./assets/index-BOXHxyYa.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DW9AgXRS.css">
+    <script type="module" crossorigin src="./assets/index-BkoVpcq8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CyMgBviQ.css">
   </head>
   <body>
     <div id="app">
       <header class="hud">
         <div class="pill level" id="level-label"></div>
-        <div class="pill coin" id="coin-pill"><span class="coin-icon" id="coin-icon" aria-hidden="true"></span><b id="coin-text">0</b></div>
+        <button class="pill coin" id="coin-pill" data-i18n-attr="aria-label:shop_title"><span class="coin-icon" id="coin-icon" aria-hidden="true"></span><b id="coin-text">0</b><span class="coin-plus" aria-hidden="true">+</span></button>
         <div class="progress" aria-live="polite">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" /><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z" /></svg>
           <div class="bar"><div class="fill" id="progress-fill"></div><span id="progress-text">0/0</span></div>
@@ -86,6 +86,7 @@
         <button class="toggle" id="vibration-toggle" role="switch"></button>
       </div>
       <button class="btn" id="restart-btn" data-i18n="restart"></button>
+      <button class="btn" id="restore-btn" data-i18n="restore" hidden></button>
       <button class="btn" id="feedback-btn" data-i18n="feedback" hidden></button>
       <button class="btn" id="survey-btn" data-i18n="survey" hidden></button>
       <button class="btn primary" id="resume-btn" data-i18n="resume" data-ncq-main="계속하기 버튼"></button>
@@ -121,7 +122,15 @@
       <p id="buy-body"></p>
       <button class="btn primary" id="buy-ok" data-ncq-main="아이템 사기 버튼"></button>
       <button class="btn ad" id="ad-item-btn" hidden></button>
+      <button class="btn shop-link" id="buy-shop" data-i18n="shop_open" hidden></button>
       <button class="btn" id="buy-cancel" data-i18n="close"></button>
+    </dialog>
+
+    <dialog id="shop" class="sheet shop">
+      <h2 data-i18n="shop_title"></h2>
+      <div class="shop-list" id="shop-list"></div>
+      <p class="shop-empty" id="shop-empty" data-i18n="shop_empty" hidden></p>
+      <button class="btn" id="shop-close" data-i18n="close" data-ncq-main="상점 닫기 버튼"></button>
     </dialog>
 
   </body>

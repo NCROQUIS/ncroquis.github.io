@@ -539,3 +539,19 @@ html:not([lang]) [data-i18n], html:not([lang]) [data-i18n-html] { visibility: hi
 .tool.gulp { animation: gulp .45s cubic-bezier(.3,1.6,.5,1); }
 @keyframes gulp { 30% { transform: scale(1.18); } 60% { transform: scale(.94); } }
 .invite-sheet #inv-go.nudge-soft { animation: oknudge 1.25s ease-in-out infinite; }
+
+/* 타이틀(로딩): 오리가 통통, 로고가 퐁, 막대 위를 작은 오리가 걸어가요 */
+.title { position: fixed; inset: 0; z-index: 8000; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--pond);
+  padding: calc(var(--ncq-top, 0px) + 16px) calc(var(--ncq-right, 0px) + 16px) calc(var(--ncq-bottom, 0px) + 16px) calc(var(--ncq-left, 0px) + 16px); transition: opacity .4s ease; }
+.title.out { opacity: 0; pointer-events: none; }
+.title-mid { width: min(100%, 420px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.title-duck { width: min(46vw, 190px); aspect-ratio: 1; background: center / contain no-repeat; animation: titlebob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.title-logo { width: min(84%, 340px); aspect-ratio: 900 / 220; background: center / contain no-repeat; animation: plop .6s .1s cubic-bezier(.2, 1.3, .4, 1) both; }
+.title-bar { position: relative; width: min(72%, 260px); height: 20px; margin-top: 26px; border: 3px solid var(--ink); border-radius: 12px 10px 13px 9px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); }
+.title-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: var(--duck); transition: width .25s ease; }
+.title-walker { position: absolute; left: 0; bottom: 100%; width: 36px; aspect-ratio: 1; margin: 0 0 -4px -18px; background: center / contain no-repeat; transition: left .25s ease; animation: titlewalk .45s ease-in-out infinite alternate; }
+.title-msg { margin: 0; font-family: var(--f-note); font-size: 20px; color: var(--muted); }
+.title-msg b { font-family: var(--f-display); font-weight: 400; font-size: 17px; margin-left: 2px; }
+.title-ver { position: absolute; bottom: calc(var(--ncq-bottom, 0px) + 10px); left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); opacity: .7; }
+@keyframes titlebob { 0%, 100% { transform: translateY(0) scale(1, 1); } 45% { transform: translateY(-10px) scale(.98, 1.02); } 55% { transform: translateY(-10px); } 90% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes titlewalk { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-3px); } }

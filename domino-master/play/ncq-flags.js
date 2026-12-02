@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.1.5", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.dominomaster", "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/domino-master", "board": "https://ncroquis.github.io/domino-master/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "818efaaa21b702fb0f74f5ffec4f404679812233", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.1.6", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.dominomaster", "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/domino-master", "board": "https://ncroquis.github.io/domino-master/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "600bde71d4c530fd8d6ebeac0bf345e1c5573e0f", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
@@ -798,7 +798,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"domino-master","pf":"web","mk":"web","tr":"share","vn":"0.1.5","vc":0,"cm":"818efaa","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"domino-master","pf":"web","mk":"web","tr":"share","vn":"0.1.6","vc":0,"cm":"600bde7","ft":[]});
 
 (function(w){
   function no(){return false;}

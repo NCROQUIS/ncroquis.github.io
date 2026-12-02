@@ -24,7 +24,8 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
 [hidden] { display: none !important; }
-#partner-status { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: #DDF1EC; padding: calc(var(--ncq-top, 0px) + 16px) calc(var(--ncq-right, 0px) + 16px) calc(var(--ncq-bottom, 0px) + 16px) calc(var(--ncq-left, 0px) + 16px); }
+/* SDK 로딩(9997)·카카오 UI(9998) 아래, 게임 화면 위에 표시해요. */
+#partner-status { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: #DDF1EC; padding: calc(var(--ncq-top, 0px) + 16px) calc(var(--ncq-right, 0px) + 16px) calc(var(--ncq-bottom, 0px) + 16px) calc(var(--ncq-left, 0px) + 16px); }
 #partner-status p { max-width: 448px; text-align: center; overflow-wrap: anywhere; }
 img { max-width: 100%; -webkit-user-drag: none; }
 
@@ -286,15 +287,19 @@ img { max-width: 100%; -webkit-user-drag: none; }
   61% { transform: scale(1.05); outline: 7px solid rgba(255, 152, 56, 0); outline-offset: 5px; }
 }
 .tool.pick { z-index: 2; background: #FFF1B8; animation: toolpick 1s ease-in-out infinite; }
-.tthand { position: absolute; left: 50%; bottom: 78%; width: 46px; margin-left: -23px; transform: rotate(180deg); pointer-events: none; z-index: 3; animation: ttbob .9s ease-in-out infinite; }
-.tthand svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 -4px 0 rgba(58, 46, 42, .22)); }
+.tthand { position: absolute; left: 50%; bottom: 78%; width: 46px; margin-left: -23px; pointer-events: none; z-index: 3; }
+.tthand svg { display: block; width: 100%; height: auto; overflow: visible; transform: rotate(180deg); filter: drop-shadow(0 -4px 0 rgba(58, 46, 42, .22)); animation: ttpress 1.2s ease-in-out infinite; }
+.tthand .ttwave { position: absolute; left: 50%; bottom: -14px; width: 40px; aspect-ratio: 1; border: 4px solid var(--orange); border-radius: 50%; transform: translate(-50%, 50%) scale(.2); opacity: 0; animation: ttwave 1.2s ease-out infinite; }
+.tthand .taplbl.tt { position: absolute; left: 100%; top: 8px; font-size: 17px; transform: none; }
+.tthand .taplbl.tt span { animation: lbl1 1.2s ease-out infinite; }
 /* 낙서연필 써 보기: 칸에 그리는 동안 '확정'은 흐리게, 그린 뒤에는 '확정'이 번쩍이고 손가락이 가리켜요 */
 .draftbar .btn.wait { opacity: .35; pointer-events: none; }
 .draftbar .dcount { margin-right: auto; align-self: center; font-size: 16px; color: #7c6f66; }
 .draftbar .btn.pick { position: relative; outline: 0 solid rgba(255, 152, 56, 0); animation: btnpick 1s ease-in-out infinite; }
 @keyframes btnpick { 50% { outline: 6px solid rgba(255, 152, 56, .9); outline-offset: 2px; } }
 @keyframes toolpick { 0%, 100% { box-shadow: 0 4px 0 var(--ink), 0 0 0 0 rgba(255, 152, 56, 0); } 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 7px rgba(255, 152, 56, .9); } }
-@keyframes ttbob { 0%, 100% { transform: rotate(180deg) translateY(10px); } 50% { transform: rotate(180deg) translateY(0); } }
+@keyframes ttpress { 0%, 45%, 100% { transform: rotate(180deg) translateY(12px) rotate(-8deg); } 22% { transform: rotate(180deg) translateY(0) scale(.93); } }
+@keyframes ttwave { 0%, 20% { transform: translate(-50%, 50%) scale(.2); opacity: 0; } 23% { transform: translate(-50%, 50%) scale(.35); opacity: .95; } 55%, 100% { transform: translate(-50%, 50%) scale(1.5); opacity: 0; } }
 
 .hintbar, .draftbar { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--wob2); box-shadow: 0 4px 0 var(--ink); }
 .hintbar { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
@@ -331,9 +336,11 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .settings-sheet > * { flex-shrink: 0; }
 .settings-sheet > .settings-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
 .settings-sheet > .col { gap: 8px; }
-.partner-user { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding: 10px 4px 4px; }
-.partner-user label { grid-column: 1 / -1; font-size: 15px; }
-.partner-user input { width: 100%; min-width: 0; padding: 8px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font: 13px monospace; user-select: text; -webkit-user-select: text; }
+[data-ncq-account] { padding: 10px 4px 4px; }
+.ncq-account-label { font-size: 15px; }
+.ncq-account-row input { padding: 8px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font: 13px monospace; }
+.ncq-account-row button { border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); padding: 4px 10px; }
+.ncq-account-message { overflow-wrap: anywhere; }
 .note { font-size: 13px !important; font-family: var(--f-display) !important; color: var(--muted); }
 .opt { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 2px dashed var(--line); font-size: 19px; }
 .opt:last-of-type { border-bottom: 0; }
@@ -403,8 +410,11 @@ img { max-width: 100%; -webkit-user-drag: none; }
 /* 눈 깜빡 … 꿈빡꿈빡 */
 @keyframes blinkeye { 0%, 45.5%, 48.5%, 88.7%, 91.7%, 93.3%, 96.3%, 100% { scale: 1 1; } 47%, 90.2%, 94.8% { scale: 1 .1; } }
 /* 튜토리얼 손가락 시범 */
-@keyframes tap2 { 0%, 50%, 100% { transform: translate(10%, 14%); } 12%, 36% { transform: translate(0, 0) scale(.94); } 24% { transform: translate(10%, 14%); } }
-@keyframes tap1 { 0%, 55%, 100% { transform: translate(10%, 14%); } 22% { transform: translate(0, 0) scale(.94); } }
+@keyframes tap2 { 0%, 55%, 100% { transform: rotate(14deg) translateY(4%); } 12%, 36% { transform: rotate(0) scale(.93); } 24% { transform: rotate(12deg) translateY(3%); } }
+@keyframes tap1 { 0%, 50%, 100% { transform: rotate(14deg) translateY(4%); } 22% { transform: rotate(0) scale(.93); } }
+@keyframes lbl1 { 0%, 19% { opacity: 0; transform: scale(.4) translateY(30%); } 24% { opacity: 1; transform: scale(1.25) translateY(0); } 32% { transform: scale(1); } 60% { opacity: 1; transform: scale(1) translateY(-10%); } 72%, 100% { opacity: 0; transform: scale(1) translateY(-25%); } }
+@keyframes lbl2a { 0%, 10% { opacity: 0; transform: scale(.4) translateY(30%); } 14% { opacity: 1; transform: scale(1.25) translateY(0); } 20% { transform: scale(1); } 62% { opacity: 1; transform: translateY(-10%); } 72%, 100% { opacity: 0; transform: translateY(-25%); } }
+@keyframes lbl2b { 0%, 34% { opacity: 0; transform: scale(.4) translateY(30%); } 38% { opacity: 1; transform: scale(1.25) translateY(0); } 44% { transform: scale(1); } 62% { opacity: 1; transform: translateY(-10%); } 72%, 100% { opacity: 0; transform: translateY(-25%); } }
 @keyframes ring2 { 0%, 11% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 30% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } 35% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 36% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 54%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
 @keyframes ring1 { 0%, 21% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 22% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 50%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
 @keyframes rubwig { 0%, 100% { transform: rotate(-5deg) scale(.95); } 50% { transform: rotate(5deg) scale(.95); } }
@@ -436,13 +446,25 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .fx .sparks path { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; animation: spark .5s ease-out forwards; }
 .mk.duck.settle { animation: settle .3s ease-out; }
 .fx .hand { position: absolute; z-index: 3; transform: translate(-42%, -6%); transition: left .28s ease-in-out, top .28s ease-in-out, opacity .2s; pointer-events: none; }
-.fx .hand svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 0 rgba(58, 46, 42, .22)); }
+.fx .hand svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 46% 95%; filter: drop-shadow(0 4px 0 rgba(58, 46, 42, .22)); }
 .fx .hand.tap2 svg { animation: tap2 1.5s ease-in-out infinite; }
 .fx .hand.tap1 svg { animation: tap1 1.2s ease-in-out infinite; }
-.fx .hand.rub svg { animation: rubwig .5s ease-in-out infinite; }
+/* 튜토리얼 손가락 옆 글자 (TAP·TAP TAP·DRAG): 누를 때마다 톡 */
+.taplbl { position: absolute; z-index: 4; transform: translate(0, -50%); font-family: var(--f-display); font-weight: 400; line-height: 1; white-space: nowrap; color: var(--orange); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: .02em; pointer-events: none; }
+.taplbl.left { transform: translate(-100%, -50%); }
+.taplbl.rub { transform: none; color: #fff; }
+.taplbl span { display: inline-block; opacity: 0; }
+.taplbl.rub span { opacity: 1; }
+.taplbl.tap1 span { animation: lbl1 1.2s ease-out infinite; }
+.taplbl.tap2 span:first-child { animation: lbl2a 1.5s ease-out infinite; }
+.taplbl.tap2 span:last-child { animation: lbl2b 1.5s ease-out infinite; }
+.fx .dragpath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.fx .dragpath polyline { fill: none; stroke: rgba(255, 152, 56, .75); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .fx .tapring { position: absolute; aspect-ratio: 1; border: 5px solid var(--orange); border-radius: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; pointer-events: none; }
 .fx .tapring.tap2 { animation: ring2 1.5s ease-out infinite; }
 .fx .tapring.tap1 { animation: ring1 1.2s ease-out infinite; }
+.fx .tapring { border-color: #fff; box-shadow: 0 0 0 3px var(--orange), inset 0 0 0 3px var(--orange); }
+.fx .tapring::after { content: ''; position: absolute; inset: 18%; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--orange); }
 
 @media (max-height: 700px) {
   .hearts .ic { width: 28px; height: 28px; }
@@ -468,6 +490,8 @@ html:not([lang]) [data-i18n], html:not([lang]) [data-i18n-html] { visibility: hi
 /* 친구 초대 (홈 위쪽 버튼, 초대 창, 도쿠힌트 날아가기) */
 .invite-chip { padding: 0 12px 0 8px; font-size: 17px; white-space: nowrap; }
 .invite-chip .ic { width: 26px; height: 26px; }
+.invite-chip, .res-invite { position: relative; }
+.invite-reward-ready::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; background: #df3846; border: 2px solid var(--paper); border-radius: 50%; pointer-events: none; }
 .invite-hero { display: grid; place-items: center; margin: 2px 0 0; }
 .invite-hero .bulb-badge { --s: 112px; animation: invbob 1.8s ease-in-out infinite; }
 @keyframes invbob { 50% { transform: translateY(-5px) rotate(-4deg); } }

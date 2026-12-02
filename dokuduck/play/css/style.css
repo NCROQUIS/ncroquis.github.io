@@ -459,7 +459,7 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .taplbl.tap2 span:first-child { animation: lbl2a 1.5s ease-out infinite; }
 .taplbl.tap2 span:last-child { animation: lbl2b 1.5s ease-out infinite; }
 .fx .dragpath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
-.fx .dragpath polyline { fill: none; stroke: rgba(255, 152, 56, .75); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fx .dragpath polyline { fill: none; stroke: rgba(255, 152, 56, .75); stroke-linecap: round; stroke-linejoin: round; }
 .fx .tapring { position: absolute; aspect-ratio: 1; border: 5px solid var(--orange); border-radius: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; pointer-events: none; }
 .fx .tapring.tap2 { animation: ring2 1.5s ease-out infinite; }
 .fx .tapring.tap1 { animation: ring1 1.2s ease-out infinite; }

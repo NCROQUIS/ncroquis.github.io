@@ -1,15 +1,144 @@
+// shop-rewarded-coins.js
+function installRewardedCoins({ el: el2, t: t3, num: num2, request, account, accept, store: store2, paying, changed }) {
+  const shop = el2("shop"), button = el2("shop-watch-ad-coins");
+  let status = null, owner = null, busy2 = false, revision = 0, resetTimer, message2, reservation, loadFailed = false;
+  const pending = (player) => store2.get("pendingAdClaims")?.[player];
+  const available = () => Boolean(owner && (window.NcqAds?.can("COINS") || pending(owner)));
+  function remember(player, id) {
+    store2.update((data) => {
+      data.pendingAdClaims ?? (data.pendingAdClaims = {});
+      if (id) data.pendingAdClaims[player] = id;
+      else delete data.pendingAdClaims[player];
+    });
+  }
+  function syncAccount() {
+    if (owner === account()) return;
+    owner = account();
+    status = null;
+    message2 = null;
+    reservation = null;
+    loadFailed = false;
+    revision++;
+    clearTimeout(resetTimer);
+  }
+  function render() {
+    syncAccount();
+    const card = el2("shop-ad-coins");
+    card.hidden = !available();
+    if (card.hidden) return;
+    const retry = pending(owner);
+    el2("shop-ad-coins-count").textContent = t3(
+      status ? "rewardAdRemaining" : loadFailed ? "rewardAdFailed" : "rewardAdChecking",
+      { n: num2(status?.remaining ?? 0), max: num2(status?.limit ?? 3) }
+    );
+    button.disabled = busy2 || paying() || !retry && status?.remaining === 0;
+    button.textContent = t3(busy2 ? "rewardAdWatching" : retry ? "rewardAdRetry" : status?.remaining === 0 ? "rewardAdDone" : "rewardAdWatch");
+    const feedback = el2("shop-ad-feedback");
+    feedback.hidden = !message2;
+    feedback.textContent = message2 ? t3(message2.key, message2.params) : "";
+  }
+  function updateStatus(result) {
+    status = result.rewardAd;
+    loadFailed = false;
+    clearTimeout(resetTimer);
+    const wait = Date.parse(status.resetsAt) - result.serverNow;
+    if (Number.isFinite(wait)) resetTimer = setTimeout(() => {
+      status = null;
+      if (shop.open) void refresh();
+    }, Math.max(1e3, wait + 100));
+  }
+  async function refresh() {
+    syncAccount();
+    if (!available() || busy2) return;
+    const player = owner, ticket = ++revision;
+    try {
+      const result = await request("/wallet/reward-ad");
+      if (ticket === revision && player === account()) updateStatus(result);
+    } catch {
+      if (ticket === revision) {
+        status = null;
+        loadFailed = true;
+      }
+    }
+    render();
+  }
+  async function run() {
+    syncAccount();
+    if (!available() || busy2 || paying()) return;
+    const player = owner, lease = window.NcqPopup.lease(shop, "reward-ad");
+    const earnedId = pending(player);
+    const id = earnedId ?? reservation ?? crypto.randomUUID();
+    busy2 = true;
+    message2 = null;
+    revision++;
+    changed();
+    try {
+      if (!earnedId) {
+        reservation = id;
+        await request("/wallet/reward-ad/start", { requestId: id });
+        if (player !== account()) return;
+        let earned = false;
+        if (lease.isCurrent() && !el2("shop-currency").hidden) {
+          const shell = document.querySelector(".shell"), previous = shell.inert;
+          shop.close();
+          shell.inert = true;
+          try {
+            earned = await window.NcqAds.rewarded("COINS") === true;
+          } catch {
+          } finally {
+            shell.inert = previous;
+            if (player === account() && !shop.open) shop.showModal();
+          }
+        }
+        if (player !== account()) return;
+        if (!earned) {
+          await request("/wallet/reward-ad/cancel", { requestId: id });
+          reservation = null;
+          return;
+        }
+        reservation = null;
+        remember(player, id);
+      }
+      const result = await request("/wallet/reward-ad/claim", { requestId: id });
+      if (player !== account()) return;
+      accept(result, player);
+      remember(player, null);
+      updateStatus(result);
+      message2 = { key: "rewardAdCredited", params: { n: num2(result.adReward.coins) } };
+    } catch (error) {
+      if (player !== account()) return;
+      const code = error.code ?? error.message;
+      if (code === "rewardAdExpired" || code === "rewardAdLimit") {
+        reservation = null;
+        remember(player, null);
+      }
+      message2 = { key: ["rewardAdBusy", "rewardAdExpired", "rewardAdLimit"].includes(code) ? code : pending(player) ? "rewardAdRetryMessage" : "rewardAdFailed" };
+    } finally {
+      busy2 = false;
+      changed();
+      if (shop.open) void refresh();
+    }
+  }
+  button.onclick = run;
+  return { render, refresh, get busy() {
+    return busy2;
+  } };
+}
+
 // shop-coins.js
 var packs = { COIN_200: 200, COIN_700: 700, COIN_1600: 1600 };
-function installCoinPacks({ el: el2, t: t3, num: num2, request, accept, account, toast: toast2 }) {
+function installCoinPacks({ el: el2, t: t3, num: num2, request, accept, account, toast: toast2, store: store2 }) {
   const NcqIap = window.NcqIap;
   let catalog = {}, epoch = 0, busy2 = false;
   const dialog = el2("shop");
+  const rewarded = installRewardedCoins({ el: el2, t: t3, num: num2, request, accept, account, store: store2, paying: () => busy2, changed: render });
   function channel() {
     const mode = NcqIap?.status().mode;
     if (mode === "googleplay" && NcqIap.version >= 4) return "/wallet/play-coins";
     if (mode === "appstore" && NcqIap.version >= 5) return "/wallet/apple-coins";
   }
   function render() {
+    rewarded.render();
     const list2 = el2("shop-coin-pack-buttons"), offers = [];
     if (channel()) for (const [id, count2] of Object.entries(packs)) {
       const product = NcqIap.status().products[id];
@@ -25,17 +154,19 @@ function installCoinPacks({ el: el2, t: t3, num: num2, request, accept, account,
         item.querySelector("strong").textContent = label;
         const button = item.querySelector("button");
         button.textContent = price;
-        if (tier === 0) button.dataset.ncqMain = "Buy coins";
         button.setAttribute("aria-label", t3("shopCoinPackPrice", { n: num2(count2), price }));
         button.onclick = () => buy(id, sku, count2);
         return item;
       }));
       list2.dataset.catalog = key;
     }
-    for (const button of list2.querySelectorAll("button")) button.disabled = busy2;
+    for (const button of list2.querySelectorAll("button")) button.disabled = busy2 || rewarded.busy;
+    const firstPack = list2.querySelector("button");
+    if (firstPack) firstPack.toggleAttribute("data-ncq-main", el2("shop-ad-coins").hidden);
     el2("shop-no-coin-packs").hidden = offers.length > 0;
   }
   async function refresh() {
+    void rewarded.refresh();
     const revision = ++epoch, path = channel();
     if (!path) {
       catalog = {};
@@ -52,7 +183,7 @@ function installCoinPacks({ el: el2, t: t3, num: num2, request, accept, account,
   }
   async function buy(id, sku, count2) {
     const path = channel(), owner = account();
-    if (busy2 || !path || !NcqIap.can(id)) return;
+    if (busy2 || rewarded.busy || !path || !NcqIap.can(id)) return;
     busy2 = true;
     render();
     const lease = window.NcqPopup.lease(dialog, "buy-coin-pack");
@@ -94,7 +225,7 @@ function installCoinPacks({ el: el2, t: t3, num: num2, request, accept, account,
     try {
       const wallet = await request(path, { productId: product.id, [apple ? "signedTransaction" : "purchaseToken"]: proof });
       if (!Number.isSafeInteger(wallet.coins) || wallet.coins < 0 || !Number.isSafeInteger(wallet.version)) return false;
-      accept(wallet);
+      accept(wallet, account());
       return true;
     } catch {
       return false;
@@ -7776,7 +7907,332 @@ var translations = {
   "zh-Hans": ["\u6728\u753B\u7D2B\u6A80\u68CB\u5C40", "\u4EC5\u8BA1\u7B97\u670D\u52A1\u5668\u8BB0\u5F55\u7684\u5DF2\u7ED3\u675F\u5728\u7EBF\u5BF9\u5C40\u3002\u81F3\u5C11\u9700\u8981\u843D\u5B50\u516D\u624B\uFF0C\u56E0\u540C\u5F62\u53CD\u590D\u7ED3\u675F\u7684\u5BF9\u5C40\u4E0D\u8BA1\u5165\u3002", "{n}\u679A\u91D1\u5E01", "\u91D1\u5E01\u5DF2\u5B58\u5165\u8D26\u6237\u3002", "\u672A\u80FD\u5B8C\u6210\u8D2D\u4E70\u3002"],
   "zh-Hant": ["\u6728\u756B\u7D2B\u6A80\u68CB\u5C40", "\u50C5\u8A08\u7B97\u4F3A\u670D\u5668\u8A18\u9304\u7684\u5DF2\u7D50\u675F\u7DDA\u4E0A\u5C0D\u5C40\u3002\u81F3\u5C11\u9700\u843D\u5B50\u516D\u624B\uFF0C\u56E0\u540C\u5F62\u53CD\u8986\u7D50\u675F\u7684\u5C0D\u5C40\u4E0D\u5217\u5165\u8A08\u7B97\u3002", "{n}\u679A\u91D1\u5E63", "\u91D1\u5E63\u5DF2\u5B58\u5165\u5E33\u6236\u3002", "\u672A\u80FD\u5B8C\u6210\u8CFC\u8CB7\u3002"]
 };
-var SHOP_TEXTS = Object.fromEntries(Object.entries(translations).map(([lang, [mokhwaSkin, missionEligibility, shopPrice, shopCoinPurchaseDone, shopCoinPurchaseFailed]]) => [lang, { mokhwaSkin, missionEligibility, shopPrice, shopCoinPackPrice: shopPrice + " \xB7 {price}", shopCoinPurchaseDone, shopCoinPurchaseFailed }]));
+var coinShopTexts = {
+  "en": {
+    shopShortageTitle: "Not enough coins",
+    shopShortagePrompt: "Open the coin shop to get more coins?",
+    shopOpenCoins: "Open coin shop",
+    rewardAdTitle: "20 free coins",
+    rewardAdGuide: "Watch an ad, up to 3 times daily. Resets at midnight in Korea.",
+    rewardAdRemaining: "{n} of {max} views left today",
+    rewardAdWatch: "Watch ad",
+    rewardAdWatching: "Please wait\u2026",
+    rewardAdChecking: "Checking remaining views\u2026",
+    rewardAdRetry: "Claim reward",
+    rewardAdDone: "Daily limit reached",
+    rewardAdLimit: "Today\u2019s limit is reached. Try again after midnight in Korea.",
+    rewardAdBusy: "An ad reward is already in progress.",
+    rewardAdExpired: "This reward has expired. Please try again.",
+    rewardAdFailed: "The ad reward is unavailable. Please try again.",
+    rewardAdRetryMessage: "Tap Claim reward to retry without watching again.",
+    rewardAdCredited: "{n} coins credited."
+  },
+  "ko": {
+    shopShortageTitle: "\uCF54\uC778\uC774 \uBD80\uC871\uD574\uC694",
+    shopShortagePrompt: "\uCF54\uC778\uC744 \uB354 \uC5BB\uC744 \uC218 \uC788\uB294 \uCF54\uC778 \uC0C1\uC810\uC73C\uB85C \uC774\uB3D9\uD560\uAE4C\uC694?",
+    shopOpenCoins: "\uCF54\uC778 \uC0C1\uC810\uC73C\uB85C",
+    rewardAdTitle: "\uBB34\uB8CC 20\uCF54\uC778",
+    rewardAdGuide: "\uAD11\uACE0 \uC2DC\uCCAD \xB7 \uD558\uB8E8 \uCD5C\uB300 3\uD68C. \uD55C\uAD6D \uC2DC\uAC04 \uC790\uC815\uC5D0 \uCD08\uAE30\uD654\uB3FC\uC694.",
+    rewardAdRemaining: "\uC624\uB298 \uB0A8\uC740 \uD69F\uC218 {n} / {max}\uD68C",
+    rewardAdWatch: "\uAD11\uACE0 \uBCF4\uAE30",
+    rewardAdWatching: "\uCC98\uB9AC \uC911\u2026",
+    rewardAdChecking: "\uB0A8\uC740 \uD69F\uC218 \uD655\uC778 \uC911\u2026",
+    rewardAdRetry: "\uBCF4\uC0C1 \uC218\uB839",
+    rewardAdDone: "\uC624\uB298 \uC218\uB839 \uC644\uB8CC",
+    rewardAdLimit: "\uC624\uB298 \uBCF4\uC0C1\uC744 \uBAA8\uB450 \uBC1B\uC558\uC5B4\uC694. \uD55C\uAD6D \uC2DC\uAC04 \uC790\uC815 \uC774\uD6C4\uC5D0 \uB2E4\uC2DC \uC774\uC6A9\uD574 \uC8FC\uC138\uC694.",
+    rewardAdBusy: "\uC774 \uACC4\uC815\uC5D0\uC11C \uAD11\uACE0 \uBCF4\uC0C1\uC744 \uC9C4\uD589 \uC911\uC774\uC5D0\uC694.",
+    rewardAdExpired: "\uBCF4\uC0C1 \uC2DC\uAC04\uC774 \uB9CC\uB8CC\uB410\uC5B4\uC694. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+    rewardAdFailed: "\uAD11\uACE0 \uBCF4\uC0C1\uC744 \uBC1B\uC744 \uC218 \uC5C6\uC5B4\uC694. \uC7A0\uC2DC \uB4A4 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.",
+    rewardAdRetryMessage: "\uBCF4\uC0C1 \uC218\uB839\uC744 \uB2E4\uC2DC \uB20C\uB7EC \uC8FC\uC138\uC694. \uAD11\uACE0\uB97C \uB2E4\uC2DC \uBCFC \uD544\uC694\uB294 \uC5C6\uC5B4\uC694.",
+    rewardAdCredited: "{n}\uCF54\uC778\uC744 \uC801\uB9BD\uD588\uC5B4\uC694."
+  },
+  "id": {
+    shopShortageTitle: "Koin tidak cukup",
+    shopShortagePrompt: "Buka toko koin untuk mendapatkan lebih banyak koin?",
+    shopOpenCoins: "Buka toko koin",
+    rewardAdTitle: "20 koin gratis",
+    rewardAdGuide: "Tonton iklan hingga 3 kali sehari. Direset tengah malam waktu Korea.",
+    rewardAdRemaining: "Sisa hari ini: {n}/{max}",
+    rewardAdWatch: "Tonton iklan",
+    rewardAdWatching: "Mohon tunggu\u2026",
+    rewardAdChecking: "Memeriksa sisa tayangan\u2026",
+    rewardAdRetry: "Klaim hadiah",
+    rewardAdDone: "Batas harian tercapai",
+    rewardAdLimit: "Batas hari ini tercapai. Coba lagi setelah tengah malam waktu Korea.",
+    rewardAdBusy: "Hadiah iklan sedang diproses.",
+    rewardAdExpired: "Hadiah ini kedaluwarsa. Coba lagi.",
+    rewardAdFailed: "Hadiah iklan tidak tersedia. Coba lagi.",
+    rewardAdRetryMessage: "Ketuk Klaim hadiah tanpa menonton lagi.",
+    rewardAdCredited: "{n} koin ditambahkan."
+  },
+  "pt-BR": {
+    shopShortageTitle: "Moedas insuficientes",
+    shopShortagePrompt: "Abrir a loja para obter mais moedas?",
+    shopOpenCoins: "Ir \xE0 loja de moedas",
+    rewardAdTitle: "20 moedas gr\xE1tis",
+    rewardAdGuide: "Assista a at\xE9 3 an\xFAncios por dia. Reinicia \xE0 meia-noite na Coreia.",
+    rewardAdRemaining: "Exibi\xE7\xF5es restantes hoje: {n}/{max}",
+    rewardAdWatch: "Ver an\xFAncio",
+    rewardAdWatching: "Aguarde\u2026",
+    rewardAdChecking: "Verificando limite\u2026",
+    rewardAdRetry: "Resgatar",
+    rewardAdDone: "Limite di\xE1rio atingido",
+    rewardAdLimit: "Limite atingido. Tente ap\xF3s a meia-noite na Coreia.",
+    rewardAdBusy: "Uma recompensa j\xE1 est\xE1 em andamento.",
+    rewardAdExpired: "A recompensa expirou. Tente novamente.",
+    rewardAdFailed: "Recompensa indispon\xEDvel. Tente novamente.",
+    rewardAdRetryMessage: "Toque em Resgatar sem assistir novamente.",
+    rewardAdCredited: "{n} moedas creditadas."
+  },
+  "es-MX": {
+    shopShortageTitle: "Monedas insuficientes",
+    shopShortagePrompt: "\xBFAbrir la tienda para conseguir m\xE1s monedas?",
+    shopOpenCoins: "Ir a la tienda",
+    rewardAdTitle: "20 monedas gratis",
+    rewardAdGuide: "Ve hasta 3 anuncios por d\xEDa. Se reinicia a medianoche en Corea.",
+    rewardAdRemaining: "Vistas disponibles hoy: {n}/{max}",
+    rewardAdWatch: "Ver anuncio",
+    rewardAdWatching: "Espera\u2026",
+    rewardAdChecking: "Consultando el l\xEDmite\u2026",
+    rewardAdRetry: "Reclamar",
+    rewardAdDone: "L\xEDmite diario alcanzado",
+    rewardAdLimit: "Alcanzaste el l\xEDmite. Vuelve despu\xE9s de la medianoche en Corea.",
+    rewardAdBusy: "Hay una recompensa en curso.",
+    rewardAdExpired: "La recompensa caduc\xF3. Int\xE9ntalo otra vez.",
+    rewardAdFailed: "Recompensa no disponible. Int\xE9ntalo otra vez.",
+    rewardAdRetryMessage: "Toca Reclamar sin volver a ver el anuncio.",
+    rewardAdCredited: "Recibiste {n} monedas."
+  },
+  "th": {
+    shopShortageTitle: "\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E44\u0E21\u0E48\u0E1E\u0E2D",
+    shopShortagePrompt: "\u0E40\u0E1B\u0E34\u0E14\u0E23\u0E49\u0E32\u0E19\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E23\u0E31\u0E1A\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E44\u0E2B\u0E21",
+    shopOpenCoins: "\u0E44\u0E1B\u0E23\u0E49\u0E32\u0E19\u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D",
+    rewardAdTitle: "20 \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E1F\u0E23\u0E35",
+    rewardAdGuide: "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E44\u0E14\u0E49\u0E27\u0E31\u0E19\u0E25\u0E30 3 \u0E04\u0E23\u0E31\u0E49\u0E07 \u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15\u0E15\u0E2D\u0E19\u0E40\u0E17\u0E35\u0E48\u0E22\u0E07\u0E04\u0E37\u0E19\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32\u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35",
+    rewardAdRemaining: "\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2B\u0E25\u0E37\u0E2D {n}/{max} \u0E04\u0E23\u0E31\u0E49\u0E07",
+    rewardAdWatch: "\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32",
+    rewardAdWatching: "\u0E42\u0E1B\u0E23\u0E14\u0E23\u0E2D\u2026",
+    rewardAdChecking: "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u2026",
+    rewardAdRetry: "\u0E23\u0E31\u0E1A\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25",
+    rewardAdDone: "\u0E04\u0E23\u0E1A\u0E08\u0E33\u0E19\u0E27\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27",
+    rewardAdLimit: "\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E04\u0E23\u0E1A\u0E41\u0E25\u0E49\u0E27 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2B\u0E25\u0E31\u0E07\u0E40\u0E17\u0E35\u0E48\u0E22\u0E07\u0E04\u0E37\u0E19\u0E15\u0E32\u0E21\u0E40\u0E27\u0E25\u0E32\u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35",
+    rewardAdBusy: "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E23\u0E31\u0E1A\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E42\u0E06\u0E29\u0E13\u0E32\u0E2D\u0E22\u0E39\u0E48",
+    rewardAdExpired: "\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E2B\u0E21\u0E14\u0E2D\u0E32\u0E22\u0E38\u0E41\u0E25\u0E49\u0E27 \u0E42\u0E1B\u0E23\u0E14\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48",
+    rewardAdFailed: "\u0E22\u0E31\u0E07\u0E23\u0E31\u0E1A\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u0E42\u0E1B\u0E23\u0E14\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48",
+    rewardAdRetryMessage: "\u0E01\u0E14\u0E23\u0E31\u0E1A\u0E23\u0E32\u0E07\u0E27\u0E31\u0E25\u0E44\u0E14\u0E49\u0E42\u0E14\u0E22\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E14\u0E39\u0E42\u0E06\u0E29\u0E13\u0E32\u0E0B\u0E49\u0E33",
+    rewardAdCredited: "\u0E44\u0E14\u0E49\u0E23\u0E31\u0E1A {n} \u0E40\u0E2B\u0E23\u0E35\u0E22\u0E0D\u0E41\u0E25\u0E49\u0E27"
+  },
+  "vi": {
+    shopShortageTitle: "Kh\xF4ng \u0111\u1EE7 xu",
+    shopShortagePrompt: "M\u1EDF c\u1EEDa h\xE0ng xu \u0111\u1EC3 nh\u1EADn th\xEAm xu?",
+    shopOpenCoins: "\u0110\u1EBFn c\u1EEDa h\xE0ng xu",
+    rewardAdTitle: "20 xu mi\u1EC5n ph\xED",
+    rewardAdGuide: "Xem t\u1ED1i \u0111a 3 qu\u1EA3ng c\xE1o m\u1ED7i ng\xE0y. \u0110\u1EB7t l\u1EA1i l\xFAc n\u1EEDa \u0111\xEAm gi\u1EDD H\xE0n Qu\u1ED1c.",
+    rewardAdRemaining: "C\xF2n {n}/{max} l\u01B0\u1EE3t h\xF4m nay",
+    rewardAdWatch: "Xem qu\u1EA3ng c\xE1o",
+    rewardAdWatching: "Vui l\xF2ng \u0111\u1EE3i\u2026",
+    rewardAdChecking: "\u0110ang ki\u1EC3m tra s\u1ED1 l\u01B0\u1EE3t\u2026",
+    rewardAdRetry: "Nh\u1EADn th\u01B0\u1EDFng",
+    rewardAdDone: "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t h\xF4m nay",
+    rewardAdLimit: "\u0110\xE3 h\u1EBFt l\u01B0\u1EE3t. H\xE3y quay l\u1EA1i sau n\u1EEDa \u0111\xEAm gi\u1EDD H\xE0n Qu\u1ED1c.",
+    rewardAdBusy: "\u0110ang x\u1EED l\xFD m\u1ED9t ph\u1EA7n th\u01B0\u1EDFng qu\u1EA3ng c\xE1o.",
+    rewardAdExpired: "Ph\u1EA7n th\u01B0\u1EDFng \u0111\xE3 h\u1EBFt h\u1EA1n. H\xE3y th\u1EED l\u1EA1i.",
+    rewardAdFailed: "Ch\u01B0a th\u1EC3 nh\u1EADn th\u01B0\u1EDFng. H\xE3y th\u1EED l\u1EA1i.",
+    rewardAdRetryMessage: "Nh\u1EA5n Nh\u1EADn th\u01B0\u1EDFng m\xE0 kh\xF4ng c\u1EA7n xem l\u1EA1i qu\u1EA3ng c\xE1o.",
+    rewardAdCredited: "\u0110\xE3 c\u1ED9ng {n} xu."
+  },
+  "pl": {
+    shopShortageTitle: "Za ma\u0142o monet",
+    shopShortagePrompt: "Otworzy\u0107 sklep, aby zdoby\u0107 wi\u0119cej monet?",
+    shopOpenCoins: "Sklep z monetami",
+    rewardAdTitle: "20 darmowych monet",
+    rewardAdGuide: "Obejrzyj do 3 reklam dziennie. Limit odnawia si\u0119 o p\xF3\u0142nocy czasu korea\u0144skiego.",
+    rewardAdRemaining: "Pozosta\u0142e wy\u015Bwietlenia: {n}/{max}",
+    rewardAdWatch: "Obejrzyj reklam\u0119",
+    rewardAdWatching: "Prosz\u0119 czeka\u0107\u2026",
+    rewardAdChecking: "Sprawdzanie limitu\u2026",
+    rewardAdRetry: "Odbierz nagrod\u0119",
+    rewardAdDone: "Osi\u0105gni\u0119to limit",
+    rewardAdLimit: "Spr\xF3buj po p\xF3\u0142nocy czasu korea\u0144skiego.",
+    rewardAdBusy: "Przyznawanie nagrody jest ju\u017C w toku.",
+    rewardAdExpired: "Nagroda wygas\u0142a. Spr\xF3buj ponownie.",
+    rewardAdFailed: "Nagroda niedost\u0119pna. Spr\xF3buj ponownie.",
+    rewardAdRetryMessage: "Odbierz nagrod\u0119 ponownie bez ogl\u0105dania reklamy.",
+    rewardAdCredited: "Dodano monety: {n}."
+  },
+  "tr": {
+    shopShortageTitle: "Jeton yetersiz",
+    shopShortagePrompt: "Daha fazla jeton i\xE7in ma\u011Faza a\xE7\u0131ls\u0131n m\u0131?",
+    shopOpenCoins: "Jeton ma\u011Fazas\u0131",
+    rewardAdTitle: "20 \xFCcretsiz jeton",
+    rewardAdGuide: "G\xFCnde en fazla 3 reklam. Kore saatiyle gece yar\u0131s\u0131 s\u0131f\u0131rlan\u0131r.",
+    rewardAdRemaining: "Bug\xFCn kalan: {n}/{max}",
+    rewardAdWatch: "Reklam izle",
+    rewardAdWatching: "L\xFCtfen bekleyin\u2026",
+    rewardAdChecking: "Kalan haklar kontrol ediliyor\u2026",
+    rewardAdRetry: "\xD6d\xFCl\xFC al",
+    rewardAdDone: "G\xFCnl\xFCk s\u0131n\u0131ra ula\u015F\u0131ld\u0131",
+    rewardAdLimit: "Kore saatiyle gece yar\u0131s\u0131ndan sonra tekrar deneyin.",
+    rewardAdBusy: "Bir reklam \xF6d\xFCl\xFC zaten i\u015Fleniyor.",
+    rewardAdExpired: "\xD6d\xFCl\xFCn s\xFCresi doldu. Tekrar deneyin.",
+    rewardAdFailed: "\xD6d\xFCl al\u0131nam\u0131yor. Tekrar deneyin.",
+    rewardAdRetryMessage: "Reklam\u0131 tekrar izlemeden \xD6d\xFCl\xFC al d\xFC\u011Fmesine dokunun.",
+    rewardAdCredited: "{n} jeton eklendi."
+  },
+  "ms": {
+    shopShortageTitle: "Syiling tidak mencukupi",
+    shopShortagePrompt: "Buka kedai untuk mendapatkan lebih banyak syiling?",
+    shopOpenCoins: "Ke kedai syiling",
+    rewardAdTitle: "20 syiling percuma",
+    rewardAdGuide: "Tonton hingga 3 iklan sehari. Ditetapkan semula pada tengah malam waktu Korea.",
+    rewardAdRemaining: "Baki hari ini: {n}/{max}",
+    rewardAdWatch: "Tonton iklan",
+    rewardAdWatching: "Sila tunggu\u2026",
+    rewardAdChecking: "Menyemak baki tontonan\u2026",
+    rewardAdRetry: "Tuntut ganjaran",
+    rewardAdDone: "Had harian dicapai",
+    rewardAdLimit: "Cuba lagi selepas tengah malam waktu Korea.",
+    rewardAdBusy: "Ganjaran iklan sedang diproses.",
+    rewardAdExpired: "Ganjaran telah tamat tempoh. Cuba lagi.",
+    rewardAdFailed: "Ganjaran tidak tersedia. Cuba lagi.",
+    rewardAdRetryMessage: "Tekan Tuntut ganjaran tanpa menonton semula.",
+    rewardAdCredited: "{n} syiling ditambahkan."
+  },
+  "fr": {
+    shopShortageTitle: "Solde insuffisant",
+    shopShortagePrompt: "Ouvrir la boutique pour obtenir plus de pi\xE8ces ?",
+    shopOpenCoins: "Boutique de pi\xE8ces",
+    rewardAdTitle: "20 pi\xE8ces gratuites",
+    rewardAdGuide: "Regardez jusqu\u2019\xE0 3 pubs par jour. Le compteur repart \xE0 minuit en Cor\xE9e.",
+    rewardAdRemaining: "Vues restantes : {n}/{max}",
+    rewardAdWatch: "Voir la pub",
+    rewardAdWatching: "Patientez\u2026",
+    rewardAdChecking: "V\xE9rification du quota\u2026",
+    rewardAdRetry: "R\xE9cup\xE9rer",
+    rewardAdDone: "Limite atteinte",
+    rewardAdLimit: "R\xE9essayez apr\xE8s minuit, heure de Cor\xE9e.",
+    rewardAdBusy: "Une r\xE9compense est en cours de traitement.",
+    rewardAdExpired: "La r\xE9compense a expir\xE9. R\xE9essayez.",
+    rewardAdFailed: "R\xE9compense indisponible. R\xE9essayez.",
+    rewardAdRetryMessage: "Touchez R\xE9cup\xE9rer sans revoir la pub.",
+    rewardAdCredited: "{n} pi\xE8ces cr\xE9dit\xE9es."
+  },
+  "de": {
+    shopShortageTitle: "Zu wenig M\xFCnzen",
+    shopShortagePrompt: "M\xFCnzshop \xF6ffnen, um mehr M\xFCnzen zu erhalten?",
+    shopOpenCoins: "Zum M\xFCnzshop",
+    rewardAdTitle: "20 Gratis-M\xFCnzen",
+    rewardAdGuide: "Bis zu 3 Werbevideos t\xE4glich. Der Z\xE4hler wird um Mitternacht koreanischer Zeit zur\xFCckgesetzt.",
+    rewardAdRemaining: "Heute \xFCbrig: {n}/{max}",
+    rewardAdWatch: "Video ansehen",
+    rewardAdWatching: "Bitte warten\u2026",
+    rewardAdChecking: "Limit wird gepr\xFCft\u2026",
+    rewardAdRetry: "Einl\xF6sen",
+    rewardAdDone: "Tageslimit erreicht",
+    rewardAdLimit: "Versuche es nach Mitternacht koreanischer Zeit erneut.",
+    rewardAdBusy: "Eine Belohnung wird bereits verarbeitet.",
+    rewardAdExpired: "Belohnung abgelaufen. Versuche es erneut.",
+    rewardAdFailed: "Belohnung nicht verf\xFCgbar. Versuche es erneut.",
+    rewardAdRetryMessage: "Tippe auf Einl\xF6sen, ohne das Video erneut anzusehen.",
+    rewardAdCredited: "{n} M\xFCnzen gutgeschrieben."
+  },
+  "es": {
+    shopShortageTitle: "Monedas insuficientes",
+    shopShortagePrompt: "\xBFAbrir la tienda para conseguir m\xE1s monedas?",
+    shopOpenCoins: "Ir a la tienda",
+    rewardAdTitle: "20 monedas gratis",
+    rewardAdGuide: "Ve hasta 3 anuncios al d\xEDa. Se reinicia a medianoche en Corea.",
+    rewardAdRemaining: "Visualizaciones restantes: {n}/{max}",
+    rewardAdWatch: "Ver anuncio",
+    rewardAdWatching: "Espera\u2026",
+    rewardAdChecking: "Consultando el l\xEDmite\u2026",
+    rewardAdRetry: "Reclamar",
+    rewardAdDone: "L\xEDmite diario alcanzado",
+    rewardAdLimit: "Vuelve despu\xE9s de la medianoche en Corea.",
+    rewardAdBusy: "Se est\xE1 procesando otra recompensa.",
+    rewardAdExpired: "La recompensa ha caducado. Int\xE9ntalo de nuevo.",
+    rewardAdFailed: "Recompensa no disponible. Int\xE9ntalo de nuevo.",
+    rewardAdRetryMessage: "Pulsa Reclamar sin volver a ver el anuncio.",
+    rewardAdCredited: "Has recibido {n} monedas."
+  },
+  "it": {
+    shopShortageTitle: "Monete insufficienti",
+    shopShortagePrompt: "Aprire il negozio per ottenere altre monete?",
+    shopOpenCoins: "Negozio monete",
+    rewardAdTitle: "20 monete gratis",
+    rewardAdGuide: "Guarda fino a 3 annunci al giorno. Il limite si azzera a mezzanotte in Corea.",
+    rewardAdRemaining: "Visualizzazioni rimaste: {n}/{max}",
+    rewardAdWatch: "Guarda annuncio",
+    rewardAdWatching: "Attendi\u2026",
+    rewardAdChecking: "Verifica del limite\u2026",
+    rewardAdRetry: "Riscatta",
+    rewardAdDone: "Limite raggiunto",
+    rewardAdLimit: "Riprova dopo la mezzanotte in Corea.",
+    rewardAdBusy: "Una ricompensa \xE8 gi\xE0 in elaborazione.",
+    rewardAdExpired: "La ricompensa \xE8 scaduta. Riprova.",
+    rewardAdFailed: "Ricompensa non disponibile. Riprova.",
+    rewardAdRetryMessage: "Tocca Riscatta senza rivedere l\u2019annuncio.",
+    rewardAdCredited: "Accreditate {n} monete."
+  },
+  "ja": {
+    shopShortageTitle: "\u30B3\u30A4\u30F3\u304C\u8DB3\u308A\u307E\u305B\u3093",
+    shopShortagePrompt: "\u30B3\u30A4\u30F3\u30B7\u30E7\u30C3\u30D7\u3067\u30B3\u30A4\u30F3\u3092\u8FFD\u52A0\u3057\u307E\u3059\u304B\uFF1F",
+    shopOpenCoins: "\u30B3\u30A4\u30F3\u30B7\u30E7\u30C3\u30D7\u3078",
+    rewardAdTitle: "\u7121\u6599\u30B3\u30A4\u30F320\u679A",
+    rewardAdGuide: "\u5E83\u544A\u306F1\u65E53\u56DE\u307E\u3067\u3002\u97D3\u56FD\u6642\u9593\u306E\u5348\u524D0\u6642\u306B\u30EA\u30BB\u30C3\u30C8\u3055\u308C\u307E\u3059\u3002",
+    rewardAdRemaining: "\u672C\u65E5\u306E\u6B8B\u308A {n} / {max} \u56DE",
+    rewardAdWatch: "\u5E83\u544A\u3092\u898B\u308B",
+    rewardAdWatching: "\u51E6\u7406\u4E2D\u2026",
+    rewardAdChecking: "\u6B8B\u308A\u56DE\u6570\u3092\u78BA\u8A8D\u4E2D\u2026",
+    rewardAdRetry: "\u5831\u916C\u3092\u53D7\u3051\u53D6\u308B",
+    rewardAdDone: "\u672C\u65E5\u5206\u306F\u53D7\u53D6\u6E08\u307F",
+    rewardAdLimit: "\u97D3\u56FD\u6642\u9593\u306E\u5348\u524D0\u6642\u4EE5\u964D\u306B\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+    rewardAdBusy: "\u5E83\u544A\u5831\u916C\u306E\u51E6\u7406\u4E2D\u3067\u3059\u3002",
+    rewardAdExpired: "\u5831\u916C\u306E\u6709\u52B9\u671F\u9650\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+    rewardAdFailed: "\u5831\u916C\u3092\u53D7\u3051\u53D6\u308C\u307E\u305B\u3093\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002",
+    rewardAdRetryMessage: "\u5E83\u544A\u3092\u898B\u76F4\u3055\u305A\u306B\u300C\u5831\u916C\u3092\u53D7\u3051\u53D6\u308B\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+    rewardAdCredited: "{n}\u679A\u306E\u30B3\u30A4\u30F3\u3092\u53D7\u3051\u53D6\u308A\u307E\u3057\u305F\u3002"
+  },
+  "zh-Hans": {
+    shopShortageTitle: "\u91D1\u5E01\u4E0D\u8DB3",
+    shopShortagePrompt: "\u524D\u5F80\u91D1\u5E01\u5546\u5E97\u83B7\u53D6\u66F4\u591A\u91D1\u5E01\u5417\uFF1F",
+    shopOpenCoins: "\u524D\u5F80\u91D1\u5E01\u5546\u5E97",
+    rewardAdTitle: "\u514D\u8D39\u9886\u53D620\u679A\u91D1\u5E01",
+    rewardAdGuide: "\u6BCF\u5929\u6700\u591A\u770B3\u6B21\u5E7F\u544A\uFF0C\u97E9\u56FD\u65F6\u95F4\u96F6\u70B9\u91CD\u7F6E\u3002",
+    rewardAdRemaining: "\u4ECA\u65E5\u5269\u4F59 {n}/{max} \u6B21",
+    rewardAdWatch: "\u89C2\u770B\u5E7F\u544A",
+    rewardAdWatching: "\u5904\u7406\u4E2D\u2026",
+    rewardAdChecking: "\u6B63\u5728\u67E5\u8BE2\u5269\u4F59\u6B21\u6570\u2026",
+    rewardAdRetry: "\u9886\u53D6\u5956\u52B1",
+    rewardAdDone: "\u4ECA\u65E5\u5DF2\u9886\u5B8C",
+    rewardAdLimit: "\u4ECA\u5929\u5DF2\u8FBE\u4E0A\u9650\uFF0C\u8BF7\u5728\u97E9\u56FD\u65F6\u95F4\u96F6\u70B9\u540E\u518D\u6765\u3002",
+    rewardAdBusy: "\u6B63\u5728\u5904\u7406\u5E7F\u544A\u5956\u52B1\u3002",
+    rewardAdExpired: "\u5956\u52B1\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+    rewardAdFailed: "\u6682\u65F6\u65E0\u6CD5\u9886\u53D6\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+    rewardAdRetryMessage: "\u70B9\u51FB\u9886\u53D6\u5956\u52B1\u5373\u53EF\u91CD\u8BD5\uFF0C\u65E0\u9700\u518D\u6B21\u89C2\u770B\u5E7F\u544A\u3002",
+    rewardAdCredited: "\u5DF2\u83B7\u5F97{n}\u679A\u91D1\u5E01\u3002"
+  },
+  "zh-Hant": {
+    shopShortageTitle: "\u91D1\u5E63\u4E0D\u8DB3",
+    shopShortagePrompt: "\u8981\u524D\u5F80\u91D1\u5E63\u5546\u5E97\u53D6\u5F97\u66F4\u591A\u91D1\u5E63\u55CE\uFF1F",
+    shopOpenCoins: "\u524D\u5F80\u91D1\u5E63\u5546\u5E97",
+    rewardAdTitle: "\u514D\u8CBB\u9818\u53D620\u679A\u91D1\u5E63",
+    rewardAdGuide: "\u6BCF\u5929\u6700\u591A\u770B3\u6B21\u5EE3\u544A\uFF0C\u97D3\u570B\u6642\u9593\u96F6\u9EDE\u91CD\u8A2D\u3002",
+    rewardAdRemaining: "\u4ECA\u5929\u5269\u9918 {n}/{max} \u6B21",
+    rewardAdWatch: "\u89C0\u770B\u5EE3\u544A",
+    rewardAdWatching: "\u8655\u7406\u4E2D\u2026",
+    rewardAdChecking: "\u6B63\u5728\u67E5\u8A62\u5269\u9918\u6B21\u6578\u2026",
+    rewardAdRetry: "\u9818\u53D6\u734E\u52F5",
+    rewardAdDone: "\u4ECA\u65E5\u5DF2\u9818\u5B8C",
+    rewardAdLimit: "\u4ECA\u5929\u5DF2\u9054\u4E0A\u9650\uFF0C\u8ACB\u5728\u97D3\u570B\u6642\u9593\u96F6\u9EDE\u5F8C\u518D\u4F86\u3002",
+    rewardAdBusy: "\u6B63\u5728\u8655\u7406\u5EE3\u544A\u734E\u52F5\u3002",
+    rewardAdExpired: "\u734E\u52F5\u5DF2\u903E\u671F\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002",
+    rewardAdFailed: "\u66AB\u6642\u7121\u6CD5\u9818\u53D6\uFF0C\u8ACB\u518D\u8A66\u4E00\u6B21\u3002",
+    rewardAdRetryMessage: "\u9EDE\u9078\u9818\u53D6\u734E\u52F5\u5373\u53EF\u91CD\u8A66\uFF0C\u7121\u9808\u518D\u6B21\u89C0\u770B\u5EE3\u544A\u3002",
+    rewardAdCredited: "\u5DF2\u7372\u5F97{n}\u679A\u91D1\u5E63\u3002"
+  }
+};
+var SHOP_TEXTS = Object.fromEntries(Object.entries(translations).map(([lang, [mokhwaSkin, missionEligibility, shopPrice, shopCoinPurchaseDone, shopCoinPurchaseFailed]]) => [lang, { mokhwaSkin, missionEligibility, shopPrice, shopCoinPackPrice: shopPrice + " \xB7 {price}", shopCoinPurchaseDone, shopCoinPurchaseFailed, ...coinShopTexts[lang] }]));
 
 // watch-texts.js
 var rows = {
@@ -12221,9 +12677,10 @@ function createAiRankWheel({ dialog, viewport, art: art2, rankName: rankName2, o
     const delta = event.clientY - drag.y;
     if (Math.abs(delta) > 4) drag.moved = true;
     if (drag.moved) {
+      const scale = viewport.getBoundingClientRect().height / viewport.clientHeight;
       viewport.setPointerCapture(event.pointerId);
       viewport.style.scrollSnapType = "none";
-      viewport.scrollTop = drag.top - delta;
+      viewport.scrollTop = drag.top - delta / scale;
       event.preventDefault();
     }
   });
@@ -12367,7 +12824,7 @@ function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, 
 // assets/ncq-static/manifest.json
 var manifest_default = {
   version: 1,
-  inputs: "ff81c0b2297c727ef559e6ed8eee8760a0c457d935fb2001629a4c475e0a493f",
+  inputs: "668fa6f01b09107a82d1fa002a95483ede9504687a0dab505a4d9deaac6d04f3",
   sprites: {
     "play-gold": {
       offset: [
@@ -12530,9 +12987,9 @@ var manifest_default = {
       ],
       size: [
         946,
-        187
+        184
       ],
-      sha256: "e53a891e59b3328dd44107c81180870872e88fcd1d38dccdb28f85cf97a14907"
+      sha256: "e169c65e19b764ff847730184ca63ac5f077120e9e768dc42d013b8d5a57976c"
     },
     "board-bowls": {
       offset: [
@@ -12568,7 +13025,7 @@ var manifest_default = {
       sha256: "d0d60beda1b2e74f41f7120d9861a08c038a0adc671b9da55f381af403f175a5"
     }
   },
-  outputs: "33c9cad33f4bec2617e920ab3c74b02fc17cfd0f8953821baa2e4d7fba843c9a"
+  outputs: "971355aa773a1af5a5d4935b8d62e9806a6c2dea850c969f340bc2bb6ab4bc70"
 };
 
 // garden-art-geometry.json
@@ -12734,9 +13191,9 @@ var garden_art_geometry_default = {
     ],
     navigation: [
       -9.69017094017094,
-      -10.692307692307692,
+      -23.128205128205128,
       928,
-      164
+      161
     ]
   }
 };
@@ -12864,7 +13321,7 @@ function profileGaugeLayout(widthPercent = lobbyProfileApproved.width, heightPer
 }
 
 // garden-layout.mjs
-var APPROVED_LAYOUT = Object.freeze({ textY: -8, height: 1690, minHeight: 1360, logoPercent: 50, boardPercent: 86, boardCenterY: 690, positions: Object.freeze({
+var APPROVED_LAYOUT = Object.freeze({ textY: -8, height: 1690, minHeight: 1360, logoPercent: 50, referenceBoardPercent: 86, boardPercent: 84, boardOffsetY: -10, gaugeWidthPercent: 70, boardCenterY: 690, positions: Object.freeze({
   primary: Object.freeze({ x: 0, y: 180 }),
   secondary: Object.freeze({ x: 0, y: 102 }),
   info: Object.freeze({ x: 0, y: 265 }),
@@ -12873,15 +13330,50 @@ var APPROVED_LAYOUT = Object.freeze({ textY: -8, height: 1690, minHeight: 1360, 
   navigation: Object.freeze({ x: 0, y: 31 })
 }) });
 
+// position-gauge.js
+function clonePositionGauge(template) {
+  const element = template.cloneNode(true);
+  for (const node of [element, ...element.querySelectorAll("[id]")]) node.removeAttribute("id");
+  element.hidden = false;
+  return element;
+}
+function renderPositionGauge(element, { value, status }, t3, language) {
+  const blackText = element.querySelector(".winrate-black"), whiteText = element.querySelector(".winrate-white");
+  const leadElement = element.querySelector(".position-lead");
+  element.dataset.state = value ? "ready" : status === "ready" ? "idle" : status;
+  element.dataset.analysisState = status;
+  element.setAttribute("aria-busy", String(status === "loading"));
+  if (!value) {
+    blackText.textContent = whiteText.textContent = "\u2014";
+    leadElement.hidden = true;
+    element.style.removeProperty("--white-winrate");
+    element.setAttribute("aria-label", t3(status === "unavailable" ? "positionAnalysisUnavailable" : "positionAnalysisPending"));
+    return;
+  }
+  const black = Math.round(value.blackWinrate * 1e3) / 10, white = Math.round((100 - black) * 10) / 10;
+  const format = (n) => new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n);
+  const lead = Math.round(Math.abs(value.blackLead) * 10) / 10;
+  const label = lead === 0 ? t3("positionEven") : t3(value.blackLead > 0 ? "positionBlackLead" : "positionWhiteLead", { n: format(lead) });
+  blackText.textContent = format(black) + "%";
+  whiteText.textContent = format(white) + "%";
+  const side = value.blackLead > 0 ? "black" : "white", group = element.querySelector(".evaluation-" + side);
+  leadElement.hidden = lead === 0;
+  leadElement.textContent = lead === 0 ? "" : t3(side === "black" ? "positionBlackLeadCompact" : "positionWhiteLeadCompact", { n: format(lead) });
+  if (leadElement.parentElement !== group) group.insertBefore(leadElement, side === "black" ? blackText : null);
+  element.style.setProperty("--white-winrate", white + "%");
+  element.setAttribute("aria-label", t3("positionAnalysisLabel", { black: format(black), white: format(white), lead: label }));
+}
+
 // garden-lobby.js
-function installGardenLobby({ translate: t3, onHome }) {
+function installGardenLobby({ translate: t3 }) {
   document.body.classList.add("garden-ui");
   const host = document.createElement("div");
   host.id = "garden-host";
   host.innerHTML = '<div class="garden-slot"><div class="garden-frame"><section id="garden-stage"><div id="garden-assembled"></div></section></div></div>';
   document.getElementById("lobby").append(host);
-  let model = {}, refresh = () => {
+  let model = {}, evaluation = { value: null, status: "idle" }, refresh = () => {
   }, fit = () => {
+  }, renderEvaluation = () => {
   };
   const ready = createGardenArt(host.querySelector("#garden-assembled")).then((builder) => {
     const { art: art2, surface, text, hotspot, rect, copies, setLayer, beginGroup, endGroup } = builder;
@@ -12960,6 +13452,11 @@ function installGardenLobby({ translate: t3, onHome }) {
     lobbyBoard.setAttribute("role", "img");
     lobbyBoard.innerHTML = '<div class="board-grid" aria-hidden="true"></div>';
     boardLayer.append(lobbyBoard);
+    const meter = clonePositionGauge(document.getElementById("match-evaluation"));
+    meter.id = "lobby-evaluation";
+    meter.classList.add("lobby-evaluation");
+    boardLayer.append(meter);
+    renderEvaluation = () => renderPositionGauge(meter, evaluation, t3, NcqLang.lang);
     setLayer("profile");
     beginGroup("info");
     surface("card-profile", [33, 850]);
@@ -13008,11 +13505,11 @@ function installGardenLobby({ translate: t3, onHome }) {
     navLayer.append(nav);
     nav.className = "garden-navigation";
     beginGroup("navigation");
-    surface("navigation", [23, 1489]);
-    for (const [key, tx] of [["records", 114], ["watch", 295], ["home", 476], ["ranking", 656], ["shop", 838]]) {
+    surface("navigation", [23, 1505]);
+    for (const [key, tx] of [["records", 136.375], ["watch", 363.125], ["ranking", 589.875], ["shop", 816.625]]) {
       beginGroup(key);
-      text(key, [tx - 70, 1566.5, 140, 41], 27, 800, key === "home" ? "yellow center" : "center");
-      key === "home" ? action("garden-home", key, [tx - 88, 1489, 176, 139], onHome) : adopt({ records: "show-records", watch: "show-watch", ranking: "show-rankings", shop: "show-shop" }[key], key, [tx - 88, 1505, 176, 123]);
+      text(key, [tx - 90, 1566.5, 180, 41], 27, 800, "center");
+      adopt({ records: "show-records", watch: "show-watch", ranking: "show-rankings", shop: "show-shop" }[key], key, [tx - 109, 1505, 218, 123]);
       endGroup();
     }
     endGroup();
@@ -13051,6 +13548,7 @@ function installGardenLobby({ translate: t3, onHome }) {
       return t3("garden" + key[0].toUpperCase() + key.slice(1));
     }
     refresh = () => {
+      renderEvaluation();
       for (const node of copies) {
         const key = node.dataset.key;
         node.textContent = value(key);
@@ -13107,9 +13605,18 @@ function installGardenLobby({ translate: t3, onHome }) {
       stage.style.height = height + "px";
       stage.style.transform = `scale(${scale})`;
       for (const key of ["profile", "start", "secondary", "nav"]) stage.style.setProperty("--" + key + "-y", delta + "px");
-      const fullSize = 953 * APPROVED_LAYOUT.boardPercent / 100, size = fullSize + Math.min(0, delta);
+      const fullSize = 953 * APPROVED_LAYOUT.referenceBoardPercent / 100, size = fullSize + Math.min(0, delta);
       const boardTop = APPROVED_LAYOUT.boardCenterY - fullSize / 2 + Math.max(0, delta) / 2;
-      rect(lobbyBoard, [(953 - size) / 2 * scale, boardTop * scale, size * scale, size * scale]);
+      const originalTop = boardTop * scale, frameTop = frame.getBoundingClientRect().top;
+      const headerBottom = Math.max(...[title, document.getElementById("show-tournament"), document.getElementById("show-missions")].map((node) => node.getBoundingClientRect().bottom)) - frameTop;
+      const shift = Math.max(0, headerBottom + 36 - originalTop), referenceSize = size * scale - shift;
+      const centerY = originalTop + shift + referenceSize / 2;
+      lobbyBoard.dataset.referenceCenterY = String(centerY);
+      const width = frame.clientWidth, pixels = width * APPROVED_LAYOUT.boardPercent / 100;
+      const left = (width - pixels) / 2, top = centerY - pixels / 2 + APPROVED_LAYOUT.boardOffsetY;
+      const gaugeWidth = pixels * APPROVED_LAYOUT.gaugeWidthPercent / 100;
+      rect(lobbyBoard, [left, top, pixels, pixels]);
+      rect(meter, [(width - gaugeWidth) / 2, top - 28, gaugeWidth, 20]);
     };
     const layoutFit = fit;
     fit = () => {
@@ -13145,9 +13652,52 @@ function installGardenLobby({ translate: t3, onHome }) {
   return { ready, update(next) {
     model = next;
     refresh();
+  }, updateEvaluation(info) {
+    evaluation = info;
+    renderEvaluation();
   }, render() {
     fit();
   } };
+}
+
+// dialog-layout.js
+function installDialogLayout(dialog, layout) {
+  const frame = document.getElementById("game-frame");
+  const set2 = (name, value) => {
+    const text = String(value);
+    if (dialog.style.getPropertyValue(name) !== text) dialog.style.setProperty(name, text);
+  };
+  const resize = () => {
+    if (!dialog.open) return;
+    const box = frame.getBoundingClientRect();
+    if (!(box.width > 0 && box.height > 0)) return;
+    const gap = Math.max(8, box.width * 0.025);
+    set2("--dialog-center-x", box.x + box.width / 2 + "px");
+    set2("--dialog-center-y", box.y + box.height / 2 + "px");
+    layout({ width: box.width - 2 * gap, height: box.height - 2 * gap, frame: box, set: set2 });
+  };
+  let pending = 0;
+  const schedule = () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(resize);
+  };
+  const observer = new ResizeObserver(schedule);
+  observer.observe(frame);
+  observer.observe(frame.parentElement);
+  observer.observe(dialog);
+  new MutationObserver(resize).observe(dialog, { attributes: true, attributeFilter: ["open", "data-setup-mode"] });
+  window.addEventListener("resize", schedule);
+  window.addEventListener("ncq-banner", schedule);
+  return resize;
+}
+function installCompactDialog(dialog) {
+  dialog.classList.add("frame-compact-dialog");
+  return installDialogLayout(dialog, ({ width, height, frame, set: set2 }) => {
+    const scale = Math.max(1, frame.width / 480);
+    set2("--compact-dialog-width", Math.min(400, width / scale) + "px");
+    set2("--compact-dialog-scale", scale);
+    set2("--compact-dialog-height", height / scale + "px");
+  });
 }
 
 // list-dialog.js
@@ -13179,37 +13729,23 @@ function installListDialog(dialog, {
   heading.append(titleUnderline("list-dialog-underline"));
   resource(close, "round", "list-dialog-resource list-dialog-close-surface");
   tabs?.classList.add("list-dialog-tabs");
-  const resize = () => {
-    if (!dialog.open || !dialog.clientWidth) return;
+  return installDialogLayout(dialog, ({ width: availableWidth, height: available, set: set2 }) => {
     const { width, border } = listDialogReference;
     const designWidth = width - 2 * border;
-    const style = getComputedStyle(dialog);
-    const available = parseFloat(style.maxHeight) || innerHeight - (parseFloat(style.top) || 0) - (parseFloat(style.bottom) || 0) - 20;
-    if (minStageHeight > 0) {
-      const widthForHeight = 2 * border + Math.max(0, available - 2 * border) * designWidth / minStageHeight;
-      dialog.style.setProperty("--list-dialog-height-width", widthForHeight + "px");
-    }
-    const scale = dialog.clientWidth / designWidth;
+    const widthForHeight = minStageHeight > 0 ? 2 * border + Math.max(0, available - 2 * border) * designWidth / minStageHeight : availableWidth;
+    const actualWidth = Math.min(availableWidth, widthForHeight);
+    const scale = (actualWidth - 2 * border) / designWidth;
     const height = listDialogFrameHeight(available, scale);
-    dialog.style.setProperty("--list-dialog-scale", scale);
-    dialog.style.setProperty("--list-dialog-height", height + "px");
+    set2("--list-dialog-width", actualWidth + "px");
+    set2("--list-dialog-max-height", available + "px");
+    set2("--list-dialog-scale", scale);
+    set2("--list-dialog-height", height + "px");
     stage.style.width = designWidth + "px";
     stage.style.height = (height - 2 * border) / scale + "px";
     stage.style.transform = `scale(${scale})`;
     stage.dataset.sized = "true";
     onResize(scale);
-  };
-  let pending = 0;
-  const schedule = () => {
-    cancelAnimationFrame(pending);
-    pending = requestAnimationFrame(resize);
-  };
-  const observer = new ResizeObserver(schedule);
-  observer.observe(dialog);
-  observer.observe(stage);
-  window.addEventListener("resize", schedule);
-  window.addEventListener("ncq-banner", schedule);
-  return resize;
+  });
 }
 
 // ranking-pages.js
@@ -13393,7 +13929,7 @@ function createForestUI({ closeView, getView, hasGame, translate, onRankingCapac
   meter.setAttribute("role", "progressbar");
   meter.append(document.createElement("span"));
   el2("player-card").append(meter);
-  const gardenLobby = installGardenLobby({ translate, onHome: closeView });
+  const gardenLobby = installGardenLobby({ translate });
   const measuredRankings = installMeasuredRankings(rankingsDialog, onRankingCapacity);
   const measuredRecords = installListDialog(recordsDialog, {
     title: el2("records-heading"),
@@ -13422,6 +13958,7 @@ function createForestUI({ closeView, getView, hasGame, translate, onRankingCapac
     reviewSurface = primaryButtonSurface(reviewAction, "review-primary-surface", width, height);
   }).observe(reviewAction);
   installMeasuredMissions();
+  for (const id of ["player-profile", "options", "practice-dialog"]) installCompactDialog(el2(id));
   const setLayer = (dialog, visible) => {
     if (visible && !dialog.open) dialog.showModal();
     else if (!visible && dialog.open) dialog.close();
@@ -13676,6 +14213,7 @@ var WOOD_POPUP_IDS = Object.freeze([
   "shop",
   "coin-reward-dialog",
   "shop-purchase-complete",
+  "shop-coin-shortage",
   "coin-shortage",
   "share",
   "record-share-dialog",
@@ -13769,10 +14307,16 @@ function restoreAction(action, size, symmetry) {
 }
 
 // lobby-ai.js
-function createLobbyAI({ ready, engine }) {
+function createLobbyAI({ ready, engine, onAnalysis = () => {
+} }) {
   const session2 = { mode: "ai", level: 34, ...practiceEngine("ai", 34, 19), lobbySelectionPolicy: "near-max-one-v1" };
   let board, view, game = createMatch({ size: 19, now: 0 });
   let requested = false, running = false, closed = false, busy2 = false, failed = false, generation = 0, timer;
+  let evaluationValue = null;
+  function publishAnalysis(status, value = evaluationValue) {
+    evaluationValue = value;
+    onAnalysis({ value, status });
+  }
   const allowed = () => requested && !closed && !document.hidden && !document.querySelector("dialog[open]");
   function stop() {
     if (!running) return;
@@ -13782,6 +14326,7 @@ function createLobbyAI({ ready, engine }) {
     clearTimeout(timer);
     engine.dispose();
     view.stop();
+    publishAnalysis("idle");
   }
   function schedule(delay = 3500) {
     clearTimeout(timer);
@@ -13799,6 +14344,8 @@ function createLobbyAI({ ready, engine }) {
   function draw(previous = [], animate = true) {
     view.draw(game, previous, animate);
     board.dataset.lobbyPly = String(game.actions.length);
+    if (game.actions.length === 0) evaluationValue = null;
+    publishAnalysis(canShowPositionAnalysis(game) && game.phase === "playing" ? "loading" : "idle");
   }
   async function step() {
     if (!running || busy2 || !allowed()) {
@@ -13822,6 +14369,16 @@ function createLobbyAI({ ready, engine }) {
       const previous = game.board;
       game = next;
       draw(previous);
+      if (canShowPositionAnalysis(game) && game.phase === "playing") {
+        try {
+          const value = await engine.evaluate(game);
+          if (token !== generation || !running || !allowed()) return;
+          publishAnalysis("ready", value);
+        } catch (error) {
+          if (token !== generation || !running || !allowed()) return;
+          publishAnalysis("unavailable");
+        }
+      }
       busy2 = false;
       schedule(game.phase === "finished" ? 5e3 : Math.max(700, 3500 - (performance.now() - started2)));
     } catch (error) {
@@ -14019,7 +14576,7 @@ var forest = createForestUI({
     }
   }
 });
-var lobbyAI = createLobbyAI({ ready: forest.garden.ready, engine: offlineKataGo });
+var lobbyAI = createLobbyAI({ ready: forest.garden.ready, engine: offlineKataGo, onAnalysis: (info) => forest.garden.updateEvaluation(info) });
 void forest.garden.ready.then(applySkin, () => {
 });
 el("lobby-championship-slot").prepend(el("show-tournament"));
@@ -14117,6 +14674,7 @@ function balanceLabel() {
 }
 function setWalletPlayer(player) {
   if (player === walletPlayer) return;
+  closeDialog("shop-coin-shortage");
   walletPlayer = player;
   economy?.setPlayer(player);
   coinShop?.reset();
@@ -14207,7 +14765,7 @@ function showPage(next) {
   }
   page = next;
   for (const [id, value] of [["lobby", "lobby"], ["records-page", "records"], ["rankings-page", "rankings"], ["match", "match"]]) {
-    el(id).hidden = next !== value;
+    el(id).hidden = id === "lobby" ? next === "match" : next !== value;
   }
   const playing = next === "match";
   document.body.classList.toggle("in-match", playing);
@@ -14221,10 +14779,8 @@ function showPage(next) {
   forest.render(playing ? { sharedView: session?.shared } : false, next === "rankings" ? "tournament" : next);
   document.body.classList.toggle("post-match-review", playing && reviewing && !session?.shared);
   document.body.classList.toggle("shared-review", playing && reviewing && Boolean(session?.shared));
-  if (next === "lobby") {
-    renderLobby();
-    refreshLiveGames();
-  }
+  if (!playing) renderLobby();
+  if (next === "lobby") refreshLiveGames();
   if (next === "records") renderRecords();
   if (next === "rankings") renderRankings();
   if (playing) renderMatch();
@@ -14405,28 +14961,7 @@ function renderMatchHeader(state) {
   const enabled = visible && !document.hidden && localPausedAt === null && !aiFailed && !pendingPlacement && state.winner === null && state.phase === "playing" && !(session.mode === "ai" && state.turn !== session.human);
   const info = positionAnalysis.update({ id: session.id, state, enabled });
   const value = !pendingPlacement ? info.value : null;
-  meter.dataset.state = value ? "ready" : info.status === "ready" ? "idle" : info.status;
-  meter.setAttribute("aria-busy", String(info.status === "loading"));
-  if (!value) {
-    el("winrate-black").textContent = el("winrate-white").textContent = "\u2014";
-    el("position-lead").hidden = true;
-    meter.style.removeProperty("--white-winrate");
-    meter.setAttribute("aria-label", t2(info.status === "unavailable" ? "positionAnalysisUnavailable" : "positionAnalysisPending"));
-    return;
-  }
-  const black = Math.round(value.blackWinrate * 1e3) / 10, white = Math.round((100 - black) * 10) / 10;
-  const format = (n) => new Intl.NumberFormat(NcqLang.lang, { maximumFractionDigits: 1 }).format(n);
-  const lead = Math.round(Math.abs(value.blackLead) * 10) / 10;
-  const label = lead === 0 ? t2("positionEven") : t2(value.blackLead > 0 ? "positionBlackLead" : "positionWhiteLead", { n: format(lead) });
-  el("winrate-black").textContent = format(black) + "%";
-  el("winrate-white").textContent = format(white) + "%";
-  const leadElement = el("position-lead"), side = value.blackLead > 0 ? "black" : "white";
-  leadElement.hidden = lead === 0;
-  leadElement.textContent = lead === 0 ? "" : t2(side === "black" ? "positionBlackLeadCompact" : "positionWhiteLeadCompact", { n: format(lead) });
-  const group = el("evaluation-" + side);
-  if (leadElement.parentElement !== group) group.insertBefore(leadElement, side === "black" ? el("winrate-black") : null);
-  meter.style.setProperty("--white-winrate", white + "%");
-  meter.setAttribute("aria-label", t2("positionAnalysisLabel", { black: format(black), white: format(white), lead: label }));
+  renderPositionGauge(meter, { ...info, value }, t2, NcqLang.lang);
 }
 function renderMatch() {
   if (!session || page !== "match") return;
@@ -15634,7 +16169,7 @@ function renderSkins() {
   }
   const price = appearanceCost();
   el("shop-action").toggleAttribute("data-purchase", price > 0);
-  el("shop-action").disabled = shopBusy || !economy?.getWallet()?.shop || price > economy.getWallet().coins || Object.keys(current2).every((key) => current2[key] === shopPreview[key]);
+  el("shop-action").disabled = shopBusy || !economy?.getWallet()?.shop || Object.keys(current2).every((key) => current2[key] === shopPreview[key]);
   el("shop-action").textContent = price ? t2("shopBuyPrice", { n: price }) : t2("shopApply");
   el("shop-preview-guide").textContent = t2(price ? (economy?.getWallet()?.coins ?? 0) >= price ? "shopLockedPreview" : "shopNotEnough" : "shopPreviewGuide");
   renderEffectChoices();
@@ -15652,7 +16187,11 @@ function appearanceCost() {
 }
 async function purchaseShopItem(kind, selection, price) {
   const wallet = economy.getWallet();
-  if (shopBusy || !wallet?.shop || price > wallet.coins) return;
+  if (shopBusy || !wallet?.shop) return;
+  if (price > wallet.coins) {
+    showShopShortage();
+    return;
+  }
   const lease = window.NcqPopup.lease(el("shop"), "purchase"), player = walletPlayer;
   shopBusy = true;
   renderSkins();
@@ -15664,9 +16203,16 @@ async function purchaseShopItem(kind, selection, price) {
       el("shop-purchase-message").textContent = t2(price ? "bought" : "saved");
       openDialog("shop-purchase-complete");
     });
-  } catch {
-    lease.apply(() => toast("network"));
+  } catch (error) {
+    const code = error.code ?? error.message;
     await economy.refreshWallet();
+    lease.apply(() => {
+      if (player !== walletPlayer || shopTab !== (kind === "skin" ? "skins" : "effects")) return;
+      const current2 = economy.getWallet();
+      const cost = kind === "skin" ? appearanceCost() : effectPrice();
+      if (code === "coinNotEnough" || code === "stale" && current2 && cost > current2.coins) showShopShortage();
+      else toast("network");
+    });
   } finally {
     shopBusy = false;
     if (el("shop").open) renderSkins();
@@ -15698,7 +16244,7 @@ function renderEffectChoices() {
   }
   const price = effectPrice();
   const button = el("shop-effect-action");
-  button.disabled = shopBusy || !economy?.getWallet()?.shop || price > economy.getWallet().coins || price === 0 && applied === effectPreview;
+  button.disabled = shopBusy || !economy?.getWallet()?.shop || price === 0 && applied === effectPreview;
   const timed = effectPreview !== "plain";
   button.textContent = price ? t2(timed ? until[effectPreview] > Date.now() ? "shopExtendEffect" : "shopBuyEffect" : "shopBuyPrice", { n: price }) : t2("shopApply");
   button.toggleAttribute("data-purchase", price > 0);
@@ -15857,7 +16403,7 @@ economy = createBadukEconomy({ t: t2, request: async (path, data) => {
     return { error: error.code || "network" };
   }
 }, findMatch, onBalance: renderServerBalance, onError: toast, onRating: renderRatingRankings, onProfile: showPlayerProfile, getProfile: () => remoteProfile, getName: myName });
-coinShop = installCoinPacks({ el, t: t2, num: NcqLang.num, request: walletRequest, accept: (w) => economy.accept(w, walletPlayer), account: () => walletPlayer, toast });
+coinShop = installCoinPacks({ el, t: t2, num: NcqLang.num, request: walletRequest, accept: (w, player) => economy.accept(w, player), account: () => walletPlayer, toast, store: save });
 var centerShopShelves = installShopShelves(el("shop"), appearancePrices);
 window.NcqPopup.register(el("matching"), { requestClose: cancelMatch });
 window.NcqPopup.register(el("result"), { requestClose: () => openReview() });
@@ -16208,11 +16754,23 @@ for (const button of document.querySelectorAll("[data-filter]")) button.onclick 
   for (const item of document.querySelectorAll("[data-filter]")) item.setAttribute("aria-pressed", String(item === button));
   renderRecords();
 };
-for (const tab of ["currency", "effects", "skins"]) el("shop-tab-" + tab).onclick = () => {
+function selectShopTab(tab) {
   shopTab = tab;
   renderSkins();
+  el("shop").querySelector(".shop-content").scrollTop = 0;
   if (tab === "skins") requestAnimationFrame(centerShopShelves);
-};
+  if (tab === "currency") void coinShop.refresh();
+}
+function showShopShortage() {
+  el("shop-coin-shortage").returnValue = "";
+  openDialog("shop-coin-shortage");
+}
+el("shop-coin-shortage").addEventListener("close", () => {
+  if (el("shop-coin-shortage").returnValue !== "coins" || !el("shop").open) return;
+  selectShopTab("currency");
+  el("shop-tab-currency").focus({ preventScroll: true });
+});
+for (const tab of ["currency", "effects", "skins"]) el("shop-tab-" + tab).onclick = () => selectShopTab(tab);
 for (const radio of el("shop").querySelectorAll('input[name="stones"], input[name="board"], input[name="grid"]')) {
   radio.onchange = () => {
     shopSelectionEdited = true;

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "inputs": "ff81c0b2297c727ef559e6ed8eee8760a0c457d935fb2001629a4c475e0a493f",
+  "inputs": "668fa6f01b09107a82d1fa002a95483ede9504687a0dab505a4d9deaac6d04f3",
   "sprites": {
     "play-gold": {
       "offset": [
@@ -163,9 +163,9 @@
       ],
       "size": [
         946,
-        187
+        184
       ],
-      "sha256": "e53a891e59b3328dd44107c81180870872e88fcd1d38dccdb28f85cf97a14907"
+      "sha256": "e169c65e19b764ff847730184ca63ac5f077120e9e768dc42d013b8d5a57976c"
     },
     "board-bowls": {
       "offset": [
@@ -201,5 +201,5 @@
       "sha256": "d0d60beda1b2e74f41f7120d9861a08c038a0adc671b9da55f381af403f175a5"
     }
   },
-  "outputs": "33c9cad33f4bec2617e920ab3c74b02fc17cfd0f8953821baa2e4d7fba843c9a"
+  "outputs": "971355aa773a1af5a5d4935b8d62e9806a6c2dea850c969f340bc2bb6ab4bc70"
 }

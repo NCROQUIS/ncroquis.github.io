@@ -159,7 +159,7 @@
   margin-top: 4px;
 }
 
-:is(#shop-purchase-complete, #coin-shortage, #leave-dialog, #coin-reward-dialog, #bikjang-confirm) {
+:is(#shop-purchase-complete, #shop-coin-shortage, #coin-shortage, #leave-dialog, #coin-reward-dialog, #bikjang-confirm) {
   inset: var(--ncq-top, 0px) var(--ncq-right, 0px) var(--ncq-bottom, 0px) var(--ncq-left, 0px);
   width: min(340px, calc(100% - var(--ncq-left, 0px) - var(--ncq-right, 0px) - 32px));
   max-height: calc(100dvh - var(--ncq-top, 0px) - var(--ncq-bottom, 0px) - 16px);
@@ -168,7 +168,7 @@
   text-align: center;
 }
 
-:is(#shop-purchase-complete, #coin-shortage, #leave-dialog, #coin-reward-dialog, #bikjang-confirm) form { gap: 12px; }
+:is(#shop-purchase-complete, #shop-coin-shortage, #coin-shortage, #leave-dialog, #coin-reward-dialog, #bikjang-confirm) form { gap: 12px; }
 
 .coin-reward-amount {
   display: flex;
@@ -188,4 +188,4 @@
 
 .coin-shortage-actions, .leave-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-:is(#coin-shortage-message, #leave-dialog-message, #bikjang-confirm-message) { line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+:is(#coin-shortage-message, #shop-shortage-message, #leave-dialog-message, #bikjang-confirm-message) { line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }

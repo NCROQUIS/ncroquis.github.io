@@ -31,6 +31,45 @@ body.garden-ui:not(.in-match) #game-frame {
   background: #a78756 url('./assets/garden-lobby/background-calm.webp') var(--garden-background-position, center) / var(--garden-background-size, cover) no-repeat;
 }
 body.forest-ui.in-match #game-frame.shell { padding-inline: 12px; }
+
+/* Profile, options and both practice modes share one responsive popup width.
+   Keep headers/actions fixed and scroll only the variable-length body. */
+body.forest-ui :is(#options, #player-profile, #practice-dialog).frame-compact-dialog {
+  position: fixed;
+  inset: var(--dialog-center-y, 50%) auto auto var(--dialog-center-x, 50%);
+  margin: 0;
+  width: var(--compact-dialog-width, 360px);
+  max-width: none;
+  height: auto;
+  max-height: var(--compact-dialog-height, 90dvh);
+  transform: translate(-50%, -50%) scale(var(--compact-dialog-scale, 1));
+  transform-origin: center;
+  border-radius: 20px;
+  overflow: hidden;
+}
+body.forest-ui :is(#options, #player-profile).frame-compact-dialog > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(var(--compact-dialog-height, 90dvh) - 40px);
+}
+body.forest-ui :is(#options, #player-profile).frame-compact-dialog > form > :not(.options-content, .profile-content) { flex: none; }
+body.forest-ui #player-profile .profile-content {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body.forest-ui #options .options-content { overscroll-behavior: contain; }
+body.forest-ui #practice-dialog.frame-compact-dialog .practice-frame {
+  max-height: calc(var(--compact-dialog-height, 90dvh) - 2px);
+}
+body.forest-ui #practice-dialog.frame-compact-dialog .practice-body {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+}
 body.garden-ui #game-frame #lobby:not([hidden]) {
   position: absolute;
   inset: 0;

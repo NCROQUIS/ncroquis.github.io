@@ -1,9 +1,14 @@
 /* Rankings, records, live games and the shop share the same frame and chrome. */
 .forest-ui .forest-list-dialog {
   --list-dialog-scale: 1;
-  width: min(var(--popup-max-width, 560px), calc(100vw - var(--ncq-left) - var(--ncq-right) - 20px), var(--list-dialog-height-width, 560px));
+  position: fixed;
+  inset: var(--dialog-center-y, 50%) auto auto var(--dialog-center-x, 50%);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: var(--list-dialog-width, 90vw);
+  max-width: none;
   height: var(--list-dialog-height, 1430px);
-  max-height: calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 20px);
+  max-height: var(--list-dialog-max-height, 90dvh);
   padding: 0;
   border: 2px solid #e8bb38;
   border-radius: calc(30px * var(--list-dialog-scale));

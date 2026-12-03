@@ -6,20 +6,21 @@
 .forest-ui .match[data-playing] .match-status>.jangi-header-button { grid-row:1;align-self:center; }
 .forest-ui .match[data-playing] :is(#leave-match,#watch-back) { grid-column:1; }
 .forest-ui .match[data-playing] #match-options { grid-column:3; }
-.forest-ui .match[data-playing] .match-evaluation { position:relative;grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;align-items:center;height:20px;min-height:20px;min-width:0;padding:0 7px;border:1px solid #a8ab94;border-radius:3px;background:linear-gradient(#242625,#101211);overflow:hidden;isolation:isolate;font-size:13px;font-weight:400;line-height:18px;font-variant-numeric:tabular-nums; }
+.position-gauge { position:relative;display:flex;justify-content:space-between;align-items:center;height:20px;min-height:20px;min-width:0;padding:0 7px;border:1px solid #a8ab94;border-radius:3px;background:linear-gradient(#242625,#101211);overflow:hidden;isolation:isolate;font-size:13px;font-weight:400;line-height:18px;font-variant-numeric:tabular-nums; }
+.forest-ui .match[data-playing] .match-evaluation { grid-column:1/-1;grid-row:2; }
 .match-evaluation[hidden] { display:none!important; }
 .evaluation-fill { position:absolute;inset:0 auto 0 0;width:var(--white-winrate,0%);background:#f5ecd5;z-index:-1; }
 .evaluation-midline { position:absolute;left:50%;top:1px;bottom:1px;width:3px;transform:translateX(-50%);background:#d84b42;pointer-events:none; }
 .evaluation-side { display:flex;align-items:center;gap:8px;min-width:0;max-width:calc(50% - 8px);color:#fff;mix-blend-mode:difference; }
-#evaluation-white { justify-content:start; }
-#evaluation-black { justify-content:end;margin-left:auto; }
+.evaluation-white { justify-content:start; }
+.evaluation-black { justify-content:end;margin-left:auto; }
 .winrate-black,.winrate-white { flex:none; }
 .position-lead { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-#evaluation-white .position-lead { text-align:left; }
-#evaluation-black .position-lead { text-align:right; }
-.match-evaluation:not([data-state="ready"]) { background:#ffffff12!important; }
-.match-evaluation:not([data-state="ready"]) .evaluation-fill { display:none; }
-.match-evaluation:not([data-state="ready"]) .evaluation-side { color:#e4e6d4;mix-blend-mode:normal; }
+.evaluation-white .position-lead { text-align:left; }
+.evaluation-black .position-lead { text-align:right; }
+.position-gauge:not([data-state="ready"]) { background:#ffffff12!important; }
+.position-gauge:not([data-state="ready"]) .evaluation-fill { display:none; }
+.position-gauge:not([data-state="ready"]) .evaluation-side { color:#e4e6d4;mix-blend-mode:normal; }
 .forest-ui .match-player .match-avatar { position:relative;overflow:visible; }
 .forest-ui .match-player .match-avatar img { border-radius:50%; }
 .forest-ui .match-player .match-avatar>:is(#own-stone,#opponent-stone) { position:absolute;left:auto!important;top:auto!important;right:-2px;bottom:-2px;width:17px;height:17px;transform:none;z-index:5;box-shadow:0 1px 3px #0008; }

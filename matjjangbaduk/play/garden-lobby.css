@@ -29,6 +29,9 @@ body.garden-ui:not(.in-match){background:#a78756 url('./assets/garden-lobby/back
 #garden-host .lobby-board{position:absolute;box-sizing:border-box;margin:0;isolation:isolate;pointer-events:auto;touch-action:none;}
 #garden-host .lobby-board .cell{min-width:0;min-height:0;opacity:1;cursor:default;}
 #garden-host .lobby-board .move-number{display:none;}
+#garden-host .lobby-evaluation{position:absolute;box-sizing:border-box;pointer-events:auto;z-index:4;font-family:inherit;}
+#garden-host .lobby-evaluation:not([data-state="ready"]){background:#343b32!important;}
+#garden-host .lobby-evaluation .evaluation-fill{transition:width 220ms ease-out;}
 #garden-host .lobby-ai-last{position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1;transform:translate(-50%,-50%);box-sizing:border-box;pointer-events:none;z-index:3;border:1.4px solid #28322d;border-radius:50%;}
 #garden-host [data-stone="1"]>.lobby-ai-last{border-color:#f7f3df;}
 body.garden-ui:not(.in-match) .shell{max-width:none;padding:0;gap:0;}

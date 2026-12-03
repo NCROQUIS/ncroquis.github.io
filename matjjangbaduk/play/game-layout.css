@@ -1,0 +1,51 @@
+/* NcqSafe belongs to the host, once. The actual game frame is aspect-fitted. */
+html[data-ncq-viewport] body.forest-ui {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);
+  background: var(--game-letterbox, #000000);
+}
+body.forest-ui #game-frame.shell {
+  grid-area: 1 / 1;
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  width: var(--game-width, 100%);
+  height: var(--game-height, 100%);
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: #103e20 url('./assets/forest-ui/background/forest_green.webp') center / cover;
+}
+body.garden-ui:not(.in-match) #game-frame {
+  background: #a78756 url('./assets/garden-lobby/background-calm.webp') var(--garden-background-position, center) / var(--garden-background-size, cover) no-repeat;
+}
+body.forest-ui.in-match #game-frame.shell { padding-inline: 12px; }
+body.garden-ui #game-frame #lobby:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+}
+#game-frame > main { min-width: 0; min-height: 0; }
+#game-frame .match {
+  max-width: none;
+  --board-area-width: 100%;
+  --board-area-height: max(0px, var(--game-height) - var(--board-controls-height));
+  --player-height: clamp(58px, 17cqi, 83px);
+  --match-heading-size: clamp(.9rem, 4cqi, 1.4rem);
+  --match-gap: clamp(5px, 1.1cqb, 11px);
+  min-width: 0;
+}

@@ -31,6 +31,9 @@
 .forest-ui .match-player .captured-pile .stone { position:absolute;left:calc(var(--pile-index)*4px);top:auto;bottom:0;width:16px;height:16px;transform:none;z-index:calc(var(--pile-index) + 1);box-shadow:0 1px 2px #0006; }
 .captured-count { flex:none;font-size:13px;font-weight:400;line-height:16px;font-variant-numeric:tabular-nums; }
 .captured-pile[hidden],.captured-count[hidden] { display:none; }
+.captured-pile .stone[data-arriving] { visibility:hidden; }
+.capture-flight-overlay { position:fixed;inset:0;z-index:40;pointer-events:none; }
+.capture-flight-stone { pointer-events:none; }
 .in-review .match-evaluation { display:none; }
 @media (max-height:520px) {
   .forest-ui .match[data-playing] { --match-gap:4px; }
@@ -298,6 +301,48 @@ body.in-match:has(#match[data-together][data-together-turn="top"]) :is(#confirm-
   .practice-choice .stone { width:22px;height:22px; }
   .practice-choice-tick { display:none; }
   #practice-dialog .practice-start { min-height:48px; }
+}
+
+/* Compact centered wheel, using the same ivory and green selection as Baduk's controls. */
+#practice-dialog #difficulty { display:none; }
+#practice-dialog[data-setup-mode="ai"] { height:fit-content;max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 16px); }
+#practice-dialog[data-setup-mode="ai"] .practice-frame { height:auto;max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 18px);padding:20px;gap:14px; }
+#practice-dialog[data-setup-mode="ai"] .practice-body { display:flex;flex-direction:column;flex:0 1 auto;overflow:auto;gap:12px; }
+#practice-dialog[data-setup-mode="ai"] .practice-difficulty { display:flex;flex:none;flex-direction:column;align-items:stretch;gap:6px;min-height:0;line-height:1.3; }
+.practice-rank-scroll-frame { position:relative;isolation:isolate;display:grid;flex:none;height:140px;box-sizing:border-box;min-height:0;padding:4px;border:1px solid #d3cfbc;border-radius:13px;background:#fffaf0; }
+.practice-rank-scroll-frame .ai-rank-wheel { position:relative;isolation:isolate;min-height:0;container-type:inline-size; }
+.practice-rank-scroll-frame .ai-selected-art { position:absolute;left:4px;right:4px;top:50%;height:44px;box-sizing:border-box;transform:translateY(-50%);border:2px solid #1a603b;border-radius:10px;background:#e7efd7;pointer-events:none; }
+#ai-rank-grid { position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent); }
+#ai-rank-grid::-webkit-scrollbar { display:none; }
+.ai-rank-spacer { flex:none;height:var(--ai-wheel-padding,60px);pointer-events:none; }
+#ai-rank-grid button { position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:var(--ai-row-height,44px);min-height:44px;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-align:center;font:700 21px/1.15 'Omok Noto Sans KR',sans-serif;white-space:nowrap;color:#71836c; }
+#ai-rank-grid button[aria-selected="true"] { color:#153e29;font-size:28px;font-weight:800; }
+#ai-rank-grid button:focus-visible { outline:2px solid #b88734;outline-offset:-5px; }
+#practice-dialog[data-setup-mode="ai"] .practice-group { flex:none;width:100%; }
+#practice-dialog[data-setup-mode="ai"] .practice-group legend { font-size:18px;margin-bottom:8px; }
+#practice-dialog[data-setup-mode="ai"] .practice-choice { min-height:56px;padding:8px;gap:7px;font-size:20px; }
+#practice-dialog[data-setup-mode="ai"] .practice-choice-tick { display:block;width:16px;font-size:17px; }
+#practice-dialog[data-setup-mode="ai"] .practice-choice .stone { width:24px;height:24px; }
+@media (max-height:660px) {
+  #practice-dialog[data-setup-mode="ai"] .practice-frame { padding:12px;gap:10px; }
+  #practice-dialog[data-setup-mode="ai"] h2 { font-size:23px; }
+  #practice-dialog[data-setup-mode="ai"] #practice-subtitle { margin-top:4px;font-size:13px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-body { gap:10px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-difficulty { gap:6px;font-size:17px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-rank-scroll-frame { height:120px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-group legend { font-size:16px;margin-bottom:6px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-choice { min-height:50px;font-size:18px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-start { min-height:48px;font-size:21px; }
+}
+@media (max-height:600px) {
+  #practice-dialog[data-setup-mode="ai"] .practice-frame { padding:10px;gap:8px; }
+  #practice-dialog[data-setup-mode="ai"] #practice-subtitle { display:none; }
+  #practice-dialog[data-setup-mode="ai"] .practice-rank-scroll-frame { height:96px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-body { gap:8px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-difficulty { gap:4px;font-size:16px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-group legend { margin-bottom:4px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-choice { min-height:44px; }
+  #practice-dialog[data-setup-mode="ai"] .practice-start { min-height:44px; }
 }
 
 .dialog-actions {

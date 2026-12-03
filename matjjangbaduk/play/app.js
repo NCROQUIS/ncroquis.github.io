@@ -10464,6 +10464,96 @@ function initializeAudioPreferences(save2, sound = globalThis.NcqSound) {
   }
 }
 
+// capture-flight.js
+var flights = /* @__PURE__ */ new WeakMap();
+function clearCaptureFlights(board) {
+  for (const cancel of [...flights.get(board)?.items || []]) cancel();
+}
+function layerFor(board) {
+  let run = flights.get(board);
+  if (run) return run;
+  const layer = document.createElement("div");
+  layer.className = "capture-flight-overlay";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  const host = board.closest("#game-frame") || board;
+  const initial = host.getBoundingClientRect();
+  const cancel = () => clearCaptureFlights(board);
+  const observer = new ResizeObserver(() => {
+    const rect = host.getBoundingClientRect();
+    if (["x", "y", "width", "height"].some((key) => Math.abs(rect[key] - initial[key]) > 0.5)) cancel();
+  });
+  observer.observe(host);
+  window.addEventListener("resize", cancel);
+  run = { layer, items: /* @__PURE__ */ new Set(), release() {
+    observer.disconnect();
+    window.removeEventListener("resize", cancel);
+    layer.remove();
+    flights.delete(board);
+  } };
+  flights.set(board, run);
+  return run;
+}
+function animateCaptureFlight(board, cell, { color, target, order, reduced, contactDelay }) {
+  const run = layerFor(board);
+  let ghost, animation, firstFrame, secondFrame, done = false, resolve;
+  const finished = new Promise((value) => {
+    resolve = value;
+  });
+  function finish2(arrived) {
+    if (done) return;
+    done = true;
+    cancelAnimationFrame(firstFrame);
+    cancelAnimationFrame(secondFrame);
+    animation?.cancel();
+    ghost?.remove();
+    run.items.delete(cancel);
+    target.finish(arrived);
+    if (!run.items.size) run.release();
+    resolve();
+  }
+  const cancel = () => finish2(false);
+  run.items.add(cancel);
+  firstFrame = requestAnimationFrame(() => {
+    secondFrame = requestAnimationFrame(start);
+  });
+  return finished;
+  function start() {
+    const destination = target.element()?.getBoundingClientRect();
+    const source = cell.getBoundingClientRect();
+    if (!destination?.width || !destination.height || !source.width || document.hidden || !board.isConnected) {
+      finish2(false);
+      return;
+    }
+    ghost = document.createElement("span");
+    ghost.className = "captured-stone capture-flight-stone";
+    ghost.dataset.stoneStyle = board.dataset.stoneStyle || document.documentElement.dataset.stoneStyle;
+    Object.assign(ghost.style, { left: source.x + "px", top: source.y + "px", width: source.width + "px", height: source.height + "px" });
+    ghost.style.setProperty("--captured-size", getComputedStyle(cell).getPropertyValue("--cell-stone-size") || "84%");
+    const stone = cell.querySelector(".stone").cloneNode(false);
+    stone.hidden = false;
+    stone.className = "stone " + (color === 1 ? "black" : "white");
+    ghost.append(stone);
+    run.layer.append(ghost);
+    const size = stone.getBoundingClientRect().width;
+    const dx = destination.x + destination.width / 2 - source.x - source.width / 2;
+    const dy = destination.y + destination.height / 2 - source.y - source.height / 2;
+    const scale = destination.width / size;
+    animation = ghost.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
+      { transform: "translate(0,0) scale(1)" },
+      { offset: 0.22, transform: `translate(${dx * 0.28 + 14 - order % 4 * 4}px,${dy * 0.22 - 20}px) scale(1.04)` },
+      { offset: 0.62, transform: `translate(${dx * 0.73 + 8}px,${dy * 0.68 - 14}px) scale(${Math.max(0.8, scale)})` },
+      { transform: `translate(${dx}px,${dy}px) scale(${scale})` }
+    ], {
+      duration: reduced ? 120 : 440,
+      delay: reduced ? 0 : contactDelay + Math.min(order, 6) * 48,
+      easing: "cubic-bezier(.1,.74,.28,1)",
+      fill: "both"
+    });
+    animation.finished.then(() => finish2(true), () => finish2(false));
+  }
+}
+
 // board-view.js
 var activeLandings = /* @__PURE__ */ new WeakMap();
 function createBoardGrid(grid, { size, onPoint, stars = [] }) {
@@ -10530,6 +10620,7 @@ function paintStone(cell, color) {
   stone.className = "stone " + (color === 1 ? "black" : "white");
 }
 function clearBoardAnimations(board) {
+  clearCaptureFlights(board);
   for (const ghost of board.querySelectorAll(".captured-stone")) {
     ghost.getAnimations().forEach((animation) => animation.cancel());
     ghost.remove();
@@ -10540,7 +10631,7 @@ function clearBoardAnimations(board) {
   }
   for (const effect of board.querySelectorAll(".placement-effect")) effect.remove();
 }
-function animateBoardTransition(board, cells2, previous, next, { effect = "plain", sound = true, overlay = board, onContact, markerSelector = "#last-move-marker" } = {}) {
+function animateBoardTransition(board, cells2, previous, next, { effect = "plain", sound = true, overlay = board, onContact, captureTarget, markerSelector = "#last-move-marker" } = {}) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const removed = previous.flatMap((color, index) => color && color !== next[index] ? [index] : []);
   const placed = next.flatMap((color, index) => color && color !== previous[index] ? [index] : []);
@@ -10548,6 +10639,12 @@ function animateBoardTransition(board, cells2, previous, next, { effect = "plain
   const boardRect = overlay.getBoundingClientRect();
   for (const [order, index] of removed.entries()) {
     const cell = cells2[index];
+    const target = captureTarget?.({ color: previous[index], order, reduced });
+    const flight = target && animateCaptureFlight(board, cell, { color: previous[index], target, order, reduced, contactDelay: placementTiming.landing * 0.4 });
+    if (flight) {
+      pending.push(flight);
+      continue;
+    }
     const rect = cell.getBoundingClientRect();
     const ghost = document.createElement("span");
     ghost.className = "captured-stone";
@@ -11872,13 +11969,29 @@ function createKataGoOfflineClient() {
 }
 
 // captured-stones.js
+var trays = /* @__PURE__ */ new WeakMap();
+function paintArrivals(node, state) {
+  const count2 = Math.min(state.count, ...[...state.arrivals.values()].map((n) => n - 1));
+  const number = node.querySelector(".captured-count");
+  number.textContent = state.format(count2);
+  number.hidden = count2 === 0;
+  for (const [index, stone] of [...node.querySelector(".captured-pile").children].entries()) {
+    stone.toggleAttribute("data-arriving", index >= count2);
+  }
+}
 function renderCapturedStones(node, { color, count: count2, label, format }) {
+  let state = trays.get(node);
+  if (!state || state.color !== color || count2 < state.count) {
+    state = { color, count: count2, format, arrivals: /* @__PURE__ */ new Map() };
+    trays.set(node, state);
+  }
+  Object.assign(state, { count: count2, format });
   node.setAttribute("aria-label", label);
   const key = color + ":" + count2;
-  const number = node.querySelector(".captured-count");
-  number.textContent = format(count2);
-  number.hidden = count2 === 0;
-  if (node.dataset.pile === key) return;
+  if (node.dataset.pile === key) {
+    paintArrivals(node, state);
+    return;
+  }
   node.dataset.pile = key;
   const pile = node.querySelector(".captured-pile");
   const visible = Math.min(count2, 12);
@@ -11890,6 +12003,25 @@ function renderCapturedStones(node, { color, count: count2, label, format }) {
     return stone;
   }));
   pile.hidden = visible === 0;
+  paintArrivals(node, state);
+}
+function reserveCapturedArrival(node, { color, ordinal, reduced = false }) {
+  const state = trays.get(node);
+  if (!state || state.color !== color || ordinal < 1 || ordinal > state.count) return null;
+  const token = {};
+  state.arrivals.set(token, ordinal);
+  paintArrivals(node, state);
+  const element = () => node.querySelector(".captured-pile").children[Math.min(ordinal, 12) - 1];
+  return {
+    element,
+    finish(arrived) {
+      if (!state.arrivals.delete(token) || trays.get(node) !== state) return;
+      paintArrivals(node, state);
+      if (arrived && !reduced && element()?.isConnected) {
+        element().animate([{ transform: "scale(1.17)" }, { transform: "scale(1)" }], { duration: 150, easing: "ease-out" });
+      }
+    }
+  };
 }
 
 // practice-engine.mjs
@@ -11917,10 +12049,237 @@ function rematchEngine(session2) {
   return { choose: true };
 }
 
+// ai-rank-wheel.js
+function createAiRankWheel({ dialog, viewport, art: art2, rankName: rankName2, onChange: onChange2, count: count2 }) {
+  let selected2 = 0, rowHeight = 44, layoutLock = false, settleTimer = 0, resizeFrame = 0, measuredWidth = 0, measuredHeight = 0;
+  let pendingTarget = null, targetDeadline = 0, drag = null, skipClick = false, layoutGeneration = 0;
+  const last = count2 - 1, clamp = (level) => Math.max(0, Math.min(last, level));
+  const spacer = () => {
+    const node = document.createElement("div");
+    node.className = "ai-rank-spacer";
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  };
+  const rows2 = Array.from({ length: count2 }, (_, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.aiRank = String(last - index);
+    button.setAttribute("role", "option");
+    return button;
+  });
+  viewport.replaceChildren(spacer(), ...rows2, spacer());
+  function update(level) {
+    level = clamp(level);
+    if (level === selected2 && rows2[last - level].getAttribute("aria-selected") === "true") return;
+    selected2 = level;
+    for (const row of rows2) {
+      const active = Number(row.dataset.aiRank) === selected2;
+      row.setAttribute("aria-selected", String(active));
+      row.tabIndex = active ? 0 : -1;
+    }
+    onChange2(selected2);
+  }
+  function syncCenter() {
+    update(last - clamp(Math.round(viewport.scrollTop / rowHeight)));
+  }
+  function geometryChanged() {
+    return viewport.clientWidth !== measuredWidth || viewport.clientHeight !== measuredHeight;
+  }
+  function measure() {
+    if (!dialog.open || !viewport.clientHeight) return;
+    const token = ++layoutGeneration;
+    layoutLock = true;
+    viewport.setAttribute("aria-busy", "true");
+    viewport.style.scrollSnapType = "none";
+    if (pendingTarget !== null) update(pendingTarget);
+    pendingTarget = null;
+    clearTimeout(settleTimer);
+    rowHeight = Math.max(44, parseFloat(getComputedStyle(viewport).getPropertyValue("--ai-rank-row-size")) || 44);
+    viewport.style.setProperty("--ai-row-height", rowHeight + "px");
+    art2.style.height = rowHeight + "px";
+    viewport.style.setProperty("--ai-wheel-padding", Math.max(0, (viewport.clientHeight - rowHeight) / 2) + "px");
+    measuredWidth = viewport.clientWidth;
+    measuredHeight = viewport.clientHeight;
+    viewport.scrollTo({ top: (last - selected2) * rowHeight, behavior: "instant" });
+    requestAnimationFrame(() => {
+      if (token !== layoutGeneration || !dialog.open) return;
+      viewport.scrollTo({ top: (last - selected2) * rowHeight, behavior: "instant" });
+      viewport.style.removeProperty("scroll-snap-type");
+      requestAnimationFrame(() => {
+        if (token !== layoutGeneration || !dialog.open) return;
+        if (pendingTarget !== null) {
+          update(pendingTarget);
+          pendingTarget = null;
+        }
+        viewport.scrollTo({ top: (last - selected2) * rowHeight, behavior: "instant" });
+        layoutLock = false;
+        viewport.setAttribute("aria-busy", "false");
+      });
+    });
+  }
+  function scheduleMeasure() {
+    if (!dialog.open) return;
+    ++layoutGeneration;
+    layoutLock = true;
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(measure);
+  }
+  function settle() {
+    clearTimeout(settleTimer);
+    if (!dialog.open || layoutLock || drag?.moved) return;
+    if (geometryChanged()) {
+      scheduleMeasure();
+      return;
+    }
+    if (pendingTarget !== null) {
+      const destination = (last - pendingTarget) * rowHeight;
+      if (Math.abs(viewport.scrollTop - destination) > 0.75) {
+        if (Date.now() > targetDeadline) viewport.scrollTo({ top: destination, behavior: "instant" });
+        settleTimer = setTimeout(settle, 100);
+        return;
+      }
+      pendingTarget = null;
+    }
+    syncCenter();
+    const top = (last - selected2) * rowHeight;
+    if (Math.abs(viewport.scrollTop - top) > 0.75) {
+      viewport.scrollTo({ top, behavior: "smooth" });
+      settleTimer = setTimeout(settle, 180);
+    }
+  }
+  function select(level) {
+    pendingTarget = clamp(level);
+    targetDeadline = Date.now() + 1200;
+    viewport.scrollTo({ top: (last - pendingTarget) * rowHeight, behavior: "smooth" });
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 180);
+  }
+  function stop() {
+    ++layoutGeneration;
+    clearTimeout(settleTimer);
+    cancelAnimationFrame(resizeFrame);
+    pendingTarget = null;
+    drag = null;
+    layoutLock = false;
+    viewport.style.removeProperty("scroll-snap-type");
+    viewport.setAttribute("aria-busy", "false");
+    viewport.scrollTo({ top: viewport.scrollTop, behavior: "instant" });
+  }
+  function finish2() {
+    if (layoutLock || geometryChanged()) measure();
+    stop();
+    syncCenter();
+    viewport.scrollTo({ top: (last - selected2) * rowHeight, behavior: "instant" });
+    return selected2;
+  }
+  function render() {
+    let changed = false;
+    for (const row of rows2) {
+      const label = rankName2(Number(row.dataset.aiRank));
+      if (row.textContent !== label) {
+        row.textContent = label;
+        changed = true;
+      }
+    }
+    if (changed) scheduleMeasure();
+  }
+  viewport.addEventListener("keydown", (event) => {
+    const delta = { ArrowUp: 1, ArrowDown: -1, PageUp: 4, PageDown: -4 }[event.key];
+    let target;
+    if (delta !== void 0) target = clamp((pendingTarget ?? selected2) + delta);
+    else if (event.key === "Home" || event.key === "End") target = event.key === "Home" ? last : 0;
+    else return;
+    event.preventDefault();
+    select(target);
+    rows2[last - target].focus({ preventScroll: true });
+  });
+  viewport.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-ai-rank]");
+    if (row && !skipClick) select(Number(row.dataset.aiRank));
+  });
+  viewport.addEventListener("scroll", () => {
+    if (!dialog.open || layoutLock) return;
+    if (geometryChanged()) {
+      scheduleMeasure();
+      return;
+    }
+    syncCenter();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 140);
+  }, { passive: true });
+  viewport.addEventListener("scrollend", settle);
+  viewport.addEventListener("wheel", () => {
+    pendingTarget = null;
+  }, { passive: true });
+  viewport.addEventListener("pointerdown", (event) => {
+    pendingTarget = null;
+    skipClick = false;
+    if (event.pointerType === "mouse" && event.button === 0) drag = { id: event.pointerId, y: event.clientY, top: viewport.scrollTop, moved: false };
+  }, { passive: true });
+  viewport.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const delta = event.clientY - drag.y;
+    if (Math.abs(delta) > 4) drag.moved = true;
+    if (drag.moved) {
+      viewport.setPointerCapture(event.pointerId);
+      viewport.style.scrollSnapType = "none";
+      viewport.scrollTop = drag.top - delta;
+      event.preventDefault();
+    }
+  });
+  viewport.addEventListener("pointerup", () => {
+    if (drag?.moved) {
+      skipClick = true;
+      viewport.style.removeProperty("scroll-snap-type");
+      drag = null;
+      settle();
+      setTimeout(() => {
+        skipClick = false;
+      }, 0);
+    } else drag = null;
+  });
+  viewport.addEventListener("pointercancel", () => {
+    drag = null;
+    viewport.style.removeProperty("scroll-snap-type");
+    settle();
+  });
+  new ResizeObserver(scheduleMeasure).observe(viewport);
+  render();
+  update(selected2);
+  return { render, set(level) {
+    update(clamp(level));
+    if (dialog.open) measure();
+  }, open(level = selected2) {
+    update(clamp(level));
+    measure();
+    rows2[last - selected2].focus({ preventScroll: true });
+  }, stop, finish: finish2 };
+}
+
 // practice-setup.js
-function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, onSize, onStart }) {
+function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, getPlayerLevel, onSize, onStart }) {
   const find = (id) => dialog.querySelector("#" + id);
-  let mode = "ai", surface;
+  let mode = "ai", surface, rankSaveTimer;
+  function persistRank(level) {
+    if (!validPracticeLevel(level)) return;
+    if (save2.get("practiceRank") === level && save2.get("practiceEngine") === "katago-offline") return;
+    save2.update((data) => {
+      data.practiceRank = level;
+      data.practiceEngine = "katago-offline";
+    });
+  }
+  const wheel = createAiRankWheel({
+    dialog,
+    viewport: find("ai-rank-grid"),
+    art: find("practice-rank-selection"),
+    rankName: rankName2,
+    count: PRACTICE_RANKS.length,
+    onChange: (level) => {
+      find("difficulty").value = String(level);
+      clearTimeout(rankSaveTimer);
+      if (dialog.open && mode === "ai") rankSaveTimer = setTimeout(() => persistRank(level), 180);
+    }
+  });
   const checked = (name) => dialog.querySelector(`input[name="${name}"]:checked`);
   function setChoice(name, value) {
     for (const input of dialog.querySelectorAll(`input[name="${name}"]`)) input.checked = input.value === String(value);
@@ -11939,6 +12298,7 @@ function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, 
       return option;
     }));
     find("difficulty").value = String(Math.min(selected2, PRACTICE_RANKS.length - 1));
+    wheel.render();
   }
   new ResizeObserver(([{ contentRect: { width, height } }]) => {
     if (!width || !height) return;
@@ -11960,14 +12320,14 @@ function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, 
   });
   find("difficulty").onchange = () => {
     const level = Number(find("difficulty").value);
-    save2.update((data) => {
-      data.practiceRank = level;
-      data.practiceEngine = "katago-offline";
-    });
+    if (!validPracticeLevel(level)) return;
+    wheel.set(level);
+    persistRank(level);
   };
   find("start-practice").onclick = () => {
     const size = Number(checked("practice-size").value), color = Number(checked("practice-color").value);
-    const level = mode === "local" ? 0 : Number(find("difficulty").value);
+    clearTimeout(rankSaveTimer);
+    const level = mode === "local" ? 0 : wheel.finish();
     if (![9, 19].includes(size) || ![1, 2].includes(color) || !validPracticeLevel(level)) return;
     save2.update((data) => {
       data.boardSize = size;
@@ -11979,13 +12339,23 @@ function createPracticeSetup({ dialog, t: t3, save: save2, rankName: rankName2, 
     });
     onStart({ mode, level, color, size });
   };
+  new MutationObserver(() => {
+    if (dialog.open) {
+      if (mode === "ai") wheel.open(Number(find("difficulty").value));
+    } else {
+      clearTimeout(rankSaveTimer);
+      if (mode === "ai") persistRank(Number(find("difficulty").value));
+      wheel.stop();
+    }
+  }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
   return { render, open(next = "ai") {
+    clearTimeout(rankSaveTimer);
     mode = next === "local" ? "local" : "ai";
     setChoice("practice-size", save2.get("boardSize") === 19 ? 19 : 9);
     setChoice("practice-color", save2.get("practiceColor") === 2 ? 2 : 1);
     render();
-    const level = save2.get("practiceRank");
-    find("difficulty").value = String(validPracticeLevel(level) ? level : Math.min(Math.max(0, Number(level) || 0), PRACTICE_RANKS.length - 1));
+    const level = Math.min(getPlayerLevel(), PRACTICE_RANKS.length - 1);
+    find("difficulty").value = String(level);
     find("start-practice").disabled = false;
     return mode;
   }, setChoices({ size, color }) {
@@ -12728,24 +13098,26 @@ function installGardenLobby({ translate: t3, onHome }) {
     for (const id of ["championship-countdown", "lobby-coin-count"]) new MutationObserver(schedule).observe(document.getElementById(id), { childList: true, characterData: true, subtree: true });
     for (const id of ["show-missions", "show-tournament", "start", "start-19"]) new MutationObserver(schedule).observe(document.getElementById(id), { attributes: true, attributeFilter: ["data-ready", "data-weekly-reward-ready", "data-resuming", "disabled"] });
     fit = () => {
-      const r = slot.getBoundingClientRect();
+      const r = { width: slot.clientWidth, height: slot.clientHeight };
       if (!(r.width > 0 && r.height > 0)) return;
-      const height = Math.max(APPROVED_LAYOUT.minHeight, Math.min(APPROVED_LAYOUT.height, r.height / (r.width / 953)));
-      const scale = Math.min(r.width / 953, r.height / height), shortened = APPROVED_LAYOUT.height - height;
+      const scale = Math.min(r.width / 953, r.height / APPROVED_LAYOUT.minHeight);
+      const height = r.height / scale, delta = height - APPROVED_LAYOUT.height;
       frame.style.width = 953 * scale + "px";
       frame.style.height = height * scale + "px";
       stage.style.height = height + "px";
       stage.style.transform = `scale(${scale})`;
-      for (const key of ["profile", "start", "secondary", "nav"]) stage.style.setProperty("--" + key + "-y", -shortened + "px");
-      const fullSize = 953 * APPROVED_LAYOUT.boardPercent / 100, size = fullSize - shortened;
-      rect(lobbyBoard, [(953 - size) / 2 * scale, (APPROVED_LAYOUT.boardCenterY - fullSize / 2) * scale, size * scale, size * scale]);
+      for (const key of ["profile", "start", "secondary", "nav"]) stage.style.setProperty("--" + key + "-y", delta + "px");
+      const fullSize = 953 * APPROVED_LAYOUT.boardPercent / 100, size = fullSize + Math.min(0, delta);
+      const boardTop = APPROVED_LAYOUT.boardCenterY - fullSize / 2 + Math.max(0, delta) / 2;
+      rect(lobbyBoard, [(953 - size) / 2 * scale, boardTop * scale, size * scale, size * scale]);
     };
     const layoutFit = fit;
     fit = () => {
       layoutFit();
       if (!host.getBoundingClientRect().height) return;
       const wood = lobbyBoard.getBoundingClientRect();
-      const tableY = Math.max(0, wood.top - 8), width = innerWidth, height = innerHeight;
+      const viewport = document.getElementById("game-frame"), bounds = viewport.getBoundingClientRect();
+      const tableY = Math.max(0, wood.top - bounds.top - 8), width = viewport.clientWidth, height = viewport.clientHeight;
       const scale = Math.max(width / 953, tableY / 624, (height - tableY) / 1026);
       document.body.style.setProperty("--garden-background-size", `${953 * scale}px ${1650 * scale}px`);
       document.body.style.setProperty("--garden-background-position", `${(width - 953 * scale) / 2}px ${tableY - 624 * scale}px`);
@@ -12827,11 +13199,16 @@ function installListDialog(dialog, {
     stage.dataset.sized = "true";
     onResize(scale);
   };
-  const observer = new ResizeObserver(resize);
+  let pending = 0;
+  const schedule = () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(resize);
+  };
+  const observer = new ResizeObserver(schedule);
   observer.observe(dialog);
   observer.observe(stage);
-  window.addEventListener("resize", resize);
-  window.addEventListener("ncq-banner", resize);
+  window.addEventListener("resize", schedule);
+  window.addEventListener("ncq-banner", schedule);
   return resize;
 }
 
@@ -13476,7 +13853,42 @@ function createLobbyAI({ ready, engine }) {
   } };
 }
 
+// release/layout.json
+var layout_default = {
+  version: 1,
+  mode: "aspectRange",
+  designOrientation: "portrait",
+  referenceWidth: 393,
+  shortestAspect: [9, 16],
+  tallestAspect: [9, 20],
+  letterboxColor: "#000000",
+  screens: ["lobby", "practice", "match-nine", "match-nineteen", "together", "result", "review", "shop", "rankings", "records", "watch"]
+};
+
+// game-layout.js
+function installGameLayout(frame) {
+  const host = frame.parentElement;
+  const shortest = layout_default.shortestAspect[1] / layout_default.shortestAspect[0];
+  const tallest = layout_default.tallestAspect[1] / layout_default.tallestAspect[0];
+  frame.id = "game-frame";
+  host.style.setProperty("--game-letterbox", layout_default.letterboxColor);
+  let pending = 0;
+  const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+    if (!(width > 0 && height > 0)) return;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => {
+      for (const [name, value] of [["width", Math.min(width, height / shortest)], ["height", Math.min(height, width * tallest)]]) {
+        const size = value + "px";
+        if (frame.style.getPropertyValue("--game-" + name) !== size) frame.style.setProperty("--game-" + name, size);
+      }
+    });
+  });
+  observer.observe(host);
+  return observer;
+}
+
 // app.js
+installGameLayout(document.querySelector(".shell"));
 NcqLang.init({ id: "matjjangbaduk", texts: TEXTS2 });
 var t2 = NcqLang.t;
 var offlineKataGo = createKataGoOfflineClient();
@@ -13786,6 +14198,7 @@ function renderLobby() {
   if (page === "rankings") economy?.renderOwnCard();
 }
 function showPage(next) {
+  clearBoardAnimations(el("board"));
   lobbyAI.setActive(false);
   passNotice.hide();
   if (next !== "match" || reviewing) {
@@ -13838,13 +14251,12 @@ function fitMatchHeight() {
   boardLayoutFrame = requestAnimationFrame(() => {
     if (page !== "match") return;
     const match2 = el("match"), board = el("board");
-    const safe = window.NcqSafe.space();
-    const width = reviewing ? Math.max(0, Math.min(640, innerWidth) - safe.left - safe.right - 4) : match2.getBoundingClientRect().width;
-    const height = Math.max(0, innerHeight - safe.top - safe.bottom);
+    const width = match2.clientWidth;
+    const height = document.querySelector(".shell > main").clientHeight;
     const style = getComputedStyle(board), inset = style.getPropertyValue("--board-inset").trim();
     const percent = inset.endsWith("%") ? parseFloat(inset) / 100 : 0;
     const fixed = (percent ? 0 : 2 * (parseFloat(inset) || 0)) + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-    const fit = (limit) => Math.max(0, Math.min(reviewing ? (width + fixed) / (1 - 2 * percent) : width, limit));
+    const fit = (limit) => Math.max(0, Math.min(width, limit));
     match2.removeAttribute("data-compact-board");
     const controlsHeight = () => match2.getBoundingClientRect().height - board.parentElement.getBoundingClientRect().height;
     if (fit(Infinity) + controlsHeight() > height) match2.setAttribute("data-compact-board", "");
@@ -13922,6 +14334,16 @@ function renderPlayers(state, view) {
     el("review-" + side + "-seat").textContent = t2(color === 1 ? "black" : "white") + " \xB7 " + t2("captured", { n: view.captures[color - 1] });
     el("review-" + side + "-stone").className = "stone " + (color === 1 ? "black" : "white");
   }
+}
+function captureCardTarget(previous) {
+  if (reviewing || session.mode === "local") return void 0;
+  const id = session.id, game = session.game, counts = previous.captures.slice();
+  return ({ color, reduced }) => {
+    if (session?.id !== id || reviewing || page !== "match") return null;
+    const captor = 3 - color, ordinal = ++counts[captor - 1];
+    const side = seatForColor(game, captor) === session.human ? "own" : "opponent";
+    return reserveCapturedArrival(el(side + "-captured"), { color, ordinal, reduced });
+  };
 }
 function renderTogetherPlayer(position, { color, active, clock, state, captures }) {
   const panel = el("together-" + position);
@@ -14234,7 +14656,7 @@ function updateWatched(next) {
   }
   renderMatch();
   if (session.game.actions.length === previous.actions.length + 1 && session.game.actions.at(-1)?.type === "move") {
-    void animateBoardTransition(el("board"), cells, previous.board, session.game.board, { effect: "plain" });
+    void animateBoardTransition(el("board"), cells, previous.board, session.game.board, { effect: "plain", captureTarget: captureCardTarget(previous) });
   }
 }
 async function watchGame(code, round) {
@@ -14448,6 +14870,7 @@ function acceptState(next, previous = session?.game) {
     const id = session.id, ply = next.actions.length;
     animateBoardTransition(el("board"), cells, previous.board, next.board, {
       effect,
+      captureTarget: captureCardTarget(previous),
       onContact: (delay) => haptics.once("move:" + id + ":" + ply, last.seat === session.human ? "medium" : "light", { delay, valid: () => session?.id === id && !reviewing })
     });
   }
@@ -14472,6 +14895,7 @@ async function submit(action) {
         renderMatch();
         animateBoardTransition(el("board"), cells, state.board, move.board, {
           effect: activeEffect(),
+          captureTarget: captureCardTarget(state),
           onContact: (delay) => haptics.once("move:" + id + ":" + (ply + 1) + ":attempt:" + attempt, "medium", { delay, valid: () => session?.id === id && !reviewing })
         });
       }
@@ -15494,6 +15918,7 @@ var practiceSetup = createPracticeSetup({
   t: t2,
   save,
   rankName,
+  getPlayerLevel: () => ratingRank(remoteProfile?.rating)?.level ?? 0,
   onSize: renderLobby,
   onStart: ({ mode, level, color, size }) => startLocal(mode, level, color, size)
 });
@@ -15876,6 +16301,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => {
   badukAudio.stop();
   pauseLocalGame();
+  clearBoardAnimations(el("board"));
 });
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) resumeVisibleGame();

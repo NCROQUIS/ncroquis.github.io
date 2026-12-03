@@ -34,3 +34,39 @@
   --board-surface: #301514 var(--board-texture) center / cover no-repeat;
 }
 .board-sample[data-board-style="mokhwa"] { background-image: url("./assets/theme-skins/board-thumbnails/mokhwa-d4dfe3daa340.webp"); }
+
+/* Zoom the sample position across the panel while the shelf shows each entire board. */
+#shop #shop-skins { grid-template-rows: minmax(0, .65fr) minmax(0, 1fr); gap: 12px; }
+#shop .appearance-preview-panel {
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: 12px; gap: 8px;
+}
+#shop #appearance-preview {
+  width: 100%; height: 100%; min-height: 0; max-height: none;
+  aspect-ratio: auto; overflow: hidden;
+}
+#shop .appearance-preview-window { position: absolute; inset: var(--board-inset); overflow: hidden; }
+/* Show nine columns of the square grid and center the two occupied rows. */
+#shop .appearance-preview-grid {
+  inset: 50% auto auto 50%; width: calc(100% * 15 / 9); height: auto; aspect-ratio: 1;
+  transform: translate(-50%, -53.333333%);
+}
+#shop .appearance-preview-controls {
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 10px;
+}
+#shop #shop-preview-guide { margin: 0; font-size: 18px; line-height: 1.2; }
+#shop .grid-choices legend { position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); }
+#shop .shop-settings { grid-template-rows: minmax(0, .75fr) minmax(0, 1.25fr); gap: 10px; }
+#shop #shop-board-choices { grid-auto-columns: calc((100% - 20px) / 3); }
+#shop #shop-board-choices .appearance-choice { container-type: inline-size; padding: 8px; }
+/* Cap the square by the card width as well as the space above its caption. */
+#shop .board-sample { max-width: 100%; max-height: 100cqi; }
+@container shop-skins (max-height: 760px) {
+  #shop #shop-skins { grid-template-rows: minmax(0, .60fr) minmax(0, 1fr); }
+  #shop .shop-settings { grid-template-rows: minmax(0, .80fr) minmax(0, 1.20fr); }
+  #shop #shop-stone-choices .appearance-choice { padding-block: 5px; gap: 2px; }
+}
+@container shop-skins (max-height: 540px) {
+  #shop #shop-skins { gap: 10px; }
+  #shop .appearance-preview-panel { padding: 8px; gap: 6px; }
+}

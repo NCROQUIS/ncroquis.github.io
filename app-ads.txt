@@ -528,3 +528,4 @@ zmaticoo.com, 5135302, RESELLER
 zoomd.com, 88478941, RESELLER
 # Meta Audience Network (AdMob mediation bidding) - Ncroquis business portfolio ID, 2026-11-07
 facebook.com, 1211984699144338, RESELLER, c3e20eee3f780d68
+google.com, pub-6070264274618756, DIRECT, f08c47fec0942fa0

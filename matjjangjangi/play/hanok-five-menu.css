@@ -1,0 +1,11 @@
+/* Approved equal-width menu, compact-gold-v3: only the navigation changes. */
+.hanok-menu-dock:has(>.hanok-five-menu){height:72px;min-height:72px;aspect-ratio:auto}
+#lobby-nav.hanok-five-menu{grid-template-columns:repeat(5,minmax(0,1fr));padding:2px 0 5px;background-size:100% 100%}
+#lobby-nav.hanok-five-menu .hanok-active-plaque{top:5px;bottom:0;height:auto;width:20%;border:1px solid #e8ba65;border-bottom:0;border-radius:13px 13px 0 0;background:#dfae55 url('./assets/hanok-lobby/nav-active-plaque.webp?v=777af2119374') center/auto 100% no-repeat}
+#lobby-nav.hanok-five-menu button,#lobby-nav.hanok-five-menu button[aria-current='page']{flex-direction:column;gap:4px;padding:8px 0 3px;min-height:44px;font-size:12px;line-height:1.2;white-space:nowrap}
+#lobby-nav.hanok-five-menu .hanok-menu-icon{width:27px;height:27px}
+#lobby-nav.hanok-five-menu :is(.hanok-watch-menu-icon,.hanok-ranking-menu-icon):before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#ffe7a4,#e3b45e)}
+#lobby-nav.hanok-five-menu .hanok-ranking-menu-icon:before{mask:url('./assets/hanok-lobby/crown-icon.webp') center/92% auto no-repeat;clip-path:polygon(38% 0,62% 0,62% 26%,100% 26%,100% 100%,0 100%,0 26%,38% 26%)}
+#lobby-nav.hanok-five-menu .hanok-watch-menu-icon:before{inset:7%;mask-image:radial-gradient(circle farthest-side at 50% 100%,#000 0 10%,transparent 12% 36%,#000 38% 50%,transparent 52% 74%,#000 76% 88%,transparent 90%);clip-path:polygon(50% 100%,-18% 0,118% 0);transform:scaleY(.84);transform-origin:center}
+#lobby-nav.hanok-five-menu [aria-current='page'] :is(.hanok-watch-menu-icon,.hanok-ranking-menu-icon):before{background:#704210}
+#lobby-nav.hanok-five-menu .hanok-notice{position:absolute;right:15%;top:8px;width:7px;height:7px}

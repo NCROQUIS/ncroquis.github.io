@@ -30,8 +30,8 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop .appearance-nav button img{display:block;width:100%;height:100%;object-fit:contain}
 #shop.hanok-shop .appearance-choices{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3.6cqw)/4);grid-template-rows:minmax(0,1fr);gap:1.2cqw;height:26cqw;min-height:0;margin:0;padding:.5cqw .3cqw .7cqw;overflow-x:auto;overflow-y:hidden;scroll-padding-inline:.3cqw;scrollbar-width:none}
 #shop.hanok-shop .appearance-choice{position:relative;isolation:isolate;display:grid;grid-template: minmax(0,1fr) auto auto/minmax(0,1fr);align-items:center;justify-items:center;width:100%;height:100%;min-height:0;padding:1.7cqw .6cqw;gap:.7cqw;border:0;border-radius:0;background:none;box-shadow:none;color:#211b0f;font-size:clamp(11px,3.1cqw,14px);line-height:1.2;white-space:nowrap}
-#shop.hanok-shop :is(.appearance-choice,.shop-product):before{content:'';position:absolute;inset:0;z-index:-1;border:3cqw solid transparent;border-image:url('./assets/hanok-shop/product-background.webp') 28 fill stretch;border-image-width:3cqw;border-radius:0;background:none;box-shadow:none;pointer-events:none}
-#shop.hanok-shop :is(.appearance-choice:has(input:checked),.shop-effect-option[aria-pressed='true']):after{content:'';position:absolute;inset:-.4cqw;z-index:2;border:3.7cqw solid transparent;border-image:url('./assets/hanok-shop/product-selected.webp') 35 fill stretch;border-image-width:3.7cqw;border-radius:0;pointer-events:none}
+#shop.hanok-shop :is(.appearance-choice,.shop-product):before{content:'';position:absolute;inset:0;z-index:-1;border:0;border-radius:0;background:var(--product-card-art,url('./assets/hanok-shop/product-background.webp?v=b8b04bdf5776')) center/100% 100% no-repeat;box-shadow:none;pointer-events:none}
+#shop.hanok-shop :is(.appearance-choice:has(input:checked),.shop-effect-option[aria-pressed='true']):after{content:'';position:absolute;inset:-.4cqw;z-index:2;border:0;border-radius:0;background:var(--product-ring-art,url('./assets/hanok-shop/product-selected.webp?v=9c180ca26202')) center/100% 100% no-repeat;pointer-events:none}
 #shop.hanok-shop .appearance-choice input+span{max-width:100%;font-size:inherit;letter-spacing:-.07em;font-weight:800;white-space:nowrap}
 #shop.hanok-shop .shop-skin-status{margin:0;padding:.4cqw 1cqw;border:1px solid #c6a16f;border-radius:4cqw;background:#e8ccaa;color:#46351e;font-size:clamp(10px,2.55cqw,12px);line-height:1.2}
 #shop.hanok-shop .appearance-choice[data-applied] .shop-skin-status{background:#193d28;color:#fff1ac;border-color:#b7933d;box-shadow:inset 0 0 0 1px #e1b95d;font-size:clamp(10px,2.3cqw,11px)}
@@ -39,7 +39,8 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop .shop-skin-price:before{width:10px;height:10px;margin-inline-end:3px}
 #shop.hanok-shop .stone-sample{display:flex;align-items:center;justify-content:center;width:12cqw;height:11cqw;max-width:100%;min-height:0;gap:0}
 #shop.hanok-shop .stone-sample .stone:only-child{width:100%;height:100%;max-width:100%;max-height:none;aspect-ratio:1;font-size:6.5cqw;box-shadow:none}
-#shop.hanok-shop .board-sample{display:block;width:10cqw;height:11cqw;max-height:none;aspect-ratio:9/10}
+#shop.hanok-shop .board-sample-window{position:relative;align-self:stretch;justify-self:stretch;min-height:0;margin-inline:.9cqw;overflow:hidden;border-radius:1cqw}
+#shop.hanok-shop .board-sample{position:absolute;right:0;bottom:0;display:block;width:200%;height:auto;max-width:none;max-height:none;aspect-ratio:9/10}
 #shop.hanok-shop .shop-footer{position:relative;display:flex;flex-direction:column;flex:none;align-items:stretch;gap:0;margin:1.4cqw 4.3cqw 2cqw;padding:0}
 #shop.hanok-shop .shop-footer .primary{position:relative;isolation:isolate;width:100%;min-height:44px;height:12.6cqw;margin:0;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff0b8;font:700 clamp(20px,5.7cqw,28px)/1.2 HanokTitle,serif;text-shadow:0 2px 2px #501300;white-space:normal}
 #shop.hanok-shop .shop-footer .primary:before{position:absolute;content:'';inset:0;z-index:-1;border:5cqw solid transparent;border-image:url('./assets/hanok-shop/apply-button.webp') 0 120 fill stretch;border-image-width:0 11cqw;pointer-events:none}
@@ -50,7 +51,7 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop .shop-product-heading h3{color:#fff1cf;font:700 5cqw/1.3 HanokTitle,serif;margin:0 0 5px}
 #shop.hanok-shop :is(.shop-product-heading p,#shop-refund-debt){color:#eed8ad;font-size:12px;line-height:1.4}
 #shop.hanok-shop .shop-product-list{gap:2.3cqw}
-#shop.hanok-shop .shop-product{position:relative;isolation:isolate;display:grid;grid-template-columns:60px minmax(0,1fr) auto;min-height:100px;gap:10px;margin:0;padding:15px 10px;border:0;border-radius:0;color:#312514;box-shadow:none;background:none}
+#shop.hanok-shop .shop-product{--product-card-art:url('./assets/hanok-shop/product-background-wide.webp');--product-ring-art:url('./assets/hanok-shop/product-selected-wide.webp');position:relative;isolation:isolate;display:grid;grid-template-columns:60px minmax(0,1fr) auto;min-height:100px;gap:10px;margin:0;padding:15px 10px;border:0;border-radius:0;color:#312514;box-shadow:none;background:none}
 #shop.hanok-shop .shop-product-copy{gap:5px}
 #shop.hanok-shop .shop-product-copy>strong{font-size:16px;line-height:1.2}
 #shop.hanok-shop .shop-product-detail{font-size:11px;line-height:1.4;color:#61513c}
@@ -74,7 +75,6 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop[data-density='compact'] .appearance-choice{gap:.4cqw;padding:1cqw .6cqw}
 #shop.hanok-shop[data-density='compact'] .stone-sample{height:9.4cqw;width:10cqw}
 #shop.hanok-shop[data-density='compact'] .stone-sample .stone:only-child{font-size:6cqw}
-#shop.hanok-shop[data-density='compact'] .board-sample{height:9.4cqw;width:8.5cqw}
 #shop.hanok-shop[data-density='compact'] .appearance-group-heading{height:5.5cqw}
 #shop.hanok-shop[data-density='compact'] .shop-settings{gap:.5cqw}
 #shop.hanok-shop[data-density='compact'] .appearance-preview-panel{min-height:32cqw}
@@ -84,7 +84,6 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop[data-density='tight'] .appearance-group-heading{height:4.4cqw;min-height:16px}
 #shop.hanok-shop[data-density='tight'] .stone-sample{height:8cqw;width:9cqw}
 #shop.hanok-shop[data-density='tight'] .stone-sample .stone:only-child{font-size:5.5cqw}
-#shop.hanok-shop[data-density='tight'] .board-sample{height:8cqw;width:7.2cqw}
 #shop.hanok-shop[data-density='tight'] .appearance-preview-panel{padding:1.2cqw 3.8cqw;gap:1cqw}
 #shop.hanok-shop[data-density='tight'] .shop-footer{margin-block:.5cqw}
 #shop.hanok-shop[data-density='tight'] .shop-content{padding-bottom:0}

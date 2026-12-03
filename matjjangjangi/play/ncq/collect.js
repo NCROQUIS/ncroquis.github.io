@@ -265,6 +265,14 @@ function create(options) {
       }
       const count = Math.min(20, Math.max(8, Math.ceil(Math.log2(p.amount + 1) * 2))), arrivals = [], pulls = [];
       const gatherAt = (count - 1) * 14 + 12 + 305 + 90;
+      // Leave enough real time between landings for distinct NcqDevice pulses, even at 2x speed.
+      const landingInterval = 72 * Math.max(1, rate);
+      const maxFlight = 400;
+      const onArrival = function () {
+        if (active === current && !d.hidden && w.NcqDevice && typeof w.NcqDevice.vibrate === "function") {
+          w.NcqDevice.vibrate("light");
+        }
+      };
       const source = d.createElement("i");
       source.className = "ncq-collect-source";
       source.style.left = from.x + "px"; source.style.top = from.y + "px";
@@ -287,14 +295,16 @@ function create(options) {
         });
         const distance = Math.hypot(end.x - spread.x, end.y - spread.y);
         const birth = i * 14 + random() * 12, appear = 260 + random() * 45;
-        const pullAt = gatherAt + i * 8 + random() * 18;
+        const flight = Math.min(maxFlight, 300 + distance * .15);
+        const pullAt = gatherAt + (maxFlight - flight) + i * landingInterval;
         const frames = flightFrames({ start: from, spread: spread, end: end, birth: birth, appear: appear, pullAt: pullAt,
-          flight: 300 + Math.min(100, distance * .15), rotation: random() * 36 - 18, bend: random() * 28 - 14 });
+          flight: flight, rotation: random() * 36 - 18, bend: random() * 28 - 14 });
         const timing = { duration: frames.hitAt / rate, easing: "linear", fill: "both" };
-        current.animations.push(piece.animate(frames.coin, timing), trail.animate(frames.trail, timing));
+        const animation = piece.animate(frames.coin, timing);
+        animation.onfinish = onArrival;
+        current.animations.push(animation, trail.animate(frames.trail, timing));
         arrivals.push(frames.hitAt); pulls.push(pullAt);
       }
-      arrivals.sort(function (a, b) { return a - b; });
       const last = arrivals[arrivals.length - 1];
       current.timing = { pullAt: Math.min.apply(Math, pulls), hitAt: arrivals[0], endAt: last + 240 };
       const impact = d.createElement("i");

@@ -1918,7 +1918,7 @@ body.in-review, body.in-records {
 .in-review #review-header .review-button { width: 36px; height: 36px; }
 .in-review .review-player { min-height: 48px; gap: 4px; padding: 4px 6px; border-radius: 12px; }
 .in-review .review-avatar { width: 28px; }
-.in-review .review-player > .stone { width: 14px; }
+.in-review .review-player > .stone { width: 1.6em; font-size: 14px; }
 .in-review .review-identity strong { font-size: .78rem; }
 .in-review .review-seat { font-size: .63rem; }
 .in-review .review-turn { padding: 2px 4px; font-size: .6rem; }

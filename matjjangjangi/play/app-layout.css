@@ -11,6 +11,13 @@ body.forest-ui.hanok-ui:has(>#app-frame) dialog::backdrop{background:#0009}
 /* Native modals keep their existing internal layout inside the same visible frame. */
 body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog){inset-block:var(--app-frame-top) calc(100dvh - var(--app-frame-top) - var(--app-display-height));inset-inline:var(--app-frame-left) calc(100vw - var(--app-frame-left) - var(--app-display-width));max-width:calc(var(--app-display-width) - 16px);max-height:calc(var(--app-display-height) - 16px);margin:auto}
 body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog)>form{max-height:calc(var(--app-display-height) - 54px)}
+/* These modals use the same logical pixels and uniform scale as the game.
+   Keep the center in display coordinates; size their contents before scaling. */
+body.hanok-ui:has(>#app-frame) dialog:is(#watch-dialog,#rankings-dialog,#missions,#daily-puzzle,#player-profile,#options){position:fixed;inset:auto;left:calc(var(--app-frame-left) + var(--app-display-width) / 2);top:calc(var(--app-frame-top) + var(--app-display-height) / 2);width:calc(var(--app-frame-width) - 24px);max-width:calc(var(--app-frame-width) - 24px);max-height:calc(var(--app-frame-height) - 24px);margin:0;transform:translate(-50%,-50%) scale(var(--app-frame-scale));transform-origin:center}
+body.hanok-ui:has(>#app-frame) :is(#watch-dialog,#rankings-dialog).forest-list-dialog{width:min(calc(var(--app-frame-width) - 24px),var(--list-dialog-height-width,560px))}
+body.hanok-ui:has(>#app-frame) dialog:is(#missions,#daily-puzzle){height:min(780px,calc(var(--app-frame-height) - 24px))}
+body.hanok-ui:has(>#app-frame) dialog:is(#player-profile,#options)>form{max-height:calc(var(--app-frame-height) - 60px)}
+body.hanok-ui:has(>#app-frame) dialog:is(#missions,#daily-puzzle)>form{max-height:100%}
 /* The bar stretches; its tools stay on the right and identity consumes the rest. */
 #hanok-lobby-stage .topbar{width:100%;min-width:0}
 #hanok-lobby-stage .header-tools{margin-inline-start:auto}

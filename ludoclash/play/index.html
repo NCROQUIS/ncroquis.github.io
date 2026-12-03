@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="ncq-build-info.js?b=79d696be4d709ee7"></script>
+<head><script src="ncq-build-info.js?b=08c6c0ca79473d17"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
 <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">
 {"imports":{
-  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/",
-  "cannon-es":"https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
+"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/",
+"cannon-es":"https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
 }}
 </script>
 </head>
@@ -21,14 +21,20 @@
 <button id="menuBtn" aria-label="메뉴"><i></i><i></i><i></i></button>
 <div id="menu"><div class="card">
 <div class="pane on" data-p="main">
-<div class="mt">일시정지</div><div class="ms" id="menuSub"></div>
+<div class="mt" id="menuTitle">일시정지</div><div class="ms" id="menuSub"></div>
 <div class="row">🔊 효과음<button class="tg" id="optSound"></button></div>
 <div class="row">⚡ 게임 속도<div class="seg" id="optSpeed"><button data-v="1">보통</button><button data-v="1.6">빠르게</button></div></div>
 <div class="row">💡 도착 칸 미리 보기<button class="tg" id="optHint"></button></div>
-<button class="mb resume" id="mResume">▶ 계속하기</button>
+<button class="mb resume" id="mResume"><span class="ig">▶ 계속하기</span><span class="lo">닫기</span></button>
 <button class="mb rules" id="mRules">📖 규칙 보기</button>
 <button class="mb rules" id="mSurvey" style="display:none">📝 게임 설문</button>
-<button class="mb quit" id="mQuit">🚪 나가기</button>
+<button class="mb quit ig" id="mQuit">🚪 나가기</button>
+<button class="mb reset lo" id="mReset">🗑 데이터 초기화</button>
+</div>
+<div class="pane" data-p="reset">
+<div class="mt">초기화할까요?</div>
+<div class="warn">골드·Stage 진행도·업적·아이콘·닉네임·통계가<br><b>모두 처음 상태</b>로 돌아가요.<br>되돌릴 수 없어요.</div>
+<div class="two"><button class="mb back" data-go="main">취소</button><button class="mb quit" id="mResetYes">초기화</button></div>
 </div>
 <div class="pane" data-p="rules">
 <div class="mt">규칙</div><div class="ms">루도 클래시</div>
@@ -50,6 +56,7 @@
 </div></div>
 <div id="mode"></div>
 <div id="toast"></div>
+<div id="tutDim"></div><div id="tutHand">👆</div><div id="tutTip"></div>
 <div id="dicePop"></div>
 <div id="bottom">
 <div id="msg">불러오는 중…</div>
@@ -103,9 +110,14 @@
 <div class="avHint" id="avHint">업적을 달성하면 새 아이콘이 열려요</div>
 </div></div>
 <div id="achToast"><div class="ai"></div><div><div class="k">업적 달성!</div><div class="n"></div></div></div>
+<button id="vipBtn"><span class="gi">👑</span><span class="dl">VIP</span></button>
+<button id="shopBtn"><span class="gi">🛒</span><span class="dl">상점</span></button>
+<div id="vipPop"><div class="vipCard" id="popVip"></div></div>
 <div id="coinBar"><span class="cicon"></span><span id="goldTxt">0</span><button id="goldPlus" aria-label="골드 구매">+</button></div>
 <div id="shop"><div class="sheet">
-<div class="hd"><div class="ttl">골드 구매</div><button class="x" id="shopX">✕</button></div>
+<div class="hd"><div class="ttl">상점</div><button class="x" id="shopX">✕</button></div>
+<div class="vipCard" id="shopVip"></div>
+<div class="sec">골드</div>
 <div class="grid" id="packs"></div>
 <div class="done" id="shopDone"></div>
 <div class="note">테스트 결제예요 — 실제로 돈이 나가지 않아요. 출시할 때 구글플레이·앱스토어 결제로 바꿔요.</div>

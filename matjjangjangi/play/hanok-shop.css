@@ -9,12 +9,13 @@
 #shop.hanok-shop .shop-content:has(#shop-skins:not([hidden])){overflow-y:auto}
 #shop.hanok-shop #shop-skins{display:flex;flex-direction:column;height:100%;min-height:0;gap:1cqw}
 #shop.hanok-shop .appearance-preview-panel{position:relative;isolation:isolate;flex:1;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);align-items:stretch;max-height:52cqw;min-height:30cqw;margin:0;padding:2.5cqw 3.8cqw;gap:1.5cqw;border:0;border-radius:0;background:none;box-shadow:none}
-#shop.hanok-shop .appearance-preview-panel:before{content:'';position:absolute;inset:0;z-index:-1;border:6cqw solid transparent;border-image:url('./assets/hanok-shop/preview-frame.webp') 65 fill stretch;border-image-width:6cqw;pointer-events:none}
+#shop.hanok-shop .appearance-preview-panel:before{content:'';position:absolute;inset:0;z-index:-1;border:6cqw solid transparent;border-image:url('./assets/hanok-shop/preview-frame.webp?v=5347be68e748') 65 fill stretch;border-image-width:6cqw;pointer-events:none}
 #shop.hanok-shop #appearance-preview{position:relative;--board-inset:4%;width:100%;height:100%;min-height:0;max-width:none;max-height:none;aspect-ratio:auto;overflow:hidden;border-radius:2cqw;box-shadow:0 2px 3px #0009}
 #shop.hanok-shop .appearance-preview-grid{inset:auto var(--board-inset) var(--board-inset);height:auto;aspect-ratio:9/10}
 #shop.hanok-shop .grid-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8cqw;margin:0;padding:0;border:0}
 #shop.hanok-shop .grid-choice{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:1.4cqw;min-height:22px;height:6cqw;padding:1px 4px;border:0;border-radius:0;background:none;color:#39240f;font-size:clamp(11px,3.1cqw,14px);line-height:1.2;font-weight:700;white-space:nowrap}
-#shop.hanok-shop .grid-choice:before{content:'';position:absolute;inset:0;z-index:-1;border:2cqw solid transparent;border-image:url('./assets/hanok-shop/engraving-option.webp') 0 25 fill stretch;border-image-width:0 2.8cqw;pointer-events:none}
+/* The center underlay overlaps both caps by 1px to close fractional-scale border-image gaps. */
+#shop.hanok-shop .grid-choice:before{content:'';position:absolute;inset:0;z-index:-1;--engraving-cap:2.8cqw;background:url('./assets/hanok-shop/engraving-option-center.webp') center/calc(100% - var(--engraving-cap) - var(--engraving-cap) + 2px) 100% no-repeat border-box;border:2cqw solid transparent;border-image:url('./assets/hanok-shop/engraving-option.webp?v=45006d2fc7ae') 0 25 fill stretch;border-image-width:0 var(--engraving-cap);pointer-events:none}
 #shop.hanok-shop .grid-choice input{appearance:auto;width:13px;height:13px;min-height:0;margin:0;accent-color:#1b583c}
 #shop.hanok-shop .shop-settings{display:grid;grid-template:repeat(2,auto)/minmax(0,1fr);flex:none;min-height:0;max-height:none;gap:1cqw}
 #shop.hanok-shop .shop-settings>.appearance-group{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;margin:0}

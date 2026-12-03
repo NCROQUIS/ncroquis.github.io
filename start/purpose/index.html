@@ -731,6 +731,37 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
 .ai-list b, .ai-list span { display: block; }
 .ai-list b { font-size: 1rem; overflow-wrap: anywhere; }
 .ai-list span { margin-top: 3px; font-size: .9rem; color: #526569; }
+.ai-library[open], .ai-library[open] + .ai-rules { grid-column: 1 / -1; }
+.ai-module-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+.ai-module-nav a { padding: 4px 12px; text-underline-offset: 3px; }
+.ai-module-nav a:focus-visible { outline: 3px solid #326bc1; outline-offset: 2px; }
+.ncq-level { display: inline-flex; align-items: center; padding: 1px 7px; border: 1px solid transparent; border-radius: 4px; font-size: .73rem; line-height: 1.7; font-weight: 700; white-space: nowrap; }
+.ncq-level.required { border-color: #ecc9bf; background: #fff0ea; color: #944029; }
+.ncq-level.recommended { border-color: #c3d6ee; background: #eaf2ff; color: #285b9b; }
+.ncq-level.optional { border-color: #cddbd6; background: #edf3f0; color: #435f53; }
+.ai-module-note { margin: 12px 16px 16px; color: #526569; text-align: left; font-size: .84rem; line-height: 1.7; }
+.ai-module-group-title { margin: 8px 14px 0; padding-top: 12px; border-top: 1px solid #cad9ee; color: #234d76; font-size: 1.1rem; text-align: left; scroll-margin-top: 16px; }
+.ai-module-group-intro { margin: 4px 14px 10px; color: #526569; font-size: .85rem; text-align: left; }
+.ai-list.ai-modules { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.ai-list.ai-modules > li { padding: 0; background: transparent; }
+.ai-module { min-width: 0; border: 1px solid #cad9ee; border-radius: 7px; background: #f3f7fd; }
+.ai-modules .ai-module > summary { position: relative; padding: 14px 32px 14px 14px; list-style: none; cursor: pointer; }
+.ai-module > summary::-webkit-details-marker { display: none; }
+.ai-module > summary::after { content: "+"; position: absolute; top: 16px; right: 12px; color: #326bc1; font-size: 1.25rem; line-height: 1; }
+.ai-module[open] > summary::after { content: "−"; }
+.ai-module > summary:focus-visible { outline: 3px solid #326bc1; outline-offset: 3px; border-radius: 5px; }
+.ai-module > summary .ai-module-heading { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; margin: 0; }
+.ai-module-heading b { min-width: 0; color: #234d76; }
+.ai-modules .ncq-level { display: inline-flex; margin: 0; font-size: .73rem; color: #435f53; }
+.ai-modules .ncq-level.required { color: #944029; }
+.ai-modules .ncq-level.recommended { color: #285b9b; }
+.ai-module > summary .ai-module-description { margin-top: 7px; color: #354f59; font-size: .9rem; }
+.ai-module > summary small { display: block; margin-top: 4px; color: #526569; font-size: .76rem; line-height: 1.6; }
+.ai-module-body { margin: 0; padding: 0 14px 14px; }
+.ai-module-body > div { padding: 10px 0; border-top: 1px solid #d9e3f0; }
+.ai-module-body > div:last-child { padding-bottom: 0; }
+.ai-module-body dt { margin: 0 0 4px; color: #326bc1; font-size: .82rem; font-weight: 700; }
+.ai-module-body dd { margin: 0; color: #354f59; font-size: .88rem; line-height: 1.7; }
 .ai-contracts { margin: 0 14px 14px; border: 1px solid #cad9ee; border-radius: 6px; text-align: left; }
 .ai-contracts > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; list-style: none; cursor: pointer; font-size: 1rem; font-weight: 600; }
 .ai-contracts > summary::-webkit-details-marker { display: none; }
@@ -832,6 +863,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
   .purpose-outcomes { margin: 0 5%; gap: 10px; }
   .purpose-branches { margin-left: 5%; margin-right: 5%; }
   .ai-engine { padding: 18px 16px; }
+  .ai-list.ai-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ai-table-hint { display: block; }
   .release-once, .release-conditional { top: -12px; right: 12px; left: auto; }
 }
@@ -847,6 +879,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
   .ai-slide .purpose-eyebrow, .release-slide .purpose-eyebrow, .acquisition-slide .purpose-eyebrow { flex-wrap: wrap; gap: 8px; }
   .ai-slide .purpose-eyebrow .purpose-legend, .release-slide .purpose-eyebrow .purpose-legend, .acquisition-slide .purpose-eyebrow .purpose-legend { margin-left: 0; }
   .ai-resources, .ai-list { grid-template-columns: 1fr; }
+  .ai-list.ai-modules { grid-template-columns: 1fr; }
   .ai-resource summary { padding: 16px; }
   .ai-list { padding: 0 10px 10px; }
   .ai-next { text-align: center; }
@@ -871,7 +904,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
 <main class="guide purpose">
   <div class="purpose-chrome">
     <a class="back" href="../../">전체 프로젝트 보기</a>
-    <nav class="guide-tabs" aria-label="시작 가이드"><a href="../">시작하기</a><a href="../codex/">Codex로 시작하기</a><a href="../release/">출시하기</a><a href="../workflow/">대화로 개발·출시</a><a href="./" aria-current="page">목적과 기대 효과</a><a href="../cycle/">검증 사이클 한눈에</a></nav>
+    <nav class="guide-tabs" aria-label="시작 가이드"><a href="../">시작하기</a><a href="../codex/">Codex로 시작하기</a><a href="../release/">출시하기</a><a href="./" aria-current="page">목적과 기대 효과</a><a href="../metrics/">지표 분석</a></nav>
   </div>
 
   <article class="purpose-slide" aria-labelledby="purpose-goal">
@@ -949,32 +982,299 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
         <h3 id="ai-engine-title">AI 개발 자동화</h3>
         <div class="ai-resources">
           <details id="ai-ncq-modules" class="ai-resource ai-library">
-            <summary><span><b>Ncq 라이브러리</b><small>랭킹·계정·화면 등 공용 모듈과 도구</small></span></summary>
-            <ul class="ai-list ai-modules" aria-label="주요 Ncq 모듈과 공용 도구">
-              <li><b>NcqAds</b><span>광고</span></li>
-              <li><b>NcqIap</b><span>인앱 결제</span></li>
-              <li><b>NcqShare</b><span>공유하기</span></li>
-              <li><b>NcqMetrics</b><span>플레이·이탈·안정성 지표</span></li>
-              <li><b>NcqBuild</b><span>앱 버전·실제 소스 커밋 표시·복사</span></li>
-              <li><b>NcqRank</b><span>대전 없는 점수·기록 랭킹</span></li>
-              <li><b>NcqDevice</b><span>햅틱·진동</span></li>
-              <li><b>NcqSound</b><span>배경음·효과음</span></li>
-              <li><b>NcqPopup</b><span>팝업</span></li>
-              <li><b>NcqLang</b><span>다국어</span></li>
-              <li><b>NcqSafe</b><span>안전 영역</span></li>
-              <li><b>NcqViewport</b><span>화면 고정·터치</span></li>
-              <li><b>NcqDisplay</b><span>화면 켜두기·글자 배율·확대 제어</span></li>
-              <li><b>NcqMotion</b><span>움직임·연출 설정</span></li>
-              <li><b>NcqCollect</b><span>재화 획득 연출</span></li>
-              <li><b>NcqSave</b><span>저장·클라우드 백업</span></li>
-              <li><b>NcqAuth</b><span>사용자 계정·닉네임</span></li>
-              <li><b>NcqAccount</b><span>설정창 유저 ID·전체 복사</span></li>
-              <li><b>NcqInvite</b><span>친구 초대·보상</span></li>
-              <li><b>NcqInviteRewards</b><span>플랫폼별 초대 보상 공용 연결</span></li>
-              <li><b>NcqSocial</b><span>친구·길드</span></li>
-              <li><b>NcqBoard</b><span>실시간 대전·대전 랭킹</span></li>
-              <li><b>NcqFeedback</b><span>사용자 피드백</span></li>
-              <li><b>NcqPromo</b><span>토스 미션·포인트 보상</span></li>
+            <summary><span><b>Ncq 라이브러리</b><small>필수·권유·선택 / 모듈별 목적·기능·역할</small></span></summary>
+            <nav class="ai-module-nav" aria-label="Ncq 모듈 분류 바로가기">
+              <a class="ncq-level required" href="#ai-modules-required">필수</a>
+              <a class="ncq-level recommended" href="#ai-modules-recommended">권유</a>
+              <a class="ncq-level optional" href="#ai-modules-optional">선택</a>
+            </nav>
+            <p class="ai-module-note">새 웹 프로젝트 기준이에요. 필수 항목의 적용 범위는 카드에 함께 표시하며, 기존 게임의 이전·플랫폼별 예외는 ‘적용 기준’을 따라요. 각 모듈을 누르면 목적·기능·역할을 볼 수 있어요.</p>
+            <h4 class="ai-module-group-title" id="ai-modules-required">필수 모듈</h4>
+            <p class="ai-module-group-intro">모든 게임에 공통으로 적용하거나, 카드에 적힌 조건에 해당하면 사용해요.</p>
+            <ul class="ai-list ai-modules" aria-labelledby="ai-modules-required">
+              <li>
+                <details id="ai-module-ads" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqAds</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">광고</span><small>광고 사용 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>광고 수익과 보상형 광고를 게임 흐름에 연결해요.</dd></div>
+                    <div><dt>기능</dt><dd>배너·전면·보상형 광고, 노출 간격, 준비·실패·완주 결과를 공통 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>플랫폼별 광고 SDK 연결과 광고 중 소리 일시 정지를 맡아요. 보상 재화의 지급·저장은 게임이 해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>광고를 넣는 게임은 NcqAds를 사용해요. 지원하는 광고 형식은 플랫폼별로 달라요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-iap" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqIap</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">인앱 결제</span><small>결제 사용 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>실제 구매를 게임의 상품·재화 지급으로 연결해요.</dd></div>
+                    <div><dt>기능</dt><dd>스토어 가격 조회, 구매·복원·미완료 거래 재처리, 지급 뒤 거래 마무리를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>플랫폼별 결제 흐름을 통일해요. 게임은 검증·지급 규격에 따라 재화와 지급 기록을 함께 저장해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>인앱 결제를 넣으면 공용 도구를 사용해요. 상품·가격·판매 가능 여부는 스토어 설정을 따라요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-metrics" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqMetrics</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">플레이·이탈·안정성 지표</span><small>사업성 검증 대상 게임</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>재방문·이탈·콘텐츠 이용·BM을 수치로 판단할 근거를 만들어요.</dd></div>
+                    <div><dt>기능</dt><dd>기본 이용 기록, 판 시작·끝, 최초 도달 단계, 반복 동선, 광고·결제·안정성 기록을 모아요.</dd></div>
+                    <div><dt>역할</dt><dd>기록의 중복·수집 한도·묶음 전송을 맡아요. 게임은 의미 있는 단계·상태·판만 연결해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>지표를 사용하는 빌드에서 판·단계·동선을 연결해요. 해당 구조가 없는 앱은 이유를 기록하며, SDK 종료 추정과 공식 크래시는 구분해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-device" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqDevice</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">햅틱·진동</span><small>진동 사용 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>조작·성공·실패를 짧은 촉각 피드백으로 전달해요.</dd></div>
+                    <div><dt>기능</dt><dd>진동 강도·패턴, 지원 여부, 켬·끔 설정과 숨김 상태에서의 중지를 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>토스·네이티브 앱·카카오 SDK·브라우저의 진동 차이를 공통 연결로 감춰요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>진동을 넣으면 NcqDevice로 통일해요. 실제 기기에서의 지원·체감은 별도로 확인해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-sound" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqSound</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">배경음·효과음</span><small>소리 사용 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>게임의 소리와 음량 설정을 일관되게 관리해요.</dd></div>
+                    <div><dt>기능</dt><dd>배경음 전환, 효과음 재생, 채널별 음량·음소거, 팝·나무·차임·전자음 팝업 소리를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>첫 터치의 소리 잠금과 광고·화면 숨김 중 정지·복귀를 공통 처리해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>소리를 넣으면 NcqSound를 사용해요. 게임은 곡·효과음과 재생 시점을 정해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-popup" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqPopup</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">팝업·뒤로가기</span><small>새 프로젝트 기본</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>팝업이 겹쳐도 닫기 순서와 화면 상태가 꼬이지 않게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>열린 창의 역순 닫기, 뒤로가기·Esc, 기본 팝업음, 닫힌 창의 늦은 응답 차단을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>팝업의 순서와 수명을 관리해요. 창의 디자인·내용·게임 동작은 게임이 정해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>새 프로젝트는 처음부터 사용해요. 기존 게임은 사용자가 이 방식으로 옮기기로 정했을 때 적용해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-lang" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqLang</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">언어·번역표</span><small>공통 언어 정책</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>같은 게임을 여러 언어로 일관되게 이용하게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>기기 언어·선택 언어, 번역표 조회, 치환 글자·복수형, 누락 문구의 대체를 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>준비된 번역을 표시하는 공통 기반이에요. 번역 작성과 원문 변경에 따른 갱신은 개발 과정에서 해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>웹 프로젝트의 언어 처리는 NcqLang으로 통일하고, 지원 언어 범위는 프로젝트 정책을 따라요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-safe" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqSafe</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">안전 영역</span><small>공통 화면 기본</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>카메라 구멍·상태 바·배너 등에 중요한 버튼이 가리지 않게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>안전 영역과 광고 배너 여백을 공통 값으로 제공하고, 메인 버튼 가림 확인과 화면 흉내를 지원해요.</dd></div>
+                    <div><dt>역할</dt><dd>기기가 알려 준 여백을 게임 배치에 전달해요. 실제 화면 배치는 게임이 이 값을 반영해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>공통 안전 영역 규격을 적용해요. 작은 화면과 플랫폼별 가림 영역에서 주요 버튼을 확인해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-viewport" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqViewport</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">화면 고정·터치</span><small>공통 화면 기본</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>게임 화면이 밀리거나 불필요한 선택 효과가 생기는 일을 막아요.</dd></div>
+                    <div><dt>기능</dt><dd>루트 스크롤·밀림, 탭 강조·글자 선택을 제어하고 입력창·내부 목록·키보드 동작은 유지해요.</dd></div>
+                    <div><dt>역할</dt><dd>모든 게임에 공통된 화면 고정·터치 정책을 한곳에서 적용해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>기본 적용해요. 문서형 앱처럼 페이지 스크롤이 필요하면 프로젝트에 명시한 예외 설정을 사용해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-display" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqDisplay</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">화면 켜두기·글자 배율·확대 제어</span><small>공통 화면 기본</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>기기 설정 때문에 게임 화면의 크기와 조작 환경이 달라지는 문제를 줄여요.</dd></div>
+                    <div><dt>기능</dt><dd>화면 켜두기, 기본 글자 배율, 두 번 탭·핀치 확대 제어를 공통 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>개발 화면과 출시 앱에서 공통 표시 정책을 적용해요. 게임의 글꼴 크기·레이아웃은 게임이 정해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>공통 기본값을 사용해요. 시스템 글자 확대 등 예외가 필요한 게임은 지원 설정과 이유를 기록해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-motion" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqMotion</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">게임 연출 정책</span><small>공통 연출 기본</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>제작한 게임의 이동·효과·화면 전환을 의도한 기준으로 재생해요.</dd></div>
+                    <div><dt>기능</dt><dd>움직임 줄이기 조건을 공통 처리하고, 기기 설정을 따르는 게임에는 연출 옵션을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>OS·브라우저 설정과 게임 연출 정책을 연결해요. 애니메이션 자체의 제작은 게임이 맡아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>기본은 제작한 연출을 유지해요. 기기 설정을 따르도록 정한 게임은 연출 옵션을 함께 연결해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-save" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqSave</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">저장·클라우드 백업</span><small>재화·진행도 등 중요 데이터 저장 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>진행도·재화·구매 보상이 사라지거나 중복 반영되는 일을 줄여요.</dd></div>
+                    <div><dt>기능</dt><dd>기기 저장, 지급 번호별 중복 방지, 값 연결, 지원 빌드의 클라우드 백업·복구·합치기를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>게임 상태의 저장과 백업을 맡아요. 보상 계산과 서버 권한이 필요한 판정은 게임 규칙을 따라요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>잃으면 안 되는 데이터는 NcqSave에 저장해요. 클라우드 사용 여부와 플랫폼별 저장 규격은 프로젝트 설정을 따라요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-auth" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqAuth</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">사용자 계정·닉네임</span><small>유저별 고유 ID가 필요할 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>여러 유저를 구분하고 같은 유저의 데이터를 이어서 사용하게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>플랫폼 사용자 확인, 게스트·계정 ID, 닉네임·프로필과 Firebase 세션 연결을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>초대·클라우드 저장·소셜·랭킹·대전이 함께 쓰는 공통 사용자 기반이에요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>유저 구분이 필요한 기능에 연결해요. 게임·테스트/운영 범위를 유지하고 계정 전환 뒤 데이터를 다시 읽어요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-feedback" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqFeedback</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">사용자 피드백</span><small>지원 빌드의 설정창</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>유저의 문제·아이디어를 개발과 개선으로 연결해요.</dd></div>
+                    <div><dt>기능</dt><dd>공용 글쓰기 창, 분류·내용·연락처 선택 입력, 앱 버전 첨부와 게시판 연결을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>접수한 글을 관리자 확인·답글·상태 관리로 이어 줘요. 게임은 피드백 진입 버튼을 연결해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>공용 도구가 지원되는 빌드의 옵션·설정 화면에 피드백 보내기를 둬요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-build" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqBuild</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">앱 버전·소스 커밋 표시</span><small>공통 버전 표시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>문제가 발생한 앱이 어느 버전·소스에서 만들어졌는지 확인하게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>버전·실제 소스 커밋 표시, 빌드 정보 조회와 전체 정보 복사를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>공통 버전 표시와 복사를 맡아요. 계정·저장 데이터에는 접근하지 않아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>공용 버전 요소에 연결해요. 빌드가 설치하며, 커밋은 실제 소스에서 읽고 수동 입력하지 않아요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-review" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqReview</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">스토어 별점 요청</span><small>구글플레이·App Store 출시 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>성취감을 느낀 안전한 시점에 스토어 평가 기회를 제공해요.</dd></div>
+                    <div><dt>기능</dt><dd>성취·안전 화면 연결, 요청 자격·이력·재요청 제한, 공식 네이티브 리뷰 요청을 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>요청 흐름을 공통 관리해요. 리뷰창의 실제 표시와 별점·제출은 운영체제와 유저가 결정해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>구글플레이·App Store는 출시 필수 항목이에요. 기존 게임은 순차 도입하며, 지원하지 않는 플랫폼에서는 요청하지 않아요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-invite-rewards" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqInviteRewards</b><span class="ncq-level required">필수</span></span><span class="ai-module-description">플랫폼 공통 초대 보상 연결</span><small>새 초대 보상 사용 시</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>플랫폼마다 다른 초대 보상 연결을 같은 게임 코드로 다루게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>지원 경로 선택, 확인된 서버 수령 내역 전달, 게임의 지급·저장·보상 화면 콜백을 연결해요.</dd></div>
+                    <div><dt>역할</dt><dd>기존 NcqInvite와 지원 플랫폼 어댑터를 이어 주는 공통 인터페이스예요. 실제 재화 지급·저장은 게임이 맡아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>새 초대 보상 연결에 사용해요. 기존 NcqInvite 규격은 유지하고, 플랫폼별로 확인된 지원 경로만 사용해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+            </ul>
+            <h4 class="ai-module-group-title" id="ai-modules-recommended">권유 모듈</h4>
+            <p class="ai-module-group-intro">게임과 출시 플랫폼에 맞으면 도입을 먼저 제안해요.</p>
+            <ul class="ai-list ai-modules" aria-labelledby="ai-modules-recommended">
+              <li>
+                <details id="ai-module-share" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqShare</b><span class="ncq-level recommended">권유</span></span><span class="ai-module-description">보상 없는 공유하기</span><small>공유 기능 도입 권유</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>플레이 화면과 게임 링크를 다른 사람에게 쉽게 보내요.</dd></div>
+                    <div><dt>기능</dt><dd>스크린샷·문구·링크를 준비하고 플랫폼 공유 기능과 앱 연결 페이지를 사용해요.</dd></div>
+                    <div><dt>역할</dt><dd>로그인·초대 보상 없이 공유를 맡아요. 이미지와 문구는 우리 서버에 보관하지 않아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>결과 화면·기록 자랑 등에 도입을 권해요. 보상 있는 초대는 NcqInvite 계열로 구분해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-account" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqAccount</b><span class="ncq-level recommended">권유</span></span><span class="ai-module-description">설정창 유저 ID·전체 복사</span><small>계정 사용 게임 권유 · 카카오는 필수</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>문제가 생긴 유저를 고객지원에서 정확히 찾게 해요.</dd></div>
+                    <div><dt>기능</dt><dd>설정창의 현재 CS ID 표시, 전체 복사, 준비 중 상태와 계정 변경 반영을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>고객지원용 ID를 고르는 공용 화면이에요. 로그인이나 계정을 새로 만들지 않아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>NcqAuth 사용 게임에는 표시·복사를 제안해요. 카카오판은 인증된 플랫폼 원본 ID 표시·복사를 필수로 연결해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-promo" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqPromo</b><span class="ncq-level recommended">권유</span></span><span class="ai-module-description">토스 미션·포인트 보상</span><small>토스 출시 준비 시 권유</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>핵심 재미를 경험한 유저에게 토스 포인트 미션을 연결해요.</dd></div>
+                    <div><dt>기능</dt><dd>등록된 미션의 포인트 지급 요청, 처리 결과와 중복 요청 관리를 지원해요.</dd></div>
+                    <div><dt>역할</dt><dd>토스 포인트 지급을 연결해요. 게임 재화 지급이나 일반 친구 초대 보상과는 구분해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>토스 출시를 준비할 때 미션형 프로모션 도입을 한 번 제안해요. 완료 조건은 핵심 플레이 이후로 정해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+            </ul>
+            <h4 class="ai-module-group-title" id="ai-modules-optional">선택 모듈</h4>
+            <p class="ai-module-group-intro">기획한 기능이 필요할 때 골라서 사용해요.</p>
+            <ul class="ai-list ai-modules" aria-labelledby="ai-modules-optional">
+              <li>
+                <details id="ai-module-rank" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqRank</b><span class="ncq-level optional">선택</span></span><span class="ai-module-description">대전 없는 점수·기록 랭킹</span><small>독립 순위표가 필요할 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>실시간 대전 없이도 기록 경쟁과 재도전 목표를 만들어요.</dd></div>
+                    <div><dt>기능</dt><dd>점수·클리어 시간·레벨 등의 최고·누적·최근 기록과 순위표를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>NcqAuth의 계정·닉네임을 사용해 공용 랭킹을 관리해요. 서버 검증 점수와 기기 신고 점수를 구분해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>독립 랭킹을 넣을 때 선택해요. 경쟁 보상에는 게임 서버가 검증한 결과를 사용해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-collect" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqCollect</b><span class="ncq-level optional">선택</span></span><span class="ai-module-description">재화 획득 연출</span><small>보상 흡수 연출이 필요할 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>받은 코인·보석·하트가 잔액으로 모이는 과정을 눈에 보여 줘요.</dd></div>
+                    <div><dt>기능</dt><dd>아이콘 등장, 원 안의 흩어짐, 도착점으로 흡수되는 연출과 중지를 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>지급이 끝난 결과를 시각화해요. 재화 지급·저장·서버 요청은 맡지 않아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>재화 획득 연출을 넣을 때 선택해요. 실제 지급·저장을 먼저 마친 뒤 재생해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-invite" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqInvite</b><span class="ncq-level optional">선택</span></span><span class="ai-module-description">친구 초대·보상</span><small>초대 보상을 넣을 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>초대한 사람과 수락한 사람의 관계·달성을 보상으로 연결해요.</dd></div>
+                    <div><dt>기능</dt><dd>초대 링크, 수락, 조건 달성, 양쪽의 서로 다른 보상 조건과 지급 완료 보고를 처리해요.</dd></div>
+                    <div><dt>역할</dt><dd>서버가 초대 관계와 지급권을 관리해요. 실제 재화 지급·저장은 각 게임이 맡아요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>보상 있는 초대를 넣을 때 선택해요. 신규 연결은 NcqInviteRewards를 통해 공통 초대 흐름과 연결해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-social" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqSocial</b><span class="ncq-level optional">선택</span></span><span class="ai-module-description">친구·길드·채팅</span><small>소셜 기능이 필요할 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>유저 사이의 관계와 함께할 공간을 만들어요.</dd></div>
+                    <div><dt>기능</dt><dd>친구 요청·수락, 길드 생성·가입·탈퇴·멤버 관리, 친구·길드 채팅을 제공해요.</dd></div>
+                    <div><dt>역할</dt><dd>공용 계정과 서버로 관계·대화의 접근 권한을 관리해요. 게임별 길드 화면과 활동 규칙은 게임이 정해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>친구·길드 기능을 넣는 게임에서 선택해요. 초대 보상 설정과는 별도로 사용할 수 있어요.</dd></div>
+                  </dl>
+                </details>
+              </li>
+              <li>
+                <details id="ai-module-board" class="ai-module">
+                  <summary><span class="ai-module-heading"><b>NcqBoard</b><span class="ncq-level optional">선택</span></span><span class="ai-module-description">실시간 대전·대전 랭킹</span><small>온라인 대전이 필요할 때</small></summary>
+                  <dl class="ai-module-body">
+                    <div><dt>목적</dt><dd>여러 유저가 같은 대국에 참여하도록 공용 대전 기반을 제공해요.</dd></div>
+                    <div><dt>기능</dt><dd>매칭·대국방·실시간 상태·관전과 대전 기록·랭킹을 지원해요.</dd></div>
+                    <div><dt>역할</dt><dd>접속 권한과 공용 대국 흐름을 맡아요. 승패·턴·행동 검증은 게임의 서버 규칙에 연결해요.</dd></div>
+                    <div><dt>적용 기준</dt><dd>온라인 대전 장르에서 선택해요. 대전 없는 점수표만 필요하면 NcqRank를 사용해요.</dd></div>
+                  </dl>
+                </details>
+              </li>
             </ul>
           </details>
           <details id="ai-common-features" class="ai-resource ai-rules">

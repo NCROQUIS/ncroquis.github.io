@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지표 분석 파이프라인 · 엔크로키 킥오프</title>
+<meta name="description" content="게임의 사업성 검증. 돈을 벌 잠재력을 수치로 알아낸다. LTV 개선과 모객 비용 최적화, 두 축으로 지표 분석의 큰 구조를 보여 줘요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="지표 분석 파이프라인 · 엔크로키">
+<meta property="og:description" content="LTV는 높이고 모객 비용은 낮춘다. 리텐션·이탈 방지와 BM을 개선해 게임의 사업성을 검증해요.">
+<meta property="og:url" content="https://ncroquis.github.io/start/metrics/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&display=swap">
+<style>
+:root {
+  --mat: #2f5d50;
+  --mat-line: rgba(236, 214, 120, 0.13);
+  --mat-line-major: rgba(236, 214, 120, 0.28);
+  --paper: #fdfdfb;
+  --ink: #1f2623;
+  --graphite: #57605b;
+  --on-mat: #f3f7f4;
+  --on-mat-soft: #c4dace;
+  --tape-dev: #f1c94f;
+  --tape-test: #93c4ec;
+  --tape-live: #e9664c;
+  --mat-deep: #264d42;
+  --store-googleplay: #8fd3a6;
+  --store-toss: #9cc6f2;
+  --store-appstore: #c9b6ee;
+  --store-web: #f7e3a1;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mat: #213f36;
+    --mat-deep: #1b342d;
+    --paper: #eceee9;
+    --mat-line: rgba(236, 214, 120, 0.1);
+    --mat-line-major: rgba(236, 214, 120, 0.2);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--on-mat);
+  font-family: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  background-color: var(--mat);
+  background-image:
+    linear-gradient(var(--mat-line-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line-major) 1px, transparent 1px),
+    linear-gradient(var(--mat-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 64px 20px 72px; }
+
+.masthead h1 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: clamp(48px, 10vw, 96px);
+  line-height: 1;
+}
+
+.masthead p { margin: 16px 0 0; max-width: 34em; color: var(--on-mat-soft); font-size: 18px; }
+
+/* 목록 위 숫자판 = 플랫폼 필터 (hub.js). 고른 칸은 카드처럼 종이로 */
+.tally {
+  margin: 56px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 22px 16px 14px;
+  border: 2px solid rgba(243, 247, 244, 0.34);
+  background: var(--mat-deep);
+  color: var(--on-mat);
+  text-decoration: none;
+}
+.tile:hover { border-color: rgba(243, 247, 244, 0.7); }
+.tile:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 3px; }
+.tile .strip {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  width: 46px;
+  height: 16px;
+  background: var(--on-mat);
+  transform: rotate(-3deg);
+}
+.tile-googleplay .strip { background: var(--store-googleplay); }
+.tile-toss .strip { background: var(--store-toss); }
+.tile-appstore .strip { background: var(--store-appstore); }
+.tile-web .strip { background: var(--tape-dev); }
+.tile-before .strip { background: transparent; border: 2px dashed var(--on-mat-soft); }
+.tile .num {
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-size: 52px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tile-all .num { font-size: 64px; }
+.tile .label { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.tile .sub { font-size: 14px; color: var(--on-mat-soft); line-height: 1.3; }
+.tile[aria-current="true"] {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 12px 20px -12px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.6deg);
+}
+.tile[aria-current="true"] .sub { color: var(--graphite); }
+
+.shown { margin: 28px 0 0; color: var(--on-mat-soft); }
+.shown strong { color: var(--on-mat); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .tally { margin-top: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .tile-all { grid-column: 1 / -1; }
+  .tile .num { font-size: 40px; }
+  .tile-all .num { font-size: 52px; }
+}
+
+/* 카드의 '나와 있는 곳' 표시 */
+.marks { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mark { padding: 2px 9px 3px; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.mark-googleplay { background: var(--store-googleplay); }
+.mark-toss { background: var(--store-toss); }
+.mark-appstore { background: var(--store-appstore); }
+.mark-web { background: var(--store-web); }
+
+.board {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 44px 28px;
+}
+
+.sheet {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 34px 22px 18px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 12px 20px -12px rgba(0, 0, 0, 0.55);
+}
+
+.board > li[hidden] { display: none; }
+.board li:nth-child(3n + 1) .sheet { transform: rotate(-0.7deg); }
+.board li:nth-child(3n + 2) .sheet { transform: rotate(0.5deg); }
+.board li:nth-child(3n) .sheet { transform: rotate(-0.25deg); }
+
+.board .sheet h2 a { color: inherit; text-decoration: none; }
+.board .sheet h2 a::after { content: ""; position: absolute; inset: 0; }
+.board .sheet h2 a:focus-visible { outline: none; }
+.board .sheet:focus-within { outline: 3px solid var(--tape-dev); outline-offset: 5px; }
+
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 18px;
+  padding: 3px 12px 4px;
+  background: var(--tape-dev);
+  color: #2b2a20;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  transform: rotate(-2.5deg);
+  opacity: 0.95;
+}
+
+.tape[data-status="테스트 중"] { background: var(--tape-test); }
+.tape[data-status="출시"] { background: var(--tape-live); color: #fff; }
+
+.sheet h2 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.summary { margin: 10px 0 0; }
+
+/* 앱 아이콘·카테고리 (출시 서버가 프로젝트 레포의 스토어 정보로 채워요). 아이콘이 없으면 이름 첫 글자 자리표시 */
+.head { display: flex; align-items: center; gap: 14px; }
+.head .title { min-width: 0; }
+.app-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 22%;
+  object-fit: cover;
+  background: #e9ece7;
+  box-shadow: 0 0 0 1px rgba(31, 38, 35, 0.14);
+}
+.app-icon.none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed rgba(31, 38, 35, 0.28);
+  color: var(--graphite);
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-size: 28px;
+  line-height: 1;
+}
+.page .app-icon { width: 88px; height: 88px; }
+.page .app-icon.none { font-size: 40px; }
+.cat { margin: 6px 0 0; color: var(--graphite); font-size: 14px; font-weight: 600; line-height: 1.3; }
+
+.quick { margin: 16px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.quick .ver { margin-left: -4px; }
+
+.quick-play {
+  position: relative;
+  z-index: 1; /* 카드 전체가 소개 페이지 링크(h2 a::after)라 그 위에서 따로 눌려요 */
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px 10px 15px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.quick-play::before {
+  content: "";
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.quick-play:hover { background: #34433c; }
+
+/* 피드백 게시판 링크 (카드·소개 페이지) */
+/* 구글플레이 스토어 버튼 (스토어 페이지가 열리는 앱만) */
+.quick-store,
+.store {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 9px 16px 10px;
+  background: var(--mat);
+  color: var(--on-mat);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.quick-store:hover,
+.store:hover { background: #3a6e60; }
+.quick-store:focus-visible,
+.store:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 24px 0 0; }
+.actions .play { margin-top: 0; }
+.actions .store { padding: 12px 22px; }
+.actions .ver { margin-left: -6px; }
+
+.quick-board {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 7px 14px 8px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.quick-board:hover { background: rgba(31, 38, 35, 0.08); }
+.quick-board:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 3px; }
+.board-link { margin: 14px 0 0; }
+.board-link a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+
+.ver {
+  margin-left: 10px;
+  color: var(--graphite);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  margin: 18px 0 0;
+  color: var(--graphite);
+  font-family: "Nanum Pen Script", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* 만든 사람: 개발자 GitHub 아이디 (카드 전체 링크 위에서 따로 눌려요) */
+.by { margin: 4px 0 0; color: var(--graphite); font-size: 14px; }
+.dev {
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.dev:hover { color: #34433c; }
+.dev:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 2px; }
+
+.empty {
+  margin: 64px 0 0;
+  max-width: 30em;
+  padding: 24px;
+  border: 2px dashed var(--on-mat-soft);
+  color: var(--on-mat-soft);
+}
+
+.back {
+  color: var(--on-mat);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page { max-width: 760px; margin: 0 auto; padding: 32px 20px 72px; }
+
+.page .sheet {
+  margin-top: 44px;
+  padding: 52px clamp(22px, 6vw, 60px) 40px;
+  transform: rotate(-0.35deg);
+}
+
+.page .sheet h1 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: clamp(40px, 8vw, 64px);
+  line-height: 1.05;
+}
+
+.lead { margin: 16px 0 0; font-size: 20px; line-height: 1.5; }
+
+.pitch { margin: 24px 0 0; max-width: 34em; }
+
+.play {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 22px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pending { margin: 24px 0 0; color: var(--graphite); }
+
+.back:focus-visible,
+.play:focus-visible,
+.quick-play:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 3px; }
+
+footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
+
+.masthead .start-link { margin: 28px 0 0; }
+
+.start-link a {
+  display: inline-block;
+  padding: 8px 16px 9px;
+  background: var(--tape-dev);
+  color: #2b2a20;
+  font-weight: 600;
+  text-decoration: none;
+  transform: rotate(-1.5deg);
+}
+
+.start-link a:focus-visible { outline: 3px solid var(--on-mat); outline-offset: 3px; }
+
+.guide { max-width: 760px; margin: 0 auto; padding: 32px 20px 72px; }
+
+.guide-head { margin-top: 44px; }
+
+.guide-head h1 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: clamp(46px, 10vw, 84px);
+  line-height: 1.02;
+}
+
+.guide-lead { margin: 20px 0 0; max-width: 31em; color: var(--on-mat-soft); font-size: 18px; }
+
+.idea {
+  margin: 44px 0 0;
+  max-width: 540px;
+  padding: 30px 28px 20px;
+  background: var(--tape-dev);
+  color: #2b2a20;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 16px 22px -14px rgba(0, 0, 0, 0.6);
+}
+
+.idea-text {
+  margin: 0;
+  font-family: "Nanum Pen Script", "IBM Plex Sans KR", sans-serif;
+  font-size: clamp(32px, 6.4vw, 42px);
+  line-height: 1.12;
+}
+
+.idea figcaption {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 15px;
+}
+
+.guide .sheet { margin-top: 60px; padding: 46px clamp(22px, 6vw, 52px) 34px; }
+
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps > li:nth-child(odd) { transform: rotate(-0.35deg); }
+.steps > li:nth-child(even) { transform: rotate(0.3deg); }
+
+.guide .sheet h2 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: clamp(28px, 5.4vw, 38px);
+  line-height: 1.15;
+}
+
+.guide .tape { font-size: 15px; padding: 3px 14px 4px; }
+.tape.help-tape { background: var(--tape-test); }
+
+.when { margin: 6px 0 0; color: var(--graphite); }
+
+.guide .sheet p { margin: 16px 0 0; max-width: 36em; }
+
+.kit { margin: 18px 0 0; padding: 0; list-style: none; }
+.kit li { position: relative; padding-left: 34px; max-width: 36em; }
+.kit li + li { margin-top: 14px; }
+.kit li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ink);
+}
+.kit b { display: block; }
+
+.do { margin: 18px 0 0; padding-left: 1.4em; max-width: 36em; }
+.do li { padding-left: 4px; }
+.do li + li { margin-top: 10px; }
+.do li::marker { font-weight: 600; }
+
+.button {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.slip {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--graphite);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.slip span { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Codex로 시작하기: 적어 넣을 글(이름·설정 한 줄·명령)과 키보드 단축키 */
+.guide code, .guide kbd { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; }
+.guide code { padding: 1px 5px; background: rgba(31, 38, 35, 0.08); overflow-wrap: anywhere; }
+.guide kbd {
+  padding: 0 6px;
+  border: 1.5px solid currentColor;
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.slip code { padding: 0; background: none; font-weight: 600; }
+.do .copy { margin-left: 6px; vertical-align: 1px; }
+.do .slip { margin-top: 8px; }
+
+.copy {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.pencil {
+  color: var(--graphite);
+  font-family: "Nanum Pen Script", "IBM Plex Sans KR", sans-serif;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.guide .sheet p.pencil { margin-top: 22px; }
+
+.say {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px;
+}
+.say li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 16px 14px;
+  background: #f8e8a6;
+  color: #2b2a20;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 0 8px 12px -10px rgba(0, 0, 0, 0.45);
+}
+.say li:nth-child(odd) { transform: rotate(-1deg); }
+.say li:nth-child(even) { transform: rotate(0.8deg); }
+.say p { margin: 0; font-family: "Nanum Pen Script", "IBM Plex Sans KR", sans-serif; font-size: 27px; line-height: 1.15; }
+.guide .sheet .say p { margin: 0; }
+.say .copy { align-self: flex-start; }
+
+.caution { margin: 20px 0 0; padding: 12px 16px; border-left: 6px solid var(--tape-live); background: #fbeae6; max-width: 36em; }
+.guide .sheet p.caution { margin-top: 20px; }
+
+.made { margin: 18px 0 0; max-width: 36em; }
+.made dt { font-weight: 600; }
+.made dd { margin: 2px 0 0; }
+.made dd + dt { margin-top: 14px; }
+
+.faq { margin-top: 18px; }
+.faq details { border-top: 1px solid rgba(31, 38, 35, 0.18); padding: 12px 0; max-width: 36em; }
+.faq details:last-child { border-bottom: 1px solid rgba(31, 38, 35, 0.18); }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details p { margin: 8px 0 0; }
+.guide .sheet .faq details p { margin-top: 8px; }
+
+.guide .sheet a:not(.button) { color: inherit; text-underline-offset: 3px; }
+
+.copy:focus-visible,
+.button:focus-visible,
+.guide .sheet a:focus-visible,
+.faq summary:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 3px; }
+.idea .copy:focus-visible { outline-color: var(--ink); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 시작하기 | 출시하기 탭 (페이지 사이) */
+.guide-tabs { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.guide-tabs a {
+  padding: 7px 18px 8px;
+  border: 2px solid var(--on-mat-soft);
+  color: var(--on-mat);
+  font-weight: 600;
+  text-decoration: none;
+}
+.guide-tabs a[aria-current="page"] {
+  background: var(--tape-dev);
+  border-color: var(--tape-dev);
+  color: #2b2a20;
+  transform: rotate(-1.5deg);
+}
+.guide-tabs a:focus-visible { outline: 3px solid var(--on-mat); outline-offset: 3px; }
+
+/* 출시하기: 게임 이름 칸과 하고 싶은 일마다 한 마디 */
+.name-box { margin: 22px 0 0; padding: 14px 16px 12px; border: 2px dashed var(--graphite); max-width: 30em; }
+.name-box label { display: block; font-weight: 600; }
+.name-box input {
+  margin-top: 8px;
+  width: 100%;
+  font: inherit;
+  font-size: 18px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+}
+.name-box input:focus-visible { outline: 3px solid var(--tape-dev); outline-offset: 2px; }
+.guide .sheet .name-box p { margin: 6px 0 0; color: var(--graphite); font-size: 14px; }
+
+.game-name { padding: 0 3px; border-bottom: 2px dashed currentColor; }
+.game-name.filled { padding: 0; border-bottom: 0; }
+
+.wants { list-style: none; margin: 30px 0 0; padding: 0; }
+.wants > li + li { margin-top: 30px; padding-top: 28px; border-top: 1px solid rgba(31, 38, 35, 0.18); }
+.guide .sheet .wants h3 {
+  margin: 0;
+  font-family: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.note-label { display: block; margin: 16px 0 0; color: var(--graphite); font-size: 15px; font-weight: 600; }
+.cmd-note {
+  margin: 12px 0 0;
+  max-width: 24em;
+  padding: 13px 14px 11px;
+  background: #f8e8a6;
+  color: #2b2a20;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15), 0 8px 12px -10px rgba(0, 0, 0, 0.45);
+  transform: rotate(-0.8deg);
+}
+.note-label + .cmd-note { margin-top: 6px; }
+.wants > li:nth-child(even) .cmd-note { transform: rotate(0.7deg); }
+.guide .sheet .cmd-note p {
+  margin: 0;
+  font-family: "Nanum Pen Script", "IBM Plex Sans KR", sans-serif;
+  font-size: 26px;
+  line-height: 1.12;
+}
+.cmd-note .copy { margin-top: 10px; }
+.guide .sheet .wants .does { margin: 14px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 기울임은 :nth-child 규칙이 더 구체적이라 !important로 끈다 */
+  .idea, .steps > li, .say li, .cmd-note, .guide-tabs a { transform: none !important; }
+}
+
+/* 지표의 기록 위치·이유와 분석 흐름을 함께 보는 공개 가이드. */
+.metrics-guide { max-width: 1280px; padding: 22px 24px 30px; }
+.metrics-guide .guide-tabs { margin-top: 14px; gap: 8px; }
+.metrics-guide .guide-tabs a { padding: 6px 14px; font-size: .9rem; }
+.metrics-sheet { margin-top: 22px; padding: 32px 38px; border-radius: 12px; background: #fff; color: #183137; box-shadow: 0 12px 36px #112d2940; scroll-margin-top: 20px; }
+.metrics-heading { margin-bottom: 24px; }
+.metrics-eyebrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 12px; color: #526569; font-size: .9rem; font-weight: 700; }
+.metrics-eyebrow span { padding: 2px 9px; border-radius: 4px; background: #edf2f1; font-weight: 400; }
+.metrics-heading h1, .metrics-heading h2 { margin: 0; font-size: clamp(26px, 3.3vw, 42px); line-height: 1.4; letter-spacing: -.045em; font-weight: 700; }
+.metrics-heading strong { color: #08755c; font-weight: 800; }
+.metrics-lead { margin: 14px 0 0; color: #526569; font-size: 1.08rem; }
+.metrics-strategy { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; align-items: stretch; }
+.metrics-strategy-branch { min-width: 0; display: flex; flex-direction: column; padding: 24px; border: 2px solid #88b8a5; border-radius: 12px; background: #f3f9f5; }
+.metrics-strategy-heading > p { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; color: #08755c; font-size: 1.35rem; font-weight: 700; }
+.metrics-strategy-heading > p > span { font-size: 1.7rem; line-height: 1; }
+.metrics-strategy-heading h2 { margin: 0 0 9px; color: #214c3e; font-size: 1.12rem; }
+.metrics-strategy-heading > span { display: block; color: #526569; font-size: .86rem; }
+.metrics-ltv-drivers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+.metrics-driver { min-width: 0; padding: 18px 16px; background: #fff; border: 1px solid #c7dfd2; border-radius: 8px; }
+.metrics-driver h3 { margin: 0 0 8px; color: #12634f; font-size: 1.07rem; }
+.metrics-driver > p { margin: 0 0 18px; color: #526569; font-size: .88rem; }
+.metrics-driver-terms + .metrics-driver-terms { margin-top: 16px; }
+.metrics-driver-terms b, .metrics-driver-terms span { display: block; }
+.metrics-driver-terms b { color: #285e4e; font-size: .92rem; }
+.metrics-driver-terms span { margin-top: 4px; color: #526569; font-size: .8rem; }
+.metrics-driver small { display: block; margin-top: 18px; color: #526569; font-size: .78rem; }
+.metrics-strategy-result { margin: auto 0 0; padding-top: 22px; color: #355f50; text-align: center; font-size: .93rem; }
+.metrics-strategy-result strong { white-space: nowrap; font-size: 1.12rem; }
+.strategy-acquisition { border-color: #92b4d6; background: #f2f6fc; }
+.strategy-acquisition .metrics-strategy-heading > p, .strategy-acquisition .metrics-strategy-heading h2 { color: #285b9b; }
+.metrics-cpi { margin-top: 22px; padding: 22px 16px; background: #fff; border: 1px solid #cfdded; border-radius: 8px; text-align: center; }
+.metrics-cpi > b { display: block; color: #285b9b; font-size: 2.1rem; line-height: 1.3; }
+.metrics-cpi > span { display: block; margin-top: 8px; color: #345e8c; font-size: .9rem; font-weight: 600; }
+.metrics-cpi p { margin: 12px 0 0; color: #526569; font-size: .85rem; }
+.metrics-acquisition-terms { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+.metrics-acquisition-terms span { padding: 5px 10px; border: 1px solid #c2d4e8; border-radius: 5px; background: #fff; color: #345e8c; font-size: .82rem; }
+.metrics-acquisition-note { margin: 18px 0 0; color: #526569; font-size: .86rem; }
+.strategy-acquisition .metrics-strategy-result { color: #345e8c; }
+.metrics-business-test { margin-top: 24px; padding: 22px 20px; border-radius: 10px; background: #183f35; color: #fff; text-align: center; }
+.metrics-business-test p { margin: 0; font-size: .9rem; }
+.metrics-business-test > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; margin: 10px 0; font-size: clamp(22px, 2.7vw, 32px); line-height: 1.5; }
+.metrics-business-test strong { color: #fff; font-weight: 700; }
+.metrics-business-test small { color: #c2ddcf; font-size: .65em; font-weight: 400; }
+.metrics-business-sign { color: #cfe286; font-weight: 700; }
+.metrics-reference { margin-top: 22px; }
+.metrics-reference > summary { padding: 20px 24px; border-radius: 10px; background: #fff; box-shadow: 0 12px 36px #112d2940; }
+.metrics-reference > summary b { font-size: 1.08rem; }
+.metrics-reference > summary span { display: block; margin: 7px 0 0 20px; color: #526569; font-size: .88rem; font-weight: 400; }
+.metrics-guide a:not(.back):not(.guide-tabs a) { color: #236450; text-underline-offset: 3px; }
+.metrics-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 14px; color: #526569; font-size: .85rem; }
+.metrics-legend-item { display: inline-flex; gap: 7px; align-items: center; }
+.metrics-legend i { flex-shrink: 0; width: 22px; height: 16px; border: 2px solid #197c6e; border-radius: 3px; }
+.metrics-legend .auto-key { border-style: dashed; }
+.metrics-pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+.metrics-pipeline > li { position: relative; min-width: 0; padding: 18px 8px; text-align: center; border: 2px solid #197c6e; border-radius: 9px; background: #f4faf7; }
+.metrics-pipeline > li.is-auto { border-style: dashed; }
+.metrics-pipeline > li:not(:last-child)::after { position: absolute; content: "→"; left: 100%; top: calc(50% - 15px); width: 28px; color: #69847c; font-size: 21px; }
+.metrics-pipeline span { display: block; color: #52756b; font-size: .8rem; font-weight: 700; }
+.metrics-pipeline b { display: block; margin: 6px 0 10px; font-size: 1.1rem; }
+.metrics-pipeline small { display: block; color: #526569; font-size: .86rem; line-height: 1.6; }
+.metrics-loop { margin-top: 18px; padding: 12px 18px; border-radius: 7px; background: #edf4fb; color: #345e8c; text-align: center; font-weight: 600; }
+.metrics-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.metrics-jump a { padding: 6px 13px; border: 1px solid #b4cdc4; border-radius: 20px; font-size: .88rem; text-decoration: none; }
+.metrics-note { margin: 18px 0 0; color: #526569; font-size: .9rem; }
+.metrics-app-path { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 24px; padding: 0; list-style: none; }
+.metrics-app-path li { position: relative; padding: 7px 12px; border-radius: 5px; background: #edf3f1; font-size: .95rem; font-weight: 600; }
+.metrics-app-path li:not(:last-child)::after { position: absolute; left: 100%; top: 7px; width: 24px; text-align: center; content: "→"; color: #6d8580; }
+.metrics-badges { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; color: #526569; font-size: .83rem; }
+.metric-tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: .74rem; font-weight: 700; line-height: 1.9; white-space: nowrap; vertical-align: middle; }
+.metric-tag.automatic { color: #12634f; background: #e7f5ed; }
+.metric-tag.hook { color: #285b9b; background: #eaf1fd; }
+.metric-tag.planned { color: #815413; background: #fff2d8; }
+.metrics-table-scroll { margin-top: 18px; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid #d8e4df; border-radius: 8px; }
+.metrics-table-scroll table { width: 100%; margin: 0; border-collapse: collapse; text-align: left; font-size: .89rem; line-height: 1.7; }
+.metrics-table-scroll caption { padding: 12px 16px; background: #eff5f2; color: #355e53; text-align: left; font-weight: 600; }
+.metrics-table-scroll th, .metrics-table-scroll td { padding: 15px 16px; border-top: 1px solid #d8e4df; vertical-align: top; }
+.metrics-table-scroll thead { background: #e6efeb; color: #355e53; }
+.metrics-table-scroll tbody th { font-weight: 700; }
+.metrics-table-scroll tbody tr:nth-child(even) { background: #f8faf9; }
+.metrics-event-table { min-width: 810px; table-layout: fixed; }
+.metrics-event-table th:nth-child(1) { width: 12%; }
+.metrics-event-table th:nth-child(2) { width: 23%; }
+.metrics-event-table th:nth-child(3) { width: 39%; }
+.metrics-event-table th:nth-child(4) { width: 26%; }
+.metrics-event-table .metric-tag { margin: 0 4px 5px 0; }
+.metrics-guide code { padding: 1px 3px; border-radius: 3px; background: #eaf0ee; color: #295e51; font-size: .86em; overflow-wrap: anywhere; }
+.metrics-event-table code { background: transparent; padding: 0; }
+.metrics-guide details { border-radius: 7px; }
+.metrics-guide summary { cursor: pointer; color: #355f54; font-weight: 600; }
+.metrics-guide summary:focus-visible, .metrics-guide a:focus-visible, .metrics-table-scroll:focus-visible { outline: 3px solid #326bc1; outline-offset: 4px; }
+.metrics-event-table details { margin-top: 9px; }
+.metrics-event-table summary { font-size: .83rem; text-decoration: underline; text-underline-offset: 3px; }
+.metrics-event-table details p { margin: 10px 0 0; color: #4b625b; font-size: .87rem; }
+.metrics-callout { margin: 20px 0 0; padding: 16px 20px; border-left: 4px solid #c7a451; border-radius: 0 7px 7px 0; background: #fffaed; font-size: .9rem; }
+.metrics-analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.metrics-analysis { min-width: 0; padding: 24px; border: 2px dashed #adc8be; border-radius: 10px; background: #f7faf8; }
+.metrics-analysis:last-child { border-style: solid; }
+.metrics-index { color: #50766a; font-size: .85rem; font-weight: 600; }
+.metrics-analysis h3 { margin: 9px 0; color: #135b48; font-size: 1.3rem; }
+.metrics-source { margin: 0; font-size: .88rem; color: #526569; }
+.metrics-analysis ol { margin: 16px 0 0; padding-left: 22px; }
+.metrics-analysis li + li { margin-top: 8px; }
+.metrics-analysis > p:not(.metrics-source) { margin: 16px 0 0; font-size: .92rem; }
+.metrics-analysis details { margin-top: 18px; padding-top: 14px; border-top: 1px solid #d5e2dc; }
+.metrics-analysis summary { font-size: .88rem; }
+.metrics-analysis details p, .metrics-wide-detail p { margin: 12px 0 0; color: #4b625b; font-size: .92rem; }
+.metrics-wide-detail { margin-top: 20px; padding: 18px 22px; background: #f0f5f2; border: 1px solid #d5e2dc; }
+.metrics-wide-detail summary { font-size: .95rem; }
+.metrics-rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.metrics-rule { padding: 20px 24px; border-left: 3px solid #6a9e8d; background: #f6f9f7; }
+.metrics-rule h3 { margin: 0 0 9px; color: #285e4e; font-size: 1.08rem; }
+.metrics-rule p { margin: 0; color: #4b625b; font-size: .92rem; }
+.metrics-definition-table { min-width: 730px; }
+.metrics-definition-table th:first-child { width: 19%; }
+.metrics-definition-table td { width: 40%; }
+.metrics-checks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; list-style: none; counter-reset: check; margin: 0; padding: 0; }
+.metrics-checks li { counter-increment: check; border-top: 3px solid #acc9bd; padding-top: 15px; }
+.metrics-checks li::before { display: block; content: "0" counter(check); color: #52776a; font-size: .86rem; font-weight: 700; margin-bottom: 7px; }
+.metrics-checks b { font-size: 1.05rem; }
+.metrics-checks p { margin: 12px 0 0; color: #526569; font-size: .9rem; }
+.metrics-next { display: inline-block; margin-top: 22px; font-weight: 600; }
+.metrics-footer { margin-top: 24px; color: var(--on-mat-soft); text-align: center; font-size: .85rem; }
+@media (max-width: 950px) {
+  .metrics-sheet { padding: 28px; }
+  .metrics-strategy { grid-template-columns: 1fr; }
+  .metrics-ltv-drivers { gap: 18px; }
+  .metrics-pipeline { gap: 16px; }
+  .metrics-pipeline > li:not(:last-child)::after { width: 20px; font-size: 16px; }
+  .metrics-pipeline b { font-size: .96rem; }
+  .metrics-pipeline small { font-size: .78rem; }
+  .metrics-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
+@media (max-width: 650px) {
+  .metrics-guide { padding: 18px 12px 26px; }
+  .metrics-sheet { padding: 24px 20px; border-radius: 9px; }
+  .metrics-heading { margin-bottom: 20px; }
+  .metrics-heading h1, .metrics-heading h2 { font-size: clamp(24px, 6vw, 34px); }
+  .metrics-heading h1 br, .metrics-heading h2 br { display: none; }
+  .metrics-lead { font-size: .96rem; }
+  .metrics-strategy-branch { padding: 20px 16px; }
+  .metrics-ltv-drivers { grid-template-columns: 1fr; }
+  .metrics-strategy-heading > p { font-size: 1.2rem; }
+  .metrics-business-test { padding: 20px 12px; }
+  .metrics-business-test > div { gap: 10px; }
+  .metrics-business-test p { font-size: .84rem; }
+  .metrics-reference > summary { padding: 18px 20px; }
+  .metrics-pipeline { grid-template-columns: 1fr; gap: 23px; }
+  .metrics-pipeline > li { display: grid; grid-template-columns: 28px 1fr; text-align: left; align-items: start; padding: 14px 18px; }
+  .metrics-pipeline span { grid-row: span 2; padding-top: 4px; }
+  .metrics-pipeline b { margin: 0 0 4px; font-size: 1.05rem; }
+  .metrics-pipeline small { font-size: .86rem; }
+  .metrics-pipeline small br { display: none; }
+  .metrics-pipeline > li:not(:last-child)::after { left: calc(50% - 10px); top: 100%; content: "↓"; line-height: 24px; }
+  .metrics-loop { padding: 12px; font-size: .9rem; }
+  .metrics-analysis-grid, .metrics-rules-grid, .metrics-checks { grid-template-columns: 1fr; }
+  .metrics-analysis, .metrics-rule { padding: 20px; }
+  .metrics-wide-detail { padding: 15px 16px; }
+  .metrics-app-path { gap: 8px 20px; }
+  .metrics-app-path li { font-size: .82rem; }
+  .metrics-app-path li:not(:last-child)::after { width: 20px; }
+  .metrics-callout { padding: 14px; }
+}
+</style>
+</head>
+<body>
+<main class="guide metrics-guide">
+  <a class="back" href="../../">전체 프로젝트 보기</a>
+  <nav class="guide-tabs" aria-label="시작 가이드"><a href="../">시작하기</a><a href="../codex/">Codex로 시작하기</a><a href="../release/">출시하기</a><a href="../purpose/">목적과 기대 효과</a><a href="./" aria-current="page">지표 분석</a></nav>
+
+  <section id="metrics-pipeline" class="metrics-sheet" aria-labelledby="metrics-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">지표 분석 파이프라인 <span>설계 초안</span></p>
+      <h1 id="metrics-title">게임의 사업성 검증. <br><strong>돈을 벌 잠재력을 수치로 알아낸다.</strong></h1>
+      <p class="metrics-lead">유저 한 명의 가치(LTV)는 높이고, 유저 한 명을 모으는 비용은 낮춥니다.</p>
+    </header>
+
+    <div class="metrics-strategy" aria-label="사업성을 높이는 두 가지 개선 방향">
+      <section id="ltv-improvement" class="metrics-strategy-branch strategy-ltv" aria-labelledby="ltv-title">
+        <header class="metrics-strategy-heading">
+          <p>1. LTV 개선 <span aria-hidden="true">↑</span></p>
+          <h2 id="ltv-title">유저 한 명의 가치를 높인다.</h2>
+          <span>얼마나 오래 남는가 × 이용하는 동안 얼마나 수익을 만드는가</span>
+        </header>
+        <div class="metrics-ltv-drivers">
+          <article class="metrics-driver">
+            <h3>리텐션·이탈 방지</h3>
+            <p>더 오래, 더 자주 돌아오게 한다.</p>
+            <div class="metrics-driver-terms"><b>D1 · D7 · D30</b><span>재방문</span></div>
+            <div class="metrics-driver-terms"><b>이탈 지점 · 콘텐츠 이용</b><span>막히는 구간 개선</span></div>
+          </article>
+          <article class="metrics-driver">
+            <h3>BM</h3>
+            <p>이용하는 동안 만드는 수익을 높인다.</p>
+            <div class="metrics-driver-terms"><b>ARPDAU</b><span>활성 유저 한 명의 하루 평균 수익</span></div>
+            <div class="metrics-driver-terms"><b>ARPPU</b><span>결제 유저 한 명의 평균 결제 매출</span></div>
+            <small>ARPPU는 결제 전환율(PUR)과 함께 봐요. 광고·결제 수익과 재방문에 미치는 영향을 같이 확인해요.</small>
+          </article>
+        </div>
+        <p class="metrics-strategy-result">오래 남게 하기 + 수익화 개선 → <strong>LTV ↑</strong></p>
+      </section>
+
+      <section id="acquisition-cost" class="metrics-strategy-branch strategy-acquisition" aria-labelledby="acquisition-cost-title">
+        <header class="metrics-strategy-heading">
+          <p>2. 모객 비용 최적화 <span aria-hidden="true">↓</span></p>
+          <h2 id="acquisition-cost-title">유저 한 명을 모으는 비용을 낮춘다.</h2>
+          <span>같은 비용으로, 가치 있는 신규 유저를 더 많이 확보</span>
+        </header>
+        <div class="metrics-cpi">
+          <b>CPI</b><span>신규 유저 한 명을 확보하는 비용</span>
+          <p>모객 비용 ÷ 모객으로 확보한 신규 설치 수</p>
+        </div>
+        <div class="metrics-acquisition-terms" aria-label="모객 비용을 개선할 주요 구간"><span>소재·메시지</span><span>채널·타깃</span><span>설치 전환</span></div>
+        <p class="metrics-acquisition-note">싸게 모으는 것과 함께, 유입된 유저의 리텐션·LTV도 확인해요.</p>
+        <p class="metrics-strategy-result">유입 효율 개선 → <strong>CPI ↓</strong></p>
+      </section>
+    </div>
+
+    <div class="metrics-business-test" aria-label="LTV와 모객 비용을 비교해 사업성 검증">
+      <p>사업성 검증의 중심</p>
+      <div><strong>LTV</strong><span class="metrics-business-sign" aria-label="보다 크다">&gt;</span><strong>모객 비용 <small>(CPI)</small></strong></div>
+      <p>유저 한 명에게서 얻을 가치가, 그 유저를 모으는 비용보다 큰가?</p>
+    </div>
+    <p class="metrics-note">같은 유입 집단·통화로 비교하고, LTV의 추정 기간(예: 30일·90일)을 고정해요. 수수료 등을 반영한 LTV와 CPI의 차이를 보고, 개발·운영비와 확보 가능한 규모까지 함께 판단해요.</p>
+  </section>
+
+  <details id="metrics-reference" class="metrics-reference">
+    <summary><b>지표 수집·분석 상세 보기</b><span>이벤트 위치·이유 / 분석 방법 / 측정 기준 / 연결·확인 순서</span></summary>
+  <section id="measurement-flow" class="metrics-sheet" aria-labelledby="measurement-flow-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">측정 기반</p>
+      <h2 id="measurement-flow-title">기록을 모아,<br><strong>개선과 사업성 판단으로 연결해요.</strong></h2>
+    </header>
+    <p class="metrics-legend"><span class="metrics-legend-item"><i class="auto-key" aria-hidden="true"></i>점선 = 자동 처리</span><span class="metrics-legend-item"><i class="manual-key" aria-hidden="true"></i>실선 = 게임별 설계·판단</span></p>
+    <ol class="metrics-pipeline" aria-label="지표 설계에서 사업성 판단까지">
+      <li><span>01</span><b>관측 지점 설계</b><small>게임의 어느 순간을 <br>왜 볼지 정하기</small></li>
+      <li class="is-auto"><span>02</span><b>이벤트 수집</b><small>공용 SDK + <br>게임에 연결한 지점</small></li>
+      <li class="is-auto"><span>03</span><b>검사·집계</b><small>형식 검사·중복 제거 <br>플랫폼·버전·날짜 구분</small></li>
+      <li class="is-auto"><span>04</span><b>행동·수익 분석</b><small>리텐션·이탈·콘텐츠 <br>광고·결제·안정성</small></li>
+      <li><span>05</span><b>개선·사업성 판단</b><small>확장 / 개선·재검증 <br>방치·중단</small></li>
+    </ol>
+    <div class="metrics-loop">분석 → 한 가지 개선 → 새 버전 출시 → 같은 기준으로 재검증</div>
+    <nav class="metrics-jump" aria-label="지표 분석 본문">
+      <a href="#event-map">어디에 기록하나</a><a href="#analysis-views">어떻게 읽나</a><a href="#measurement-rules">무슨 기준으로 재나</a><a href="#instrumentation-check">연결·확인 순서</a>
+    </nav>
+    <p class="metrics-note">NcqMetrics가 포함된 웹 기반 빌드 기준이에요. 해당 지표·공용 도구가 들어간 빌드부터 데이터가 쌓여요.</p>
+    <details class="metrics-wide-detail"><summary>기록은 어디에 모이고, 어디서 확인하나요?</summary><p>앱의 공용 SDK가 이벤트를 기기에 잠시 모아 묶음 전송해요. 킥오프 수집 API가 형식·허용 범위를 검사해 BigQuery에 저장하고, 조회할 때 이벤트 ID로 재전송 중복을 제거해 집계해요.</p><p><strong>대시보드 → 지표 탭</strong>에서 프로젝트·플랫폼·버전·기간을 골라 재방문, 이탈, 판, 광고·결제, 안정성 카드를 확인해요. 커넥터에 ‘이 게임 지표 보여 줘’라고 요청할 수도 있어요. 아래 표는 이 카드들의 근거가 되는 기록을 설명해요.</p></details>
+  </section>
+
+  <section id="event-map" class="metrics-sheet" aria-labelledby="event-map-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">01 · 기록할 위치와 이유</p>
+      <h2 id="event-map-title">버튼을 누른 순간보다,<br><strong>실제로 일어난 결과를 기록해요.</strong></h2>
+      <p class="metrics-lead">시도·성공·실패·취소를 구분해야, 어디서 막혔는지 알 수 있어요.</p>
+    </header>
+    <ol class="metrics-app-path" aria-label="앱에서 관측할 주요 순간">
+      <li>첫 실행</li><li>안내·튜토리얼</li><li>판·콘텐츠</li><li>보상·성장</li><li>광고·상점</li><li>재방문</li>
+    </ol>
+    <div class="metrics-badges" aria-label="기록 방식 범례">
+      <span class="metric-tag automatic">자동 수집</span><span>공용 도구가 기록</span>
+      <span class="metric-tag hook">게임 연결</span><span>현재 API로 연결</span>
+      <span class="metric-tag planned">확장 설계</span><span>수집·집계 추가 필요</span>
+    </div>
+    <p class="metrics-note">표 안의 ‘필드·연결 기준’을 누르면 속성과 구현 범위를 펼쳐 볼 수 있어요. <code>currency_earn</code> 같은 확장 설계 이름은 제안 규격이며, 지금 호출할 수 있는 SDK 함수가 아니에요.</p>
+    <div class="metrics-table-scroll" tabindex="0" role="region" aria-label="이벤트 위치와 이유 표, 좁은 화면에서는 좌우로 이동">
+      <table class="metrics-event-table">
+        <caption>앱의 동선별 공통 이벤트 로깅 사양</caption>
+        <thead><tr><th scope="col">구간</th><th scope="col">어디에서 남기나</th><th scope="col">어떤 기록을 남기나</th><th scope="col">왜 필요한가</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">접속·세션</th>
+            <td>처음 실행, 30분 이상 쉬고 돌아온 때, 화면을 보는 동안</td>
+            <td><span class="metric-tag automatic">자동 수집</span><code>first_open</code><br><code>session_start</code> · <code>engagement</code><br><code>app_update</code>
+              <details><summary>필드·연결 기준</summary><p>설치 ID, 발생 시각, 게임, 플랫폼·마켓, 트랙, 버전·빌드 정보는 SDK가 공통으로 붙여요. 세션 기록에는 세션 ID가 있고, <code>engagement.ms</code>는 화면을 본 시간이에요.</p><p>강제 종료 때 <code>session_end</code>가 반드시 도착한다고 가정하지 않아요. 세션 시작·마지막 활동과 화면을 본 시간으로 읽어요. 별도 로그인이나 계정 ID 연결을 요구하지 않아요.</p></details>
+            </td>
+            <td>신규·활성 설치, 방문 횟수·시간, D1·D7·D30 재방문을 측정해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">안내·튜토리얼</th>
+            <td>안내가 실제 표시된 때, 요구한 행동을 완료한 때, 건너뛰거나 막힌 때</td>
+            <td><span class="metric-tag hook">게임 연결</span><code>step(단계)</code> · <code>flow(상태, {mode})</code>
+              <details><summary>필드·연결 기준</summary><p>처음 도달한 단계는 <code>step_name</code>, 반복 이동은 <code>state_name</code>·<code>mode</code>로 남아요. 예: 안내 시작 → 첫 조작 → 안내 완료 / 건너뛰기.</p><p><code>tutorial_step</code>·<code>tutorial_complete</code>라는 전용 API 대신 현재 <code>step()</code>·<code>flow()</code>에 연결해요. 단계별 <code>elapsed_seconds</code>를 직접 넣는 API는 없으며, 반복 이동의 시각 차이도 전체 튜토리얼 소요 시간으로 단정하지 않아요.</p></details>
+            </td>
+            <td>핵심 재미에 닿기 전에 어느 안내에서 막히는지 찾아, 설명·조작·진입 과정을 고쳐요.</td>
+          </tr>
+          <tr>
+            <th scope="row">판·콘텐츠 이용</th>
+            <td>플레이가 시작될 때, 실제 승패·클리어가 확정될 때, 모드·주요 화면이 바뀔 때</td>
+            <td><span class="metric-tag hook">게임 연결</span><code>levelStart()</code> → <code>level_start</code><br><code>levelEnd()</code> → <code>level_end</code><br><code>flow()</code> → <code>flow_state</code>
+              <details><summary>필드·연결 기준</summary><p>판 이름 <code>level_name</code>, 판 구분 <code>round</code>, 승패 <code>success</code>, 화면을 본 판 시간 <code>ms</code>, 선택 점수 <code>score</code>를 사용해요. 경험치로 오르는 유저 레벨과는 달라요.</p><p>중간에 메뉴로 나가거나 재시작하면 <code>levelEnd()</code>로 패배 처리하지 않아요. 부활로 같은 판을 이어 가면 아직 끝이 아니에요. 현재 별도 <code>retries</code> 필드를 넣는 API는 없어요.</p><p><code>flow()</code>에는 모드 선택·매칭·플레이·결과·복귀를 연결해요. 안정된 논리 판 키는 기기 안의 표본 중복 확인에만 쓰며 서버로 보내지 않아요.</p></details>
+            </td>
+            <td>어떤 콘텐츠를 고르는지, 어느 난이도에서 실패·중도 종료하는지, 다음 판으로 이어지는지 봐요.</td>
+          </tr>
+          <tr>
+            <th scope="row">재화·성장</th>
+            <td>저장된 재화가 실제로 늘거나 줄고, 강화·해금 처리가 성공한 뒤</td>
+            <td><span class="metric-tag hook">게임 연결</span>강화·해금 도달 상태는 <code>step()</code>·<code>flow()</code><br><span class="metric-tag planned">확장 설계</span><code>currency_earn</code> · <code>currency_spend</code>
+              <details><summary>필드·연결 기준</summary><p>제안 속성: <code>currency_type</code>, <code>amount</code>, <code>source_or_sink</code>. 획득·소비 방향은 이벤트로, 양은 양수로 통일해요. 원인은 스테이지·미션·강화 등 고정된 분류로 남겨요.</p><p>현재는 주요 도달·이동만 볼 수 있어요. 정확한 재화 수급량·소비처별 합계는 전용 수집 API와 서버 집계를 추가해야 해요. 지표는 잔액 원장이나 지급 검증을 대신하지 않아요.</p></details>
+            </td>
+            <td>재화 부족 때문에 진행이 막히는지, 공급이 과해 성장이 무의미해지는지 살펴봐요. 수량 분석은 확장 후 가능해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">보상 수령</th>
+            <td>상자 열기·보상 수령의 지급과 저장이 실제 완료된 뒤</td>
+            <td><span class="metric-tag hook">게임 연결</span>첫 보상은 <code>step()</code>, 수령 화면은 <code>flow()</code><br><span class="metric-tag planned">확장 설계</span><code>reward_grant</code>
+              <details><summary>필드·연결 기준</summary><p>제안 속성: <code>reward_id</code>, <code>quantity</code>, <code>rarity</code>, <code>source</code>. 보상 종류·등급·출처는 고정 코드로 정해요. 지급을 요청한 순간이나 연출을 재생한 순간에 지급 완료로 기록하지 않아요.</p><p>전용 보상 수량 집계는 추가 구현이 필요해요. 기존 NcqIap의 <code>purchase</code>, 광고의 <code>ad_reward</code>, 토스 프로모션의 <code>promo_reward</code>와 같은 결과를 별도 기록해 합산하지 않아요. 광고 보상 자격과 게임 재화 저장 완료도 구분해요.</p></details>
+            </td>
+            <td>보상이 다음 플레이·성장으로 이어지는지 봐요. 종류·희귀도별 효과 비교는 세부 기록을 확장한 뒤 해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">광고 BM</th>
+            <td>제안이 실제 보일 때, 시청을 고를 때, 광고 준비·노출·보상 자격·닫기·실패가 확정될 때</td>
+            <td><span class="metric-tag automatic">자동 수집</span><code>ad_load</code> · <code>ad_fail</code> · <code>ad_show</code><br><code>ad_reward</code> · <code>ad_call</code><br><span class="metric-tag hook">게임 연결</span>제안 화면은 <code>flow()</code>
+              <details><summary>필드·연결 기준</summary><p>NcqAds가 지면 <code>slot</code>, 형식 <code>format</code>, 실패 단계·이유 <code>stage</code>·<code>why</code>, 호출 결과 <code>result</code>를 남겨요. 게임이 같은 노출·완주 이벤트를 또 보내지 않아요.</p><p>‘광고를 제안했지만 누르지 않음’은 공용 광고 도구만으로 알 수 없어요. 제안 상태를 <code>flow()</code>로 관측하되 상세 동선 한도가 적용돼요. 전체 이용자의 제안 노출·클릭 전환율이 필요하면 <code>ad_offer</code> 등 전용 수집·집계 확장이 필요해요.</p><p>웹 공개의 광고 자리는 실제 광고 매출이 아니에요. <code>ad_show</code> 수만으로 광고 수익을 만들지 않아요.</p></details>
+            </td>
+            <td>광고를 안 고르는지, 골랐는데 준비가 안 됐는지, 보상 전에 닫는지 구분해 지면·빈도·보상을 조정해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">상점·인앱 결제</th>
+            <td>상점·상품을 실제 볼 때 → 결제 시작 → 검증·지급 성공 / 취소·실패 / 복원</td>
+            <td><span class="metric-tag automatic">자동 수집</span><code>purchase_start</code> · <code>purchase</code><br><code>purchase_cancel</code> · <code>purchase_fail</code><br><code>purchase_restore</code><br><span class="metric-tag hook">게임 연결</span>상점 진입은 <code>flow()</code>
+              <details><summary>필드·연결 기준</summary><p>NcqIap이 상품 <code>product</code>, 종류 <code>kind</code>, 수량 <code>qty</code>, 스토어 표시 가격 <code>amount</code>·통화 <code>currency</code>, 실패 코드 <code>code</code> 등을 남겨요. <code>purchase</code>는 새 구매의 실제 지급 뒤에 기록해요. <code>purchase_restore</code>는 새 매출에 넣지 않아요.</p><p><code>store_view</code>라는 전용 이벤트는 없어요. 상점 동선은 현재 <code>flow()</code>의 관측 표본이고, 전체 이용자의 상품 노출·구매 깔때기는 추가 설계가 필요해요.</p><p>영수증·구매 토큰·원문 거래 ID는 지표 속성으로 보내지 않아요. 결제 검증과 중복 지급 방지는 결제·게임 저장 흐름이 맡고, 지표의 이벤트 ID 중복 제거와 구분해요.</p></details>
+            </td>
+            <td>상품이 선택되지 않는지, 결제 과정에서 취소·실패하는지, 실제 구매·지급으로 이어지는지 봐요.</td>
+          </tr>
+          <tr>
+            <th scope="row">미션·출석·이벤트</th>
+            <td>진입·참여가 확정된 때, 완료 조건을 달성한 때, 보상 지급을 마친 때</td>
+            <td><span class="metric-tag hook">게임 연결</span>도달은 <code>step()</code>, 이용 상태는 <code>flow()</code><br><span class="metric-tag planned">확장 설계</span><code>mission_complete</code> · <code>event_participate</code>
+              <details><summary>필드·연결 기준</summary><p>제안 속성: <code>mission_id</code>, <code>event_id</code>. 참여·완료·수령을 따로 정의해요. 다음 날이 됐다는 이유로 출석·재방문 이벤트를 만들지 않아요.</p><p>현재 최초 도달·제한된 반복 동선을 활용할 수 있어요. 모든 이용자의 반복 완료 횟수·미션별 수령률은 전용 API·집계 확장이 필요해요.</p></details>
+            </td>
+            <td>재방문할 목표가 실제로 쓰이는지, 참여 → 완료 → 보상 → 다음 행동 중 어디서 끊기는지 봐요.</td>
+          </tr>
+          <tr>
+            <th scope="row">오류·비정상 종료</th>
+            <td>잡히지 않은 스크립트 오류, 다음 실행에서 확인된 이전 실행 흔적, 안드로이드 웹뷰 복구</td>
+            <td><span class="metric-tag automatic">자동 수집</span><code>app_error</code> · <code>app_exit</code><br><code>app_recover</code><br>구글플레이는 Android vitals도 별도로 조회
+              <details><summary>필드·연결 기준</summary><p>오류는 종류·정리된 메시지·위치, 비정상 종료 추정은 이전 실행 버전과 상태, 복구는 복구 수를 기록해요. 민감한 오류 문자열을 직접 덧붙이지 않아요.</p><p><code>app_exit</code>는 화면을 보던 실행이 끊긴 흔적에 따른 추정이며, 크래시·ANR·운영체제 종료를 확정하는 기록이 아니에요. Android vitals의 공식 크래시·ANR 비율과는 출처를 나눠 보고 더하지 않아요.</p></details>
+            </td>
+            <td>재미가 부족해 나간 것인지, 새 버전의 오류·멈춤 때문에 못 한 것인지 먼저 나눠 봐요.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="metrics-callout">현재 공개 연결 API는 <code>step()</code>·<code>flow()</code>·<code>levelStart()</code>·<code>levelEnd()</code>예요. 임의 이벤트용 <code>track()</code>은 공개 API가 아니며, <code>_tool</code>은 공용 모듈 내부용이에요. 확장 설계 항목은 이름만 정한다고 수집·대시보드 집계가 시작되지 않아요.</p>
+  </section>
+
+  <section id="analysis-views" class="metrics-sheet" aria-labelledby="analysis-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">02 · 기록을 분석으로 연결</p>
+      <h2 id="analysis-title">낮은 숫자를 보고 끝내지 않고,<br><strong>어디를 고칠지 찾습니다.</strong></h2>
+    </header>
+    <div class="metrics-analysis-grid">
+      <article class="metrics-analysis">
+        <span class="metrics-index">A · 잔존과 이탈</span><h3>어디서 떠났나?</h3>
+        <p class="metrics-source">첫 실행·재방문 + 단계·동선</p>
+        <ol><li>같은 기간 신규 설치의 재방문 여부를 나눠요.</li><li>돌아오지 않은 설치의 마지막 화면·모드를 봐요.</li><li>안내·매칭·첫 판 중 손볼 구간을 찾아요.</li></ol>
+        <details><summary>이탈을 읽을 때 주의할 점</summary><p><code>flow()</code>는 시각·순서에 따른 마지막 위치를, <code>step()</code>은 최초 도달 단계를 보여 줘요. 최초 도달의 마지막 단계가 실제 마지막 화면은 아니에요.</p><p>동선은 30분이 지난 세션의 종료 위치를 확정해요. ‘떠남’은 관측 기간의 다음 날 이후 활동이 없다는 뜻이며 영구 이탈이나 원인을 뜻하지 않아요. 상세 관측 상한에 닿은 세션은 이탈 집계에서 제외해요.</p></details>
+      </article>
+      <article class="metrics-analysis">
+        <span class="metrics-index">B · 콘텐츠 이용</span><h3>무엇이 다음 판을 만드나?</h3>
+        <p class="metrics-source">모드·화면 + 판 시작·끝·시간</p>
+        <ol><li>모드·스테이지별 시작·클리어·중도 종료를 봐요.</li><li>실패와 긴 소요 시간이 몰리는 구간을 찾아요.</li><li>다음 판·다른 콘텐츠로 이어지는 흐름을 고쳐요.</li></ol>
+        <details><summary>콘텐츠 해석의 범위</summary><p>현재 판 카드는 시작 후 끝 기록이 없는 판을 한 시간 뒤부터 ‘그만둔 판’으로 세요. 전송 실패·관측 누락도 있을 수 있어 모두 포기라고 단정하지 않아요.</p><p>재방문한 사람과 안 한 사람의 ‘첫날’ 행동을 비교해, 오래 남은 사람이 그냥 더 많이 플레이한 쏠림을 줄여요. 비교되는 행동 차이는 함께 나타난 특징이지 원인 증명은 아니에요.</p></details>
+      </article>
+      <article class="metrics-analysis">
+        <span class="metrics-index">C · 광고와 결제</span><h3>BM의 어디가 막히나?</h3>
+        <p class="metrics-source">광고 지면·결과 + 상품·결제 결과 + 수익 보고서</p>
+        <ol><li>광고의 로드·노출·보상, 결제의 시도·지급·실패를 나눠요.</li><li>지면·상품별 전환과 수익을 비교해요.</li><li>노출 빈도·보상·가격 조정 뒤 재방문도 함께 봐요.</li></ol>
+        <details><summary>노출 수와 매출은 구분해요</summary><p>광고를 보여 준 기록은 수익 자체가 아니에요. 구글플레이의 AdMob 보고서와 결제 재무 보고서를 출처별로 봐요. 토스 광고 수익은 앱인토스 콘솔에서 확인해요.</p><p>광고 제안·상점 방문은 현재 제한된 상세 동선에 속해요. 전체 광고·결제 이벤트의 분모와 섞어 전체 이용자 전환율을 만들지 않아요.</p></details>
+      </article>
+      <article class="metrics-analysis">
+        <span class="metrics-index">D · 판단과 다음 실험</span><h3>그래서 무엇을 바꾸나?</h3>
+        <p class="metrics-source">D7 + 이용·수익 + 안정성 + 모객 비용</p>
+        <ol><li>오류·표본 부족·측정 누락부터 확인해요.</li><li>안내, 난이도, 광고 등 바꿀 가설을 좁혀요.</li><li>변경 전후 버전과 조건을 나누어 다시 검증해요.</li></ol>
+        <p>현재 모객 사이클의 <a href="../purpose/#acquisition-decision">확장·개선·중단 기준</a>으로 연결해요. D7이 높다는 이유만으로 수익성이 입증된 것은 아니에요.</p>
+      </article>
+    </div>
+    <details class="metrics-wide-detail"><summary>‘남은 사람과 떠난 사람의 특징’은 어떻게 고르나요?</summary><p>같은 기간 신규 설치가 첫날 한 일·안 한 일을 비교해요. 한 무리의 20% 이상에게 있고 다른 무리보다 2배 이상 흔한 행동을 특징으로 보여 줘요. 양쪽 모두 흔한 행동은 공통 항목으로 따로 봐요.</p><p>‘뚜렷함’ 표시는 두 무리가 각각 20명 이상이고 두 비율 검정의 95% 기준을 충족할 때예요. 데이터가 95% 정확하다거나, 그 행동을 시키면 반드시 재방문한다는 뜻은 아니에요.</p></details>
+  </section>
+
+  <section id="measurement-rules" class="metrics-sheet" aria-labelledby="measurement-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">03 · 측정 원칙</p>
+      <h2 id="measurement-title">같은 사람·같은 기간·같은 기준으로<br><strong>비교해야 판단할 수 있어요.</strong></h2>
+    </header>
+    <div class="metrics-rules-grid">
+      <article class="metrics-rule"><h3>설치 기준을 고정</h3><p>현재 기본 단위는 계정 사용자가 아닌 <strong>설치 ID</strong>예요. 첫 실행일을 설치 코호트의 기준으로 쓰며, 마켓의 다운로드 일시와는 달라요. 재설치·기기 변경은 새 설치가 될 수 있어요.</p></article>
+      <article class="metrics-rule"><h3>관측이 끝난 코호트만</h3><p>이용 지표는 한국 날짜 기준이에요. D7은 첫 실행일의 7일 뒤 날짜가 다 지난 설치만 분모에 넣어요. 아직 7일이 안 된 설치를 미복귀로 넣지 않아요.</p></article>
+      <article class="metrics-rule"><h3>플랫폼·버전을 분리</h3><p>테스트 빌드와 실제 배포 빌드를 구분하고, 같은 플랫폼·버전·기간의 이용자를 비교해요. 신규와 기존 설치의 상세 관측도 구분해요. 자연 유입을 모두 유료 모객 성과로 세지 않아요.</p></article>
+      <article class="metrics-rule"><h3>최소 정보만 수집</h3><p>이메일·전화번호·CS ID·닉네임·구매 토큰·원문 거래 ID를 지표에 넣지 않아요. 고정된 화면·상품·미션 분류를 쓰고, 매 착수·타이머·전체 저장 내용을 전송하지 않아요.</p></article>
+    </div>
+    <div class="metrics-table-scroll" tabindex="0" role="region" aria-label="사업성 지표의 계산 기준 표, 좁은 화면에서는 좌우로 이동">
+      <table class="metrics-definition-table">
+        <caption>보고서에서 통일할 정의 — ‘이용자’는 현재 설치 단위로 계산</caption>
+        <thead><tr><th scope="col">지표</th><th scope="col">계산 기준</th><th scope="col">함께 확인할 것</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">D1 / D7 / D30</th><td>첫 실행일의 N일째에 다시 온 설치 ÷ N일째 날짜가 지난 신규 설치</td><td>해당 날짜 재방문이에요. N일 안에 한 번이라도 온 누적 비율과 달라요. 분모·복귀 수·관측 완료일을 함께 적어요.</td></tr>
+          <tr><th scope="row">PUR · 결제 전환율</th><td>같은 기간 결제한 고유 설치 수 ÷ 활성 설치 수</td><td>결제 건수와 결제한 사람 수를 구분해요. 기록을 보내는 SDK 빌드가 분모와 분자에 모두 포함돼야 해요.</td></tr>
+          <tr><th scope="row">ARPPU</th><td>같은 기간 IAP 매출 ÷ 결제한 고유 설치 수</td><td>통화·환불·세금·수수료의 포함 여부와 매출 출처를 적어요. 구매자 수가 없으면 이 정의의 ARPPU를 계산하지 않아요.</td></tr>
+          <tr><th scope="row">광고 ARPDAU</th><td>하루 광고 수익 ÷ 그날 DAU<br>기간 평균은 기간 광고 수익 ÷ 일별 DAU의 합</td><td>기간 전체의 고유 활성 수로 나누지 않아요. 수익과 DAU의 날짜·플랫폼·포함 버전이 맞는지 확인해요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="metrics-wide-detail"><summary>수익·크래시 보고서의 날짜와 금액은 별도로 확인해요</summary><p>이벤트 지표는 한국 날짜지만 AdMob은 보고서 시간대, Play 판매 보고서는 UTC 주문 날짜, Android vitals는 미국 서부 날짜를 사용해요. 같은 날짜 이름이라는 이유로 바로 합치지 말고 출처·시간대·집계 범위를 표시해요.</p><p>NcqIap 기록의 가격 × 개수는 세금·수수료·환불 반영 전의 <strong>매출 추정</strong>이에요. Play 판매 보고서의 판매−환불과 월별 정산의 실수령은 서로 다른 금액이에요. 통화가 다른 매출도 그대로 더하지 않아요.</p><p>AdMob·Play 재무 보고서는 앱 버전별로 나뉘지 않아요. 특정 버전의 이용자만 분모로 고른 값과 섞지 않아요. 필요한 범위를 맞출 수 없다면 비율을 확정하지 않고 출처별 숫자를 따로 봐요.</p><p>위 표는 보고서에서 사용할 정의예요. 현재 화면에 모든 항목이 같은 이름으로 제공된다는 뜻은 아니며, 전체 상품 노출 전환·재화 경제·보상별 분석은 앞 표의 확장 범위를 따라요.</p></details>
+  </section>
+
+  <section id="instrumentation-check" class="metrics-sheet" aria-labelledby="instrumentation-title">
+    <header class="metrics-heading">
+      <p class="metrics-eyebrow">04 · 개발에서 검증까지</p>
+      <h2 id="instrumentation-title">모객하기 전에 연결하고,<br><strong>실제 기록까지 확인합니다.</strong></h2>
+    </header>
+    <ol class="metrics-checks">
+      <li><b>관측 지점 표 작성</b><p>이름, 우리말 설명, 실제 발생 조건, 모드·선택 경로, 쓸 API와 판단 목적을 정해요. 성공뿐 아니라 실패·취소·건너뛰기도 설계해요.</p></li>
+      <li><b>공용 도구와 게임 연결</b><p>자동 이벤트를 재구현하지 않고 단계·동선·판을 연결해요. <code>release/metrics.json</code>에 화면·모드·단계의 우리말 이름을 넣어요. 확장 이벤트는 수집과 집계까지 준비한 뒤 연결해요.</p></li>
+      <li><b>정상·실패·복귀 시험</b><p>튜토리얼 건너뛰기, 판 중간 나가기·부활, 광고 실패, 결제 취소·복원, 재실행·전송 재시도를 확인해요. 실제 발생 때 한 번 남고, 중복 수익·중복 지급으로 세지 않는지 봐요.</p></li>
+      <li><b>출시 후 표본·집계 확인</b><p>수집되는 빌드인지, 플랫폼·버전·화면 이름이 맞는지, 표본과 관측 날짜가 충분한지 확인해요. 그 뒤 모객·D7 측정·개선·재검증으로 이어가요.</p></li>
+    </ol>
+    <details class="metrics-wide-detail"><summary>초기 5일 설계와 상세 동선의 수집 한도</summary><p>현재 공통 지침은 초기 5일의 약 100개 의미 있는 관측 지점 설계를 권장해요. 모든 앱에 기능을 더해 숫자를 채우거나 매번 100건을 보내는 뜻이 아니에요. 게임에 맞춰 최초 도달·반복 이동·판·공용 도구 기록으로 나눠요.</p><p><code>step()</code>은 설치별 같은 이름의 첫 도달을 기록해요. <code>flow()</code>는 설치별 모든 모드를 합해 20판·300건·14일 중 먼저 닿는 한도까지 상세 동선을 수집해요. 따라서 초기 5일 내내 모든 이동이 관측된다고 가정하지 않아요.</p><p>한도 이후에도 판·광고·결제·기본 활성·리텐션 기록은 이어져요. 수집 한도로 끝난 동선이나 누락된 기록을 실제 이탈로 해석하지 않아요.</p></details>
+    <a class="metrics-next" href="../purpose/#acquisition">모객·검증 파이프라인과 함께 보기 →</a>
+  </section>
+  </details>
+  <footer class="metrics-footer">엔크로키 · 지표 분석 파이프라인 · 설계 초안 · © 2026</footer>
+</main>
+</body>
+</html>

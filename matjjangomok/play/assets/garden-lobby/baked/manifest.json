@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "inputHashes": {
+    "garden-lobby-art.js": "6578f9834b6831e8cf8906812343b18fea3cdda9f09cae6174adeda80cc74e65",
+    "lobby-board-layout.js": "d31f4715bac477d8cf3be93665834cef6a3cc50b5e0733e47b5d08818af563c7",
+    "lobby-profile-layout.js": "9f3fbb44d6124d7030550ad3726ebb031005e8d508603b6452ea668534587a8e",
+    "lobby-navigation.js": "19ceac101efd2335f13ac0ad66b4bffada74be89661951835961586baa93cfdd",
+    "scripts/bake-garden-lobby.mjs": "d78960ab7e73de5a14ba814a92245468e58e8b39d17ead6c9e053d6d024fb15a",
+    "scripts/garden-lobby-source.css": "ba2884b13dd323c51f37986232082a5876f57299404bc835edb2aa67b57bfeff",
+    "scripts/garden-lobby-inputs.mjs": "ae651c79ad2b0bb0d2119860b940687802120d3d18dbc3b712027ea34de10568",
+    "assets/garden-lobby/sliced/slice-renderer.mjs": "f21d4f03700dafe4eda15c6d7f17e7cdc2e44ebf0ee1467bc2c39bc53d1799c1",
+    "assets/garden-lobby/sliced/manifest.json": "2e3a6358d57f380c3bef81962c80662861a5350325aad108fd886b644ba96e82",
+    "assets/garden-lobby/title.webp": "0a25cc61cd37b1becb8af69d8a1441cf113e4be521e1070a857586232e2b546b",
+    "assets/garden-lobby/avatar-cat.webp": "d0a8cc9e32e26b1923ba7327a66dc7ddae7f95a4b233ac6e9163d0f3181eab97",
+    "assets/garden-lobby/icon-coin.webp": "f943d7af96a5409d2a773ad5b8025dd66621a386418f4cd448dbade95a0fd936",
+    "assets/garden-lobby/icon-plus.webp": "f40550c11ffa99f57a03f7928626867dac6017db9d84c601f4b33b9c9917ee88",
+    "assets/garden-lobby/icon-settings.webp": "91bcce5fd898d0dc82cfc74626eae413fa934a20a9bc2ca7d56e3949dea2e51e",
+    "assets/garden-lobby/icon-chevron-light.webp": "cbc5d1be318ea72f6a727e7b0b9e63c3fdcc665997fb763d1fe09a726b606ec7",
+    "assets/garden-lobby/icon-missions.webp": "7b0ea837f742dc919ee3f33ac8c922a0456bae0b4a63a86c1bd8dfa9477f0911",
+    "assets/garden-lobby/icon-ranking.webp": "90f782e8e1fee01a0fe3220d5a938adf056589f82938d744254aaf203ad420a6",
+    "assets/garden-lobby/bowl-white.webp": "abddf3efae2bcba9c4dd562ea89c3336ee81d706671acf8e4ac8c476d6a70485",
+    "assets/garden-lobby/bowl-black.webp": "0cc774de739795a40ce1d455845dcca2b94db4f5f5c759025da754506921494b",
+    "assets/garden-lobby/board-empty.webp": "83278b95ff57aaaa6828d3cf9ea1621f9d6d5c5274dcbdcef6332116e2a632ff",
+    "assets/garden-lobby/stone-white.webp": "49445c7728f1436afb4b8469ef21ff962ee771a27ba49995c006c5b8da812497",
+    "assets/garden-lobby/stone-black.webp": "4f8f1689016078669f48dfe12ba12495f345597aa24aee72b6b6710cea01d4bc",
+    "assets/garden-lobby/rank-emblem.webp": "61b3263e69532e0ebf07bf2a3a5b9f03e19c7db80c675fccc4f4638deecafbb4",
+    "assets/garden-lobby/icon-chevron.webp": "44e053ddbf160ebdc6309d81925f18c31f231cafcc4b335026939566bdb7ba38",
+    "assets/garden-lobby/icon-start-stones.webp": "c2ff8075d4eac295346e11f9361cd4b327b648b3f1442a52de4ce4431f384218",
+    "assets/garden-lobby/icon-start-arrow.webp": "38bb1b17cfc8d11f1f21a76dd87f3874cc5b76df279044d35376cf17a5f832a8",
+    "assets/garden-lobby/icon-create-room.webp": "3e6501558a92948bfaef37af6848c916ae1719a1f3fba496c749dc95a4b3ad47",
+    "assets/garden-lobby/navigation-four.webp": "6a08f6d0deb316785f188e6a84559a0dbb23250296ef7ef14831505c15995b64",
+    "assets/garden-lobby/nav-records.webp": "2acf48de18283160c715bcb9ea609813f168a5f09badf59b9b16ebaa472ea7f8",
+    "assets/garden-lobby/nav-watch.webp": "ce2c88b1d90463287c6e7252ea27e16eda1e17fb0a406cc17d71ba85ad96741a",
+    "assets/garden-lobby/nav-rankings.webp": "77369306852efe093848480f1f5d89e2156305faace2d18e773f9afa5b4044c7",
+    "assets/garden-lobby/nav-shop.webp": "e3d66bedd64aa4e766e81a6275a48b182d0ea4e80f88d4911fa07999b8e1f25b",
+    "assets/garden-lobby/notice-dot.webp": "b220e9477bfd94951947602e77bb6bd276c136ea35ff905b1ebe2bcb55cccef5",
+    "assets/garden-lobby/sliced/templates/capsule-dark.png": "b1d151fe7b1a1d65f29effff75c7c545dec76bf033d62e615e97e4e852219679",
+    "assets/garden-lobby/sliced/templates/play-gold.png": "6dc06a36251cc778e994aa3778b100e1b73a74d015ebae3d157dc4c3f6490d21",
+    "assets/garden-lobby/sliced/templates/side-dark.png": "1069af8ed819720d7190a0e80722bbcda98a9e94e201a946d8572f656859dd4c",
+    "assets/garden-lobby/sliced/templates/card-ivory.png": "063eb8d1729799c7bc2e12dcbe7aefece65d04c2a644154abd0cede6e111cbac",
+    "assets/garden-lobby/sliced/templates/button-soft.png": "7e4bc6a0359ccc7632e3955c5e270dcc506dfedae6973e3784f7c601b0651b57",
+    "assets/garden-lobby/sliced/templates/stat-inset.png": "d49fe3ee9edfc0cefebe3052a796200c6143b7fc4dcfff73df9d51f5506c9528",
+    "assets/garden-lobby/sliced/templates/gauge-track.png": "c5aaa73c77759b6d814248ba959195345874d74c804ffcb38b2d479e6df6f140",
+    "assets/garden-lobby/sliced/templates/gauge-fill.png": "06b86206b739b36abf7047fb520e42387cfd2f29438517a1d47c32a7e16b4f51"
+  },
+  "layout": {
+    "startLabel": {
+      "box": [
+        350.35,
+        1072.25,
+        346.5,
+        103.5
+      ],
+      "fontSize": 79.65
+    }
+  },
+  "groups": [
+    {
+      "id": "title",
+      "box": [
+        64,
+        -14,
+        865,
+        552
+      ],
+      "file": "title.webp",
+      "origin": [
+        476.5,
+        250
+      ],
+      "sha256": "9b2ece610d731f331526666cfbf25521755dd7e76e9e199486a7d434843f0d4c"
+    },
+    {
+      "id": "header",
+      "box": [
+        -15,
+        -25,
+        991,
+        198
+      ],
+      "file": "header.webp",
+      "sha256": "b87299a3b115aeab91c5ecbaff3c15e3ffa53736310673d5257d4adf95deac16"
+    },
+    {
+      "id": "missions",
+      "box": [
+        775,
+        282,
+        199,
+        209
+      ],
+      "file": "missions.webp",
+      "sha256": "2c86882d3c3895de8c78d52b92f3084b519e1adf09d9acc51055034f8374aaf7"
+    },
+    {
+      "id": "weekly",
+      "box": [
+        -20,
+        282,
+        199,
+        237
+      ],
+      "file": "weekly.webp",
+      "sha256": "daf46a8e0e1bc17c07d7eb03dc86b794ca15ae21cc5c964a8e9861546b428356"
+    },
+    {
+      "id": "board",
+      "box": [
+        38,
+        497,
+        866,
+        329
+      ],
+      "file": "board.webp",
+      "origin": [
+        476.5,
+        650
+      ],
+      "sha256": "8dac58f2014150ebfead5b4e9d0f6de6378a18d1113b79bdde5d731196b2c619"
+    },
+    {
+      "id": "profile",
+      "box": [
+        -15,
+        803,
+        983,
+        217
+      ],
+      "file": "profile.webp",
+      "sha256": "5003c21db66a71e5d71eb02e7f4343e12a4b05914f8ef0552f793854cc39292b"
+    },
+    {
+      "id": "start",
+      "box": [
+        28,
+        995,
+        881,
+        295
+      ],
+      "file": "start.webp",
+      "sha256": "3d147c7e75fd789ebadcf1873abb1051f4b957c15585b885ae67049810f013ff"
+    },
+    {
+      "id": "secondary",
+      "box": [
+        29,
+        1263,
+        900,
+        205
+      ],
+      "file": "secondary.webp",
+      "sha256": "2deb9f69fadb1f0d786ff68f9b3ec647bb049c629cf29d2ef52a6199c25d811b"
+    },
+    {
+      "id": "nav",
+      "box": [
+        -27,
+        1441,
+        1009,
+        242
+      ],
+      "file": "nav.webp",
+      "sha256": "5d67cd357ff61931700054c0910547795953eebd05d2beff4c55fb5355b73783"
+    },
+    {
+      "id": "gauge-fill",
+      "box": [
+        572,
+        905,
+        295,
+        40
+      ],
+      "file": "gauge-fill.webp",
+      "separate": true,
+      "sha256": "b666cdfd90e170661f3ff19275002436d48586cdc3f1824e4e01cffc11f6490e"
+    },
+    {
+      "id": "notice",
+      "box": [
+        0,
+        0,
+        26,
+        27
+      ],
+      "file": "notice.webp",
+      "separate": true,
+      "sha256": "3f257bfb13b3ff03d8ab8ed177d10a22d982c0d77382e17cab380848d4aca8ac"
+    }
+  ]
+}

@@ -8,10 +8,27 @@
 .mode-dialog h2 { margin:0; font-size:23px; }
 .mode-dialog p { margin:0; line-height:1.5; color:#455b3f; }
 .mode-dialog button { min-height:42px; border-radius:12px; }
-.ai-rank-tabs,.ai-rank-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-.ai-rank-tabs button { font-size:13px; padding:7px 3px; }
-.ai-rank-tabs [aria-selected="true"],.ai-rank-grid [aria-pressed="true"] { background:#54802d; color:#fffbea; }
-.ai-rank-grid button { padding:8px; background:#f2efdf; color:#244420; border:1px solid #b4bf9b; }
+#ai-rank-picker { inset-block:var(--ncq-top) var(--ncq-bottom); }
+#ai-rank-picker form { display:flex; flex-direction:column; max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 62px); }
+#ai-rank-picker form > * { flex:none; }
+#ai-rank-picker .ai-rank-scroll-frame { flex:0 1 140px; }
+.ai-rank-scroll-frame { position:relative; isolation:isolate; display:grid; box-sizing:border-box; min-height:54px; padding:4px; border:1px solid #d3cfbc; border-radius:13px; background:#fffaf0; }
+.ai-rank-wheel { position:relative; isolation:isolate; min-height:0; }
+.ai-selected-art { position:absolute; left:4px; right:4px; top:50%; height:44px; box-sizing:border-box; transform:translateY(-50%); border:2px solid #1a603b; border-radius:10px; background:#e7efd7; pointer-events:none; }
+#ai-rank-grid { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; min-height:0; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; touch-action:pan-y; mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent); }
+#ai-rank-grid::-webkit-scrollbar { display:none; }
+.ai-rank-spacer { flex:none; height:var(--ai-wheel-padding,44px); pointer-events:none; }
+#ai-rank-grid button { position:relative; flex:none; display:flex; align-items:center; justify-content:center; width:100%; min-width:0; height:var(--ai-row-height,44px); min-height:44px; margin:0; padding:0 12px; border:0; border-radius:0; background:none; box-shadow:none; scroll-snap-align:center; font:700 21px/1.15 "Omok Noto Sans KR",sans-serif; white-space:nowrap; color:#71836c; }
+#ai-rank-grid button[aria-selected="true"] { color:#153e29; font-size:28px; font-weight:800; }
+#ai-rank-grid button:focus-visible { outline:2px solid #b88734; outline-offset:-5px; }
+@media (max-height:660px) { #ai-rank-picker .ai-rank-scroll-frame { flex-basis:120px; } }
+@media (max-height:600px) { #ai-rank-picker .ai-rank-scroll-frame { flex-basis:96px; } }
+@media (max-height:480px) {
+  #ai-rank-picker { padding:10px; }
+  #ai-rank-picker h2 { font-size:21px; line-height:1.2; }
+  #ai-rank-picker form { gap:6px; max-height:calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 46px); }
+  #ai-rank-picker p { display:none; }
+}
 .ai-actions { flex:none; text-align:center; padding:5px 0; }
 .ai-actions button { min-height:36px; padding:6px 18px; border-radius:12px; }
 .ai-actions[hidden] { display:none; }

@@ -1,0 +1,76 @@
+/* One safe rectangle, then an aspect-fitted game. CSS pixels are never capped. */
+html body.forest-ui {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%; height: 100dvh;
+  min-width: 0; min-height: 0;
+  padding: var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);
+  background: var(--game-letterbox, #000000);
+}
+/* Older lobby/match selectors have two classes; keep their texture off the bars. */
+html body.forest-ui[data-omok-ready] { background: var(--game-letterbox, #000000); }
+body.forest-ui #game-frame.shell {
+  grid-area: 1 / 1;
+  position: relative; isolation: isolate; container-type: size;
+  display: flex; flex-direction: column;
+  width: var(--game-width, 100%); height: var(--game-height, 100%);
+  min-width: 0; min-height: 0; max-width: none;
+  margin: 0; padding: 0;
+  background: #103e20 url('./assets/forest-ui/background/forest_green.webp') center / cover;
+}
+body.garden-lobby:not(.in-match):not(.in-together) #game-frame {
+  background: #b7865b var(--garden-background, url('./assets/garden-lobby/background-calm.webp')) var(--garden-background-position, center) / var(--garden-background-size, cover) no-repeat;
+}
+#game-frame > main { min-width: 0; min-height: 0; }
+#game-frame #lobby-stage-host.garden-stage-host { inset: 0; width: 100%; margin: 0; }
+#game-frame #garden-stage { background: none; }
+body.forest-ui.in-match #game-frame > main {
+  position: absolute; inset: 0 auto auto 0; flex: none;
+  width: var(--play-width, 100%); height: var(--play-height, 100%);
+  padding-inline: 12px; container-type: size;
+  transform: scale(var(--play-scale, 1)); transform-origin: top left;
+}
+#game-frame .match {
+  max-width: none;
+  --player-height: clamp(58px, 17cqi, 83px);
+  --match-heading-size: clamp(.9rem, 4cqi, 1.4rem);
+  --match-gap: clamp(5px, 1.1cqb, 11px);
+  --board-bleed: var(--match-gutter, 12px);
+  --board-area-height: max(0px, var(--play-height) - var(--board-controls-height));
+}
+#game-frame #together-screen {
+  position: absolute; inset: 0 auto auto 0;
+  width: var(--play-width, 100%); height: var(--play-height, 100%);
+  transform: scale(var(--play-scale, 1)); transform-origin: top left;
+  padding: 8px 10px;
+}
+#game-frame #together-screen header,
+#game-frame #together-screen .together-group { width: 100%; max-width: none; }
+
+/* Compact dialogs keep their text readable on phones and scale on large frames. */
+body.forest-ui :is(#options, #player-profile, #ai-rank-picker).frame-compact-dialog {
+  position: fixed;
+  inset: var(--dialog-center-y, 50%) auto auto var(--dialog-center-x, 50%);
+  margin: 0; padding: 18px;
+  width: var(--compact-dialog-width, 360px); max-width: none;
+  height: auto; max-height: var(--compact-dialog-height, 90dvh);
+  transform: translate(-50%, -50%) scale(var(--compact-dialog-scale, 1));
+  transform-origin: center;
+  border-radius: 20px; overflow: hidden;
+}
+body.forest-ui :is(#options, #player-profile, #ai-rank-picker).frame-compact-dialog > form {
+  display: flex; flex-direction: column;
+  min-height: 0; max-height: calc(var(--compact-dialog-height, 90dvh) - 38px);
+  gap: 12px;
+}
+body.forest-ui .frame-compact-dialog > form > :not(.options-content, .profile-content, .ai-rank-scroll-frame) { flex: none; }
+body.forest-ui .profile-content {
+  display: grid; gap: 12px; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+}
+body.forest-ui #missions {
+  inset: var(--dialog-center-y, 50%) auto auto var(--dialog-center-x, 50%);
+  transform: translate(-50%, -50%);
+}

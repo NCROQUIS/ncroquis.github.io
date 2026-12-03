@@ -1,14 +1,14 @@
 <!doctype html>
 <html>
-<head><script src="ncq-build-info.js?b=bd8a28955c795698"></script>
+<head><script src="ncq-build-info.js?b=9d9b2cd7ff89d037"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
   <script src="./ncq/safe.js"></script>
-  <script src="./ncq/display.js?v=5c3ed4316d9e"></script>
-  <script src="./ncq/motion.js?v=5c3ed4316d9e"></script>
-  <script src="./ncq/device.js?v=5c3ed4316d9e"></script>
-  <script src="./ncq/sound.js?v=5c3ed4316d9e"></script>
-  <script src="./ncq/save.js?v=5c3ed4316d9e"></script>
-  <script src="./ncq/account.js?v=5c3ed4316d9e"></script>
+  <script src="./ncq/display.js?v=e0ee4246e7f6"></script>
+  <script src="./ncq/motion.js?v=e0ee4246e7f6"></script>
+  <script src="./ncq/device.js?v=e0ee4246e7f6"></script>
+  <script src="./ncq/sound.js?v=e0ee4246e7f6"></script>
+  <script src="./ncq/save.js?v=e0ee4246e7f6"></script>
+  <script src="./ncq/account.js?v=e0ee4246e7f6"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#f8f5eb">
@@ -18,21 +18,22 @@
   <link rel="preload" href="./assets/match-ui/sakura-bloom.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="./assets/match-ui/sakura-petal.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/match-ui/chrome.css">
-  <link rel="stylesheet" href="./style.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./assets/forest-ui/fonts/subsets.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./board-thumbnails.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./forest-ui.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./lobby-layout.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./garden-lobby.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./list-dialog.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./shop-layout.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./ranking-layout.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./mission-layout.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./game-modes.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./webview-ui.css?v=5c3ed4316d9e">
-  <link rel="stylesheet" href="./review-layout.css?v=5c3ed4316d9e">
-  <script type="module" src="./webview-ui.js?v=5c3ed4316d9e"></script>
-  <script type="module" src="./app.js?v=5c3ed4316d9e"></script>
+  <link rel="stylesheet" href="./style.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./assets/forest-ui/fonts/subsets.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./board-thumbnails.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./forest-ui.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./lobby-layout.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./garden-lobby.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./list-dialog.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./shop-layout.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./ranking-layout.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./mission-layout.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./game-modes.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./webview-ui.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./review-layout.css?v=e0ee4246e7f6">
+  <link rel="stylesheet" href="./game-layout.css?v=e0ee4246e7f6">
+  <script type="module" src="./webview-ui.js?v=e0ee4246e7f6"></script>
+  <script type="module" src="./app.js?v=e0ee4246e7f6"></script>
 </head>
 <body class="forest-ui">
   <svg class="board-grid-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -619,6 +620,7 @@
                  fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           </button>
         </div>
+        <div class="profile-content">
         <label id="profile-nickname-editor" class="nickname-field" hidden>
           <span data-i18n="nickname"></span>
           <input id="nickname" type="text" maxlength="20" autocomplete="nickname" enterkeyhint="done">
@@ -674,6 +676,7 @@
           </div>
         </section>
         <button id="profile-rankings" class="secondary" type="button" data-i18n="profileRankings" hidden></button>
+        </div>
         <button class="primary" type="submit" data-ncq-main="Confirm profile" data-i18n="confirmProfile" autofocus></button>
       </form>
     </dialog>
@@ -1385,12 +1388,10 @@
 </template>
   <dialog id="ai-rank-picker" class="mode-dialog" aria-labelledby="ai-rank-title">
     <form method="dialog"><h2 id="ai-rank-title" data-i18n="aiRankTitle" tabindex="-1"></h2>
-      <div class="ai-rank-tabs" role="tablist" aria-labelledby="ai-rank-title">
-        <button type="button" role="tab" data-ai-group="0" data-i18n="aiRankLow"></button>
-        <button type="button" role="tab" data-ai-group="1" data-i18n="aiRankMid"></button>
-        <button type="button" role="tab" data-ai-group="2" data-i18n="aiRankHigh"></button>
-      </div>
-      <div id="ai-rank-grid" class="ai-rank-grid"></div>
+      <div class="ai-rank-scroll-frame"><div class="ai-rank-wheel">
+        <div id="ai-rank-selection" class="ai-selected-art" aria-hidden="true"></div>
+        <div id="ai-rank-grid" role="listbox" aria-labelledby="ai-rank-title"></div>
+      </div></div>
       <p data-i18n="aiRankInfo"></p>
       <button id="ai-start" type="button" class="primary" data-ncq-main="Start AI game"></button>
       <button type="submit" class="secondary" data-i18n="cancel"></button>

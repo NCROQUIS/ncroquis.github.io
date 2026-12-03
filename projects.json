@@ -189,9 +189,9 @@
     "updated": "2026-12-02",
     "version": "0.1.5",
     "developer": "junyoung-ncroquis",
-    "category": "",
+    "category": "퍼즐",
     "play": "",
-    "icon": "",
+    "icon": "0ea5c0c3d393",
     "stores": ""
   },
   {
@@ -250,9 +250,9 @@
     "version": "0.13.4",
     "developer": "wakeup5",
     "category": "캐주얼",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.gangtaegong",
     "icon": "38bcc612c487",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "brickrogue",

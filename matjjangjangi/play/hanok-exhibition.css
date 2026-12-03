@@ -1,0 +1,49 @@
+#hanok-lobby-stage:has(.exhibition) {
+  background: #432b1b url('./assets/hanok-shared/records-background.webp') center bottom / cover;
+}
+#hanok-lobby-stage:has(.exhibition)::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 78cqw; pointer-events: none;
+  background: url('./assets/hanok-lobby/background-clean-v3.webp') center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+#hanok-lobby-stage:has(.exhibition) .topbar {
+  height:calc(var(--exhibition-topbar)*1px); min-height:0; padding-block:2px;
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-profile-summary {gap:2px;}
+#hanok-lobby-stage:has(.exhibition) .hanok-profile-name {font-size:calc(var(--exhibition-nickname)*1px);}
+#hanok-lobby-stage:has(.exhibition) .hanok-profile-progress {height:calc(var(--exhibition-rank)*1px + 6px);}
+#hanok-lobby-stage:has(.exhibition) .hanok-profile-rank {
+  font-size:calc(var(--exhibition-rank)*1px); min-width:2.8em; padding:1px .45em 2px;
+}
+#hanok-lobby-stage .hanok-hero:has(.exhibition) {
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto; gap:4px;
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-quick {
+  position:static; display:grid; grid-template-columns:52px minmax(0,1fr) 52px; align-items:start;
+  justify-items:center; padding:2px 9px 0; height:calc(var(--exhibition-logo-area)*1px);
+  grid-template-rows:minmax(0,1fr);
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-quick button {margin-top:8px;}
+#hanok-lobby-stage:has(.exhibition) .hanok-logo {
+  position:relative; inset:auto; width:calc(var(--exhibition-logo)*1cqw); transform:none;
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-feature-row {
+  position:relative; inset:auto; margin-inline:9%;
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-feature-button {min-height:44px; padding:4px 6px;}
+#hanok-lobby-stage:has(.exhibition) #hanok-weekly-place {font:inherit; color:inherit;}
+#hanok-lobby-stage:has(.exhibition) .hanok-feature-head [hidden] {display:none;}
+#hanok-lobby-stage:has(.exhibition) #start {width:calc(var(--exhibition-start)*1%); transform:none;}
+.exhibition {
+  position:relative; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; container-type:size; overflow:clip;
+  min-height:0; min-width:0; margin:0 5px; pointer-events:none;
+}
+.exhibition .exhibition-board {
+  width:calc(min(98cqw,88cqh) * var(--exhibition-board) / 100);
+  aspect-ratio:9/10;
+}
+.exhibition .board-grid {container-type:inline-size;}
+.exhibition .exhibition-marker {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:58%; height:58%; z-index:3; pointer-events:none; filter:drop-shadow(0 1px 2px #793b15);
+}

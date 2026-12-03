@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.1.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.ludoclash", "NCQ_SURVEY": {"schema_version": "1", "game": "ludoclash", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/ludoclash"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/ludoclash", "board": "https://ncroquis.github.io/ludoclash/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "f5b3ea949ffa437dadd4788ca996485e8d1d775f", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.1.2", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.ludoclash", "NCQ_SURVEY": {"schema_version": "1", "game": "ludoclash", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/ludoclash"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/ludoclash", "board": "https://ncroquis.github.io/ludoclash/feedback/"}, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "ludoclash", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "d7a77287de23a9ade844d22974d93d5c19235ebe", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
@@ -798,7 +798,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"ludoclash","pf":"web","mk":"web","tr":"share","vn":"0.1.1","vc":0,"cm":"f5b3ea9","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"ludoclash","pf":"web","mk":"web","tr":"share","vn":"0.1.2","vc":0,"cm":"d7a7728","ft":[]});
 
 (function(w){
   function no(){return false;}

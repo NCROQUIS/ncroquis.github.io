@@ -1,0 +1,12 @@
+{
+  "ruleset": "ludoclash-v1",
+  "mode": "rules",
+  "players": 2,
+  "queues": ["duel", "four"],
+  "queue_players": { "duel": 2, "four": 4 },
+  "unrated_queues": ["four"],
+  "ratings": "queue",
+  "turn_seconds": 15,
+  "rules_version": "ludoclash-v1",
+  "bots": { "count": 200, "min": 1100, "max": 1900, "ranking": true }
+}

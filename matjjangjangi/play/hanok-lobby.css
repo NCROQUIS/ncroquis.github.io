@@ -1,9 +1,9 @@
 @font-face{font-family:HanokTitle;src:url('./assets/hanok-lobby/title.woff2') format('woff2');font-weight:100 900;font-display:swap}
 .hanok-ui{--hanok-max-width:560px}
-body.forest-ui.hanok-ui:not(.in-match){background:#21140e}
-#hanok-lobby-host{position:absolute;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);display:flex;justify-content:center}
+
+#hanok-lobby-host{position:absolute;inset:0;display:flex;justify-content:center}
 #hanok-lobby-host[hidden]{display:none}
-#hanok-lobby-stage{--hn-cream:#fff0cb;position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(100%,var(--hanok-max-width,560px),calc(var(--hanok-available-height,100dvh)*.65));height:100%;min-height:0;overflow:hidden;container-type:inline-size;color:var(--hn-cream);background:#24140e url('./assets/hanok-lobby/background-clean-v3.webp') center/cover no-repeat;font-family:"Jangi Noto Sans KR",sans-serif}
+#hanok-lobby-stage{--hn-cream:#fff0cb;position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;overflow:hidden;container-type:inline-size;color:var(--hn-cream);background:#24140e url('./assets/hanok-lobby/background-clean-v3.webp') center/cover no-repeat;font-family:"Jangi Noto Sans KR",sans-serif}
 #hanok-lobby-stage:not([data-sized]){visibility:hidden}
 /* Keep lobby modals inside the height-constrained stage as well as the safe area. */
 .hanok-ui :is(#daily-puzzle,#watch-dialog,#rankings-dialog){max-width:min(calc(var(--hanok-lobby-width,var(--hanok-max-width,560px)) - 16px),calc(100vw - var(--ncq-left) - var(--ncq-right) - 24px))}
@@ -54,22 +54,23 @@ body.forest-ui.hanok-ui:not(.in-match){background:#21140e}
 #hanok-lobby-stage[data-density='compact'] .hanok-logo{width:60%;left:21%;top:0}
 #hanok-lobby-stage[data-density='tight'] .hanok-logo{width:57%;left:23%}
 html[lang='en'] #hanok-lobby-stage .hanok-secondary .hanok-panel{gap:5px;font-size:min(3.3cqw,15px)}
-.hanok-menu-dock{flex:none;position:relative;width:100%;max-width:var(--hanok-max-width,560px);height:clamp(55px,15.73vw,69px);min-height:55px;margin-inline:auto;container-type:inline-size;color:#fff0cb;font-family:"Jangi Noto Sans KR",sans-serif}
-#lobby-nav.hanok-bottom-nav{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:url('./assets/hanok-lobby/bottom-bar-idle.webp?v=66a7629f8b20') center/100% 100% no-repeat;box-shadow:none;overflow:hidden}
+.hanok-menu-dock{flex:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);width:100%;max-width:var(--hanok-max-width,560px);min-width:0;height:auto;aspect-ratio:941/148;min-height:55px;margin-inline:auto;container-type:inline-size;color:#fff0cb;font-family:"Jangi Noto Sans KR",sans-serif}
+#lobby-nav.hanok-bottom-nav{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:url('./assets/hanok-lobby/bottom-bar-idle.webp?v=66a7629f8b20') center/100% auto no-repeat;box-shadow:none;overflow:hidden}
 #lobby-nav.hanok-bottom-nav[hidden]{display:none}
-#lobby-nav .hanok-active-plaque{position:absolute;top:0;left:0;height:90.55%;width:33.333333%;z-index:0;background:url('./assets/hanok-lobby/nav-active-plaque.webp?v=777af2119374') center/100% 100% no-repeat;transform:translateX(calc(var(--hn-tab-index,1)*100%));pointer-events:none}
+#lobby-nav .hanok-active-plaque{position:absolute;top:0;left:0;height:100%;width:33.333333%;z-index:0;background:url('./assets/hanok-lobby/nav-active-plaque.webp?v=777af2119374') center/contain no-repeat;transform:translateX(calc(var(--hn-tab-index,1)*100%));pointer-events:none}
 #lobby-nav[data-ready='true'] .hanok-active-plaque{transition:transform 200ms cubic-bezier(.2,.75,.3,1)}
-#lobby-nav.hanok-bottom-nav button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:row;gap:8px;min-height:0;min-width:0;width:100%;height:100%;margin:0;padding:8px 0 4px;border:0;border-radius:0;background:none;box-shadow:none;font-family:inherit;font-size:4.4cqw;line-height:1.2;font-weight:700;color:#fff7e3;text-shadow:0 2px 2px #160805;touch-action:manipulation;cursor:pointer}
+#lobby-nav.hanok-bottom-nav button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:row;gap:8px;min-height:0;min-width:0;width:100%;height:100%;margin:0;padding:8px 0 4px;border:0;border-radius:0;background:none;box-shadow:none;font-family:inherit;font-size:clamp(13px,4.4cqw,25px);line-height:1.2;font-weight:700;color:#fff7e3;text-shadow:0 2px 2px #160805;touch-action:manipulation;cursor:pointer}
 #lobby-nav .hanok-menu-icon{position:relative;display:block;flex:none;width:32px;height:29px}
 #lobby-nav .hanok-menu-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 120ms}
 #lobby-nav .hanok-icon-active{opacity:0}
 #lobby-nav .hanok-icon-idle{opacity:1}
 #lobby-nav [data-tab='records'] .hanok-menu-icon{width:26px;height:24px}
 #lobby-nav [data-tab='home'] .hanok-menu-icon{width:29px;height:26px}
-#lobby-nav.hanok-bottom-nav button[aria-current='page']{flex-direction:column;gap:0;padding:1px 0 6px;color:#663811;text-shadow:0 1px #ffebaa;font-size:4.1cqw;line-height:1.1}
+#lobby-nav.hanok-bottom-nav button[aria-current='page']{flex-direction:column;gap:0;padding:1px 0 6px;color:#663811;text-shadow:0 1px #ffebaa;font-size:clamp(13px,4.1cqw,23px);line-height:1.1}
 #lobby-nav button[aria-current='page'] .hanok-icon-active{opacity:1}
 #lobby-nav button[aria-current='page'] .hanok-icon-idle{opacity:0}
 #lobby-nav.hanok-bottom-nav button:before,#lobby-nav.hanok-bottom-nav button:after{display:none}
-.forest-ui .hanok-tabbed-dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
-.hanok-tabbed-dialog>.hanok-panel-body{position:relative;min-height:0;overflow:hidden}
+.forest-ui .hanok-tabbed-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.hanok-tabbed-dialog>.hanok-panel-body{position:relative;min-width:0;min-height:0;overflow:hidden}
 .hanok-tabbed-dialog>.hanok-menu-dock{grid-row:2}
+@container(max-width:270px){#lobby-nav.hanok-bottom-nav button{flex-direction:column;gap:0;padding:1px 0 4px}}

@@ -84,10 +84,7 @@ html:not([lang='ko']) #shop.hanok-shop .hanok-shelf-title{display:none}
 #shop.hanok-shop[data-density='tight'] .stone-sample{height:8cqw;width:9cqw}
 #shop.hanok-shop[data-density='tight'] .stone-sample .stone:only-child{font-size:5.5cqw}
 #shop.hanok-shop[data-density='tight'] .board-sample{height:8cqw;width:7.2cqw}
-#shop.hanok-shop[data-density='tight'] .appearance-preview-panel{min-height:28cqw;padding:1.2cqw 3.8cqw;gap:1cqw}
+#shop.hanok-shop[data-density='tight'] .appearance-preview-panel{padding:1.2cqw 3.8cqw;gap:1cqw}
 #shop.hanok-shop[data-density='tight'] .shop-footer{margin-block:.5cqw}
 #shop.hanok-shop[data-density='tight'] .shop-content{padding-bottom:0}
 #shop.hanok-shop[data-density='tight'] .shop-settings{gap:.5cqw}
-#shop.hanok-shop[data-density='tight'] .hanok-menu-dock{height:44px;min-height:44px}
-#shop.hanok-shop[data-density='tight'] #lobby-nav button[aria-current='page']{font-size:12px;padding:0 0 3px}
-#shop.hanok-shop[data-density='tight'] #lobby-nav button[aria-current='page'] .hanok-menu-icon{width:26px;height:24px}

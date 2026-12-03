@@ -1,0 +1,18 @@
+/* All full pages share one safe, bounded frame. The surrounding area is black. */
+#app-viewport{position:fixed;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);pointer-events:none;visibility:hidden}
+html:has(body.hanok-ui){background:var(--app-letterbox,#000)}
+body.forest-ui.hanok-ui:has(>#app-frame){min-height:100dvh;background:var(--app-letterbox,#000)}
+body.forest-ui.hanok-ui>#app-frame{position:fixed;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);min-width:0;min-height:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:scale(var(--app-frame-scale));transform-origin:top left}
+body.hanok-ui>.shell>main{position:relative;min-width:0;min-height:0}
+body.hanok-ui>#together-match{inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);margin:0;transform:scale(var(--app-frame-scale));transform-origin:top left;background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
+.hanok-ui.in-match>#app-frame{background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
+.forest-ui.hanok-ui .tab-page-dialog{inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);max-height:var(--app-frame-height);margin:0;transform:scale(var(--app-frame-scale));transform-origin:top left}
+body.forest-ui.hanok-ui:has(>#app-frame) dialog::backdrop{background:#0009}
+/* Native modals keep their existing internal layout inside the same visible frame. */
+body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog){inset-block:var(--app-frame-top) calc(100dvh - var(--app-frame-top) - var(--app-display-height));inset-inline:var(--app-frame-left) calc(100vw - var(--app-frame-left) - var(--app-display-width));max-width:calc(var(--app-display-width) - 16px);max-height:calc(var(--app-display-height) - 16px);margin:auto}
+body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog)>form{max-height:calc(var(--app-display-height) - 54px)}
+/* The bar stretches; its tools stay on the right and identity consumes the rest. */
+#hanok-lobby-stage .topbar{width:100%;min-width:0}
+#hanok-lobby-stage .header-tools{margin-inline-start:auto}
+.hanok-ui.in-match .match{--board-area-width:100%;--board-area-height:max(0px, var(--app-frame-height) - var(--board-controls-height))}
+.hanok-ui.in-match .board-slot{width:100%;min-width:0;margin-inline:0}

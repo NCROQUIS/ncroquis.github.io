@@ -10,9 +10,9 @@
     "version": "0.1.7",
     "developer": "ncroquis-dev",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.ludoclash",
     "icon": "596c32555acd",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "beggar-king",

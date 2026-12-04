@@ -9,9 +9,9 @@
   let busy = false;
   let initialized = false, unavailable = false;
   let bannerSlot = null;
-  const preview = config.h5 === "test" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const h5 = Object.values(config.formats).some(f => f !== "BANNER") &&
-    ((location.origin === config.origin && config.h5 === "live") || preview);
+  // 빌드는 게임이 사용하는 지면을 정하고, 공개 사이트는 게임을 열 때의 광고 모드를 정한다.
+  const h5 = Object.entries(config.formats).some(([key, format]) => format !== "BANNER" && flags["NCQ_ADS_" + key]);
+  let mode = "off";
 
   function slotKey(slot) {
     return String(slot || "").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^NCQ_ADS_/, "");
@@ -29,8 +29,25 @@
   function push(options) {
     (w.adsbygoogle = w.adsbygoogle || []).push(options);
   }
-  function initialize() {
-    if (!h5) return Promise.resolve(false);
+  async function currentMode() {
+    if (location.origin !== config.origin) return "test"; // h5 표시가 켜진 로컬 시험 빌드
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch("/ncq-h5-ads.json", {
+        cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal
+      });
+      if (!response.ok) return "off";
+      const policy = await response.json();
+      if (policy?.client === config.client && ["live", "test"].includes(policy.h5)) return policy.h5;
+    } catch (_) { /* 설정을 받지 못하면 광고 없이 플레이한다. */ }
+    finally { clearTimeout(timer); }
+    return "off";
+  }
+  async function initialize() {
+    if (!h5) return false;
+    mode = await currentMode();
+    if (mode === "off") { unavailable = true; return false; }
     return new Promise(resolve => {
       function failed() { unavailable = true; resolve(false); }
       const timer = setTimeout(failed, 10000);
@@ -38,7 +55,7 @@
       tag.async = true;
       tag.crossOrigin = "anonymous";
       tag.dataset.adClient = config.client;
-      if (preview) tag.dataset.adbreakTest = "on";
+      if (mode === "test") tag.dataset.adbreakTest = "on";
       tag.onerror = () => { clearTimeout(timer); failed(); };
       tag.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + config.client;
       push({preloadAdBreaks: "on", onReady() {
@@ -57,6 +74,7 @@
   }
   const gaps = {start: timing("start", 30, 600), gap: timing("gap", 60, 300)};
   function note(event, key, extra) {
+    if (mode !== "live") return;
     try { w.NcqMetrics?._tool(event, {slot: key, format: config.formats[key].toLowerCase(), ...extra}); } catch (_) {}
   }
   function sound(action) {
@@ -129,9 +147,9 @@
       for (const [key, format] of Object.entries(config.formats)) {
         slots[key] = {on: can(key), format: format.toLowerCase(), loaded: false};
       }
-      const enabled = h5 || !!rail()?.available();
+      const enabled = (h5 && !unavailable) || !!rail()?.available();
       return {version: 10, platform: "web", mode: enabled ? "adsense" : "off", plugin: enabled,
-        ready: initialized || !!rail()?.available(), off: !enabled, test: preview, busy, privacyRequired: false,
+        ready: initialized || !!rail()?.available(), off: !enabled, test: mode === "test", busy, privacyRequired: false,
         slots, gaps, space: space(), banner: bannerSlot ? {slot: bannerSlot, position: "side", hidden: false} : null};
     }
   });

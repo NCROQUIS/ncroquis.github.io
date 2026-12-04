@@ -2,14 +2,50 @@
 window.NCQ = (function (flags) {
   var c = flags.NCQ_WEB_ADS;
   var site = location.origin === c.origin;
-  var preview = c.h5 === "test" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  var localTest = c.h5 === "test" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   for (var [slot, format] of Object.entries(c.formats)) {
-    var on = format === "BANNER" ? site && !!c.banner_slot : (site && c.h5 === "live") || preview;
+    var on = format === "BANNER" ? site && !!c.banner_slot : site || localTest;
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.22.2", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.matjjangomok", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "test", "formats": {"BANNER": "BANNER", "COINS": "REWARDED", "MATCH_END": "INTERSTITIAL"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/matjjangomok", "board": "https://ncroquis.github.io/matjjangomok/feedback/"}, "NCQ_SHARE": {"url": "https://ncroquis.github.io/matjjangomok/share/", "title": "맞짱 오목"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "matjjangomok", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "d01622728241eb7f1d1d41793f6efe94399b2cfb", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.22.3", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.matjjangomok", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "test", "formats": {"BANNER": "BANNER", "COINS": "REWARDED", "MATCH_END": "INTERSTITIAL"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/matjjangomok", "board": "https://ncroquis.github.io/matjjangomok/feedback/"}, "NCQ_SHARE": {"url": "https://ncroquis.github.io/matjjangomok/share/", "title": "맞짱 오목"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "matjjangomok", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1600": {"id": "coin_1600", "type": "consumable", "coins": 1600}, "COIN_200": {"id": "coin_200", "type": "consumable", "coins": 200}, "COIN_700": {"id": "coin_700", "type": "consumable", "coins": 700}, "REMOVE_ADS": {"id": "remove_ads", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "0cb9268221563c86e83e4f695b74f6d18d3645dc", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
+// NcqRuntime — browser capabilities shared by development and release builds.
+// ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
+(function () {
+  "use strict";
+  var w = typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : null;
+  if (!w || (w.NcqRuntime && w.NcqRuntime.version >= 1)) return;
+  var c = w.crypto;
+  var nativeUuid = c && typeof c.randomUUID === "function" ? c.randomUUID : null;
+
+  function uuid() {
+    if (nativeUuid) return nativeUuid.call(c);
+    if (!c || typeof c.getRandomValues !== "function") {
+      var error = new Error("Cryptographic random values are unavailable");
+      error.code = "NCQ_CRYPTO_UNAVAILABLE";
+      throw error;
+    }
+    var bytes = new Uint8Array(16);
+    c.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = [], i;
+    for (i = 0; i < bytes.length; i++) hex.push((bytes[i] + 256).toString(16).slice(1));
+    return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" +
+      hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10).join("");
+  }
+
+  // LAN HTTP has getRandomValues but no randomUUID. Keep existing game calls working.
+  // Never replace a native method or fall back to Math.random for request IDs.
+  if (c && !nativeUuid && typeof c.getRandomValues === "function") {
+    try {
+      Object.defineProperty(c, "randomUUID", {value: uuid, configurable: true, writable: true});
+    } catch (e) { /* A locked-down host can still use NcqRuntime.uuid(). */ }
+  }
+  w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
+}());
+
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
   "use strict";
@@ -807,14 +843,33 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"matjjangomok","pf":"web","mk":"web","tr":"share","vn":"1.22.2","vc":0,"cm":"d016227","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"matjjangomok","pf":"web","mk":"web","tr":"share","vn":"1.22.3","vc":0,"cm":"0cb9268","ft":[]});
 
 (function(w){
+  var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};
   function no(){return false;}
+  function preview(id){
+    if (!Object.prototype.hasOwnProperty.call(items,id)) return unavailable(id);
+    var lang=(w.NcqLang && w.NcqLang.lang) || w.navigator.language || "en";
+    if (w.document.getElementById("ncq-store-preview")) return unavailable(id);
+    var dialog=w.document.createElement("dialog"), text=w.document.createElement("p"), close=w.document.createElement("button");
+    var korean=/^ko/i.test(lang);
+    dialog.id="ncq-store-preview";
+    text.id="ncq-store-preview-text";
+    text.textContent=korean ? "구매 기능 준비 중입니다." : "Purchases are coming soon.";
+    dialog.setAttribute("aria-labelledby",text.id);
+    close.type="button"; close.textContent=korean ? "닫기" : "Close";
+    close.onclick=function(){dialog.close();};
+    dialog.append(text,close); w.document.body.appendChild(dialog);
+    return new Promise(function(resolve){
+      dialog.addEventListener("close",function(){dialog.remove();resolve({ok:false,id:id,code:"COMING_SOON"});},{once:true});
+      dialog.showModal();
+    });
+  }
   function unavailable(id){return Promise.resolve({ok:false,id:id,code:"UNAVAILABLE"});}
   var api={version:5,onGrant:function(){return api;},can:no,price:function(){return "";},
     ready:function(){return Promise.resolve(false);},owned:function(){return Promise.resolve(false);},
-    buy:unavailable,buyOnce:unavailable,restore:function(){return Promise.resolve({ok:false,restored:[],code:"UNAVAILABLE"});},
-    status:function(){return {platform:"web",mode:"off",off:true,ready:false,products:{}};}};
+    preview:preview,buy:preview,buyOnce:preview,restore:function(){return Promise.resolve({ok:false,restored:[],code:"UNAVAILABLE"});},
+    status:function(){return {platform:"web",mode:"off",off:true,ready:false,products:items};}};
   w.NcqIap=Object.freeze(api);
 })(window);

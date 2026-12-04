@@ -1,4 +1,4 @@
-window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"92b223bfa09403ab5bba3f894acbfe00824127fa","dirty":false,"version":"1.5.0","platform":"web","built_at":"2026-12-04T07:20:28+00:00"});
+window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"fe8761c439fe4910b7231f3e9487337542ab705b","dirty":false,"version":"1.5.1","platform":"web","built_at":"2026-12-04T08:01:35+00:00"});
 // NcqBuild — immutable build source identity, shared version labels and copy.
 // ES2017, no network, storage, authentication or game-state changes.
 (function () {

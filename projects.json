@@ -342,7 +342,7 @@
     "category": "카드",
     "play": "https://play.google.com/store/apps/details?id=com.ncroquis.solitaire",
     "icon": "7b2a8f44f000",
-    "stores": "googleplay"
+    "stores": "googleplay,toss"
   },
   {
     "codename": "kkochi",

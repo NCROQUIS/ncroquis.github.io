@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.5.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.chessroom", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "test", "formats": {"BANNER": "BANNER", "CHARGE": "REWARDED", "GAME_END": "INTERSTITIAL", "NICKNAME": "REWARDED", "REVIEW": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/chessroom", "board": "https://ncroquis.github.io/chessroom/feedback/"}, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "chessroom", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_RANK": {"apiUrl": "https://qqbajkltkhvhlwrxpgfn.supabase.co/functions/v1/ncq-rank", "game": "chessroom", "environment": "prod"}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "fe8761c439fe4910b7231f3e9487337542ab705b", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.5.2", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.chessroom", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "test", "formats": {"BANNER": "BANNER", "CHARGE": "REWARDED", "GAME_END": "INTERSTITIAL", "NICKNAME": "REWARDED", "REVIEW": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/chessroom", "board": "https://ncroquis.github.io/chessroom/feedback/"}, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "chessroom", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_RANK": {"apiUrl": "https://qqbajkltkhvhlwrxpgfn.supabase.co/functions/v1/ncq-rank", "game": "chessroom", "environment": "prod"}, "NCQ_WEB_DESTINATION": "public", "NCQ_SOURCE_COMMIT": "52642887c9016b2698b25ab4a269c7584e94b739", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
@@ -807,7 +807,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"chessroom","pf":"web","mk":"web","tr":"share","vn":"1.5.1","vc":0,"cm":"fe8761c","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"chessroom","pf":"web","mk":"web","tr":"share","vn":"1.5.2","vc":0,"cm":"5264288","ft":[]});
 
 (function(w){
   function no(){return false;}

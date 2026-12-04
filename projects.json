@@ -100,9 +100,9 @@
     "version": "1.3.0",
     "developer": "wakeup5",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.boardmates",
     "icon": "8d7fc3e9fee0",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "blackjack21",

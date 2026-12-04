@@ -535,5 +535,6 @@
 "<span>레이팅</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>": "<span>Rating</span><b><em class=\"rn\">{0}</em> <i class=\"{1}\">{2}{3}</i></b>",
 "평가하기": "Beri nilai game ini",
 "푼 퍼즐 {0}개": "Puzzle selesai: {0}",
-"완료한 레슨 {0}개": "Pelajaran selesai: {0}"
+"완료한 레슨 {0}개": "Pelajaran selesai: {0}",
+"대전하기": "Bertanding"
 }

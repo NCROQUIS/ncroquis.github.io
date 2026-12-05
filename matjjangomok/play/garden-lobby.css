@@ -8,18 +8,19 @@ body.garden-lobby:not(.in-match):not(.in-together) #game-frame { background: #b7
 #garden-stage .garden-layer { position: absolute; }
 #garden-stage .garden-layer > img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .garden-layer-title { transform: translateY(var(--garden-title-y,0px)) scale(var(--garden-title-scale,1)); transform-origin: 476.5px 250px; }
-.garden-layer-missions,.garden-layer-weekly { transform: translateY(var(--garden-side-y,0px)); }
+.garden-layer-missions,.garden-layer-weekly,.garden-layer-remove-ads { transform: translateY(var(--garden-side-y,0px)); }
+.garden-layer-remove-ads { z-index: 1; }
 .garden-layer-board { transform: translateY(var(--garden-board-y,0px)) scale(var(--garden-board-scale,1)); transform-origin: 476.5px 650px; }
 .garden-layer-profile { transform: translateY(var(--garden-profile-y,0px)); }
 .garden-layer-start { transform: translateY(var(--garden-start-y,0px)); }
 .garden-layer-secondary { transform: translateY(var(--garden-secondary-y,0px)); }
 .garden-layer-nav { transform: translateY(var(--garden-nav-y,0px)); }
-#garden-stage :is(#show-missions,#show-tournament) { --garden-offset-y: var(--garden-side-y); }
+#garden-stage :is(#show-missions,#show-tournament,#show-remove-ads) { --garden-offset-y: var(--garden-side-y); }
 #garden-stage #player-card { --garden-offset-y: var(--garden-profile-y); }
 #garden-stage #start { --garden-offset-y: var(--garden-start-y); }
 #garden-stage :is(#show-ai,#show-together) { --garden-offset-y: var(--garden-secondary-y); }
 #garden-stage #lobby-nav button { --garden-offset-y: var(--garden-nav-y); }
-#garden-stage:not([data-garden-ready]) { visibility: hidden; }
+#garden-stage:not([data-garden-mounted]) { visibility: hidden; }
 #garden-scene { position: absolute; inset: 0; pointer-events: none; }
 #garden-stage .garden-art { position: absolute; pointer-events: none; }
 #garden-stage :is(.topbar,.header-tools) { position: static; display: contents; }

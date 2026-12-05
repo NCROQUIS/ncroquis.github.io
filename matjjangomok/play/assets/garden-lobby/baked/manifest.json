@@ -1,13 +1,14 @@
 {
   "version": 1,
   "inputHashes": {
-    "garden-lobby-art.js": "6578f9834b6831e8cf8906812343b18fea3cdda9f09cae6174adeda80cc74e65",
+    "garden-lobby-art.js": "53991a5d39953781fb7aa789404a70e7c1ae6cc2a0ed87962410ef56fd8d3c2e",
     "lobby-board-layout.js": "d31f4715bac477d8cf3be93665834cef6a3cc50b5e0733e47b5d08818af563c7",
     "lobby-profile-layout.js": "9f3fbb44d6124d7030550ad3726ebb031005e8d508603b6452ea668534587a8e",
     "lobby-navigation.js": "19ceac101efd2335f13ac0ad66b4bffada74be89661951835961586baa93cfdd",
-    "scripts/bake-garden-lobby.mjs": "d78960ab7e73de5a14ba814a92245468e58e8b39d17ead6c9e053d6d024fb15a",
+    "lobby-ad-removal.js": "5a67d57e89aa3c8cad4a6d49ccc0003aea0083c649f330290dfc1867088b1f44",
+    "scripts/bake-garden-lobby.mjs": "9d95ffbd68b0feaa8c56eb88a56cd8fd5d09c07a44a4cc31616f5107c75fb0f0",
     "scripts/garden-lobby-source.css": "ba2884b13dd323c51f37986232082a5876f57299404bc835edb2aa67b57bfeff",
-    "scripts/garden-lobby-inputs.mjs": "ae651c79ad2b0bb0d2119860b940687802120d3d18dbc3b712027ea34de10568",
+    "scripts/garden-lobby-inputs.mjs": "f074efc083e0bfa60e1eb43c4076185c653f8f36bc7af5e97317f2b955a05f14",
     "assets/garden-lobby/sliced/slice-renderer.mjs": "f21d4f03700dafe4eda15c6d7f17e7cdc2e44ebf0ee1467bc2c39bc53d1799c1",
     "assets/garden-lobby/sliced/manifest.json": "2e3a6358d57f380c3bef81962c80662861a5350325aad108fd886b644ba96e82",
     "assets/garden-lobby/title.webp": "0a25cc61cd37b1becb8af69d8a1441cf113e4be521e1070a857586232e2b546b",
@@ -17,6 +18,7 @@
     "assets/garden-lobby/icon-settings.webp": "91bcce5fd898d0dc82cfc74626eae413fa934a20a9bc2ca7d56e3949dea2e51e",
     "assets/garden-lobby/icon-chevron-light.webp": "cbc5d1be318ea72f6a727e7b0b9e63c3fdcc665997fb763d1fe09a726b606ec7",
     "assets/garden-lobby/icon-missions.webp": "7b0ea837f742dc919ee3f33ac8c922a0456bae0b4a63a86c1bd8dfa9477f0911",
+    "assets/garden-lobby/icon-watch.webp": "fd7f1f032e2d3d5183200d2c3d3b37a97c6eaf05f9442f1a5ae09efba95f57ba",
     "assets/garden-lobby/icon-ranking.webp": "90f782e8e1fee01a0fe3220d5a938adf056589f82938d744254aaf203ad420a6",
     "assets/garden-lobby/bowl-white.webp": "abddf3efae2bcba9c4dd562ea89c3336ee81d706671acf8e4ac8c476d6a70485",
     "assets/garden-lobby/bowl-black.webp": "0cc774de739795a40ce1d455845dcca2b94db4f5f5c759025da754506921494b",
@@ -91,6 +93,17 @@
       ],
       "file": "missions.webp",
       "sha256": "2c86882d3c3895de8c78d52b92f3084b519e1adf09d9acc51055034f8374aaf7"
+    },
+    {
+      "id": "remove-ads",
+      "box": [
+        775,
+        420,
+        199,
+        209
+      ],
+      "file": "remove-ads.webp",
+      "sha256": "d65be8e53be79cf1b2d37ba45bb898fe7d99e08f34ff5d880131e12f69f1ac04"
     },
     {
       "id": "weekly",

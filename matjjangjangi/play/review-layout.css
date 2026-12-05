@@ -1,10 +1,15 @@
 /* Adapted from matjjangomok 68b4ac0: one-line players and one playback panel. */
 /* One playback surface; player rows and metadata no longer create separate cards. */
-.forest-ui.in-review .match { grid-template-rows: auto auto [board-start] auto [board-end] auto auto auto; }
+.forest-ui.in-review .match {
+  height:100%; min-height:0; padding:4px; gap:8px;
+  /* Spare height sits outside the two player rows, never between a card and board. */
+  grid-template-rows:auto minmax(54px,1fr) [board-start] auto [board-end] minmax(54px,1fr) auto auto;
+}
 .forest-ui.in-review #review-header {
   grid-template-columns: 36px minmax(0, 1fr) auto;
   gap: 6px;
   padding-bottom: 0;
+  height: 36px;
   min-height: 36px;
 }
 .forest-ui.in-review #review-header h1 { font-size: clamp(16px, 4.3vw, 23px); }
@@ -36,6 +41,8 @@
 .forest-ui.in-review #review-own-status { flex: 0 1 auto; max-width: 45%; }
 .forest-ui.in-review .review-playback {
   grid-area: 5 / 1 / 6 / -1;
+  height:76px; display:grid; grid-template-rows:42px 20px; gap:4px;
+  zoom:min(1, calc(64 / 76 / var(--app-frame-scale, 1)));
   min-width: 0; padding: 4px 10px; border: 1px solid #cdb990;
   border-radius: 12px; background: linear-gradient(#fff8eb, #eee3cc);
   color: #193e25; box-shadow: inset 0 1px #fffdf580, 0 2px 4px #001a0c40;
@@ -43,16 +50,13 @@
 :is(.forest-ui.in-review, .forest-ui.spectating) #review .review-controls {
   padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
 }
-.forest-ui.in-review #review .review-controls .review-button { width: 30px; height: 30px; }
+.forest-ui.in-review #review .review-controls { grid-area:1 / 1;height:42px;grid-template-columns:repeat(2,44px) minmax(0,1fr) repeat(2,44px);gap:4px; }
+.forest-ui.in-review #review .review-controls .review-button { width:38px;height:38px;min-height:0; }
 .forest-ui.in-review #review .review-controls #move-count { border: 0; background: none; box-shadow: none; }
+.forest-ui.in-review #review-position { grid-area:2 / 1;height:20px;min-height:20px; }
 #review-position {
   display: block; width: 100%; min-width: 0; min-height: 24px;
   margin: 0; padding: 0; accent-color: #568638; touch-action: pan-x;
-}
-.forest-ui.in-review #review .placement-timing {
-  padding: 4px 0 2px; margin-top: 2px;
-  border: 0; border-top: 1px solid #d1c8ae; border-radius: 0;
-  background: none; box-shadow: none; color: #193e25;
 }
 .forest-ui.in-review #review .review-result {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
@@ -76,12 +80,10 @@
   grid-area: 1 / 1; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
 }
 .forest-ui.spectating #review > .review-playback { display: block; }
-.forest-ui.spectating #review .review-playback > :is(.placement-timing, .review-result) { display: none; }
+.forest-ui.spectating #review .review-playback > .review-result { display: none; }
 .forest-ui.spectating .review-playback { border: 1px solid #c9b080; border-radius: 12px; padding: 4px 10px; background: #f4ecd8; color: #193e25; }
 @media (max-height: 700px) {
   .forest-ui.in-review #review-header, .forest-ui.in-review #review-header .review-button { min-height: 30px; }
-  .forest-ui.in-review #review .review-controls .review-button { width: 28px; height: 28px; }
-  .forest-ui.in-review .review-playback { padding-block: 2px; }
 }
 
 /* Janggi keeps its saved rank, Cho/Han piece mark and material count on the same row. */
@@ -95,8 +97,8 @@
 .forest-ui.in-review .review-player .jangi-material { color:#e4e2c9;font-size:10px; }
 .forest-ui.in-review #review-own-status { flex-direction:row;align-items:center; }
 .forest-ui.spectating #review > .review-playback { grid-column:1 / -1;min-width:0; }
-.forest-ui.in-review #review-opponent-row { grid-area:2 / 1 / 3 / -1; }
-.forest-ui.in-review #review-own-row { grid-area:4 / 1 / 5 / -1; }
+.forest-ui.in-review #review-opponent-row { grid-area:2 / 1 / 3 / -1;align-self:end; }
+.forest-ui.in-review #review-own-row { grid-area:4 / 1 / 5 / -1;align-self:start; }
 .forest-ui.in-review .review-player-row { min-width:0; }
 .forest-ui.in-review .review-player-row > .review-player { width:100%; }
 /* Captures keep a reserved tray, so first/previous/slider never move the board. */

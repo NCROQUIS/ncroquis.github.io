@@ -1,6 +1,6 @@
 /* Approved together picker: 84% width, 50px actions, unmodified shared artwork. */
 #together-formation{isolation:isolate;width:min(369.6px,calc((100vw - var(--ncq-left) - var(--ncq-right)) * .84));height:min(720px,calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 24px));padding:14px;border:0;border-radius:0;background:transparent;color:#43270f;box-shadow:none}
-#together-formation::before{content:'';position:absolute;inset:0;z-index:-1;border:var(--tg-frame-border,20px) solid transparent;border-image:url('./assets/hanok-records/card.webp') 72 fill stretch;border-image-width:var(--tg-frame-border,20px);pointer-events:none}
+#together-formation::before{content:none}
 #together-formation::backdrop{background:rgb(8 4 2 / 64%)}
 #together-formation .tg-formation-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
 #together-formation .tg-side{display:grid;grid-template-rows:auto minmax(0,1fr) 50px;gap:8px;min-width:0;min-height:0;padding:0;justify-content:normal}
@@ -11,9 +11,9 @@
 #together-formation .tg-side[data-ready] .tg-ready-state{padding-left:17px;background:url('./assets/ai-rank/green-selection.webp') center/100% 100% no-repeat;color:#fff1b9}
 #together-formation .tg-choices{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(52px,1fr));gap:7px;min-height:0;min-width:0}
 #together-formation .tg-choices button{isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:0;padding:7px 3px;border:0;border-radius:0;background:none;box-shadow:none}
-#together-formation .tg-choices button::before{content:'';position:absolute;inset:0;z-index:-1;border:9px solid transparent;border-image:url('./assets/hanok-shop/product-background.webp') 28 fill stretch;border-image-width:9px;pointer-events:none}
+#together-formation .tg-choices button::before{content:none}
 #together-formation .tg-choices button::after{content:none}
-#together-formation .tg-choices button[aria-pressed=true]::after{content:'';position:absolute;inset:-1px;z-index:1;border:11px solid transparent;border-image:url('./assets/hanok-shop/product-selected.webp') 35 fill stretch;border-image-width:11px;pointer-events:none}
+#together-formation .tg-choices button[aria-pressed=true]::after{content:none}
 #together-formation .tg-choice-pieces{display:flex;align-items:center;justify-content:center;gap:1px}
 #together-formation .tg-choice-pieces .stone{width:25px;height:25px;font-size:18px}
 #together-formation .tg-choice-pieces .stone:nth-child(3){margin-left:4px}
@@ -21,9 +21,9 @@
 #together-formation .tg-formation-actions{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:50px}
 #together-formation .tg-formation-actions button{position:relative;isolation:isolate;width:100%;height:50px;min-height:50px;min-width:0;margin:0;border:0;border-radius:0;background:none;box-shadow:none;white-space:nowrap}
 #together-formation .tg-formation-leave{padding:0 8px;font:700 18px/1.2 HanokTitle,serif;color:#fff0cf}
-#together-formation .tg-formation-leave::before{content:'';position:absolute;inset:0;z-index:-1;border:12px solid transparent;border-image:url('./assets/hanok-lobby/menu-panel-9slice.webp') 28 fill stretch;pointer-events:none}
+#together-formation .tg-formation-leave::before{content:none}
 #together-formation .tg-confirm{padding:0 12px;font:700 clamp(18px,5.4cqw,24px)/1.2 HanokTitle,serif;color:#fff0b8;text-shadow:0 1px 2px #501300}
-#together-formation .tg-confirm::before{content:'';position:absolute;inset:0;z-index:-1;border:38px solid transparent;border-width:0 38px;border-image:url('./assets/hanok-shop/apply-button.webp') 0 120 fill stretch;border-image-width:0 38px;pointer-events:none}
+#together-formation .tg-confirm::before{content:none}
 #together-formation .tg-confirm:disabled{opacity:.53}
 #together-formation .tg-divider{display:grid;gap:4px;align-content:center;justify-content:stretch;padding:9px 0;border-block:1px solid #b18347;text-align:center;color:#43270f}
 #together-formation .tg-divider-title{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
@@ -43,17 +43,4 @@
   #together-formation .tg-choice-label{letter-spacing:0}
   #together-formation .tg-divider{padding:6px 0}
 }
-@media(max-width:350px){#together-formation{padding:12px}#together-formation .tg-formation-shell{gap:7px}#together-formation .tg-side header{gap:4px}#together-formation .tg-ready-state{width:84px}}
-/* Very short, wide windows keep both users' actions visible in two columns. */
-@media(max-height:520px) and (min-width:600px){
-  #together-formation{width:min(720px,calc((100vw - var(--ncq-left) - var(--ncq-right)) * .84));padding:10px}
-  #together-formation .tg-formation-shell{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:6px}
-  #together-formation .tg-divider{grid-column:1/-1;grid-row:1;padding:0;border:0}
-  #together-formation .tg-divider h2{font-size:18px}
-  #together-formation .tg-auto-start{display:none}
-  #together-formation .tg-upper{grid-column:1;grid-row:2}
-  #together-formation .tg-side:not(.tg-upper){grid-column:2;grid-row:2}
-  #together-formation .tg-side{gap:4px}
-  #together-formation .tg-side header{min-height:28px}
-  #together-formation .tg-king{width:28px;height:28px;font-size:21px}
-}
+@container(max-width:300px){#together-formation .tg-formation-shell{gap:7px}#together-formation .tg-side header{gap:4px}#together-formation .tg-ready-state{width:84px}}

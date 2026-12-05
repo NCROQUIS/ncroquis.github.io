@@ -39,6 +39,10 @@
 #hanok-lobby-stage .hanok-quick .hanok-panel{flex-direction:column;width:52px;min-height:58px;height:auto;padding:6px 2px 5px;gap:2px;font-size:clamp(10px,2.9cqw,13px);line-height:1.25;white-space:normal;word-break:keep-all;text-align:center}
 #hanok-lobby-stage .hanok-quick .hanok-panel img{width:26px;height:27px;object-fit:contain}
 #hanok-lobby-stage .hanok-quick #show-missions{color:var(--hn-cream)}
+#hanok-lobby-stage .hanok-mission-group{position:relative;width:52px;min-width:0}
+#hanok-lobby-stage .hanok-quick #show-remove-ads{position:absolute;right:60px;top:0;width:52px;height:58px;min-height:58px;padding:5px 2px;gap:3px;font-size:11px;line-height:1.15;white-space:nowrap}
+#hanok-lobby-stage #show-remove-ads svg{width:28px;height:28px;flex:none;fill:none;stroke:#edcf8b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hanok-lobby-stage #show-remove-ads span{letter-spacing:-.045em}
 #hanok-lobby-stage #show-missions:after{display:none}
 #hanok-lobby-stage .hanok-notice{display:none;position:absolute;right:3px;top:2px;width:10px;height:10px;background:url('./assets/hanok-lobby/notification-dot.webp') center/contain no-repeat}
 #hanok-lobby-stage [data-ready]>.hanok-notice,#hanok-lobby-stage [data-reward-ready]>.hanok-notice{display:block}
@@ -46,6 +50,12 @@
 #hanok-lobby-stage #lobby-entry{display:block;position:static;margin:0;padding:0;background:none;border:0;box-shadow:none}
 #hanok-lobby-stage #start{position:relative;display:block;width:calc(100% - 24px);height:auto;min-height:44px;aspect-ratio:815/276;margin:0 auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;transform:translate(calc(var(--hn-start-x,0)*1cqw),calc(var(--hn-start-y,0)*1cqw)) scale(var(--hn-start-scale,1));transform-origin:center}
 #hanok-lobby-stage #start img{display:block;position:static;width:100%;height:100%;object-fit:contain}
+/* The animated patch starts at (284,0) on the 815×276 artwork. Clear the
+   original flag tips above the gold rim only once the patch has loaded. */
+#hanok-lobby-stage #start .hanok-start-flags{display:none;position:absolute;left:calc(100% * 284 / 815);top:0;width:calc(100% * 248 / 815);height:auto;pointer-events:none}
+/* Use the intact static button behind dialogs, including translucent ones. */
+body:not(:has(dialog[open])) #hanok-lobby-stage #start .hanok-start-flags{display:block}
+body:not(:has(dialog[open])) #hanok-lobby-stage #start:has(.hanok-start-flags)>img:first-child{clip-path:polygon(0 0,36% 0,36% 16.667%,64% 16.667%,64% 0,100% 0,100% 100%,0 100%)}
 #hanok-lobby-stage #start:before,#hanok-lobby-stage #start:after{display:none}
 #hanok-lobby-stage[data-short='true'] #start{width:calc((100% - 24px)*var(--hn-start-scale,1));transform:translate(calc(var(--hn-start-x,0)*1cqw),calc(var(--hn-start-y,0)*1cqw))}
 #hanok-lobby-stage[data-short='true'] .hanok-controls{padding-top:4px;padding-bottom:4px}

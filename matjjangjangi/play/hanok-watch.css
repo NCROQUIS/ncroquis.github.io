@@ -1,0 +1,22 @@
+/* Approved watch list: 64px cards, frame y=108, content scale 128%.
+   All art is reused; card.webp is sliced at the original 72px boundaries. */
+body.forest-ui.hanok-ui:has(#app-frame) #watch-dialog.hanok-watch.tab-page-dialog{position:fixed;inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);max-width:none;max-height:var(--app-frame-height);margin:0;padding:0;border:0;border-radius:0;transform:scale(var(--app-frame-scale));transform-origin:top left;container-type:inline-size;--list-dialog-scale:1;color:#ffedc2;background:#28130b url('./assets/hanok-shared/records-background.webp') center top/100% 100% no-repeat;overflow:hidden}
+#watch-dialog.hanok-watch .hanok-watch-stage{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;padding:0;gap:0;transform:none;font-family:'Jangi Noto Sans KR',sans-serif}
+#watch-dialog.hanok-watch .hanok-watch-stage:not([data-sized]){visibility:hidden}
+#watch-dialog.hanok-watch .lobby-feed{display:flex;flex-direction:column;flex:1;width:100%;min-width:0;min-height:0;margin:0;padding:0;gap:0}
+#watch-dialog.hanok-watch .lobby-feed>.list-body{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;margin:calc(44 * var(--hanok-page-unit)) calc(11 * var(--hanok-page-unit)) 12px calc(10 * var(--hanok-page-unit));padding:calc(12 * var(--hanok-page-unit)) calc(10 * var(--hanok-page-unit));overflow:hidden}
+#watch-dialog.hanok-watch #live-games{display:flex;flex-direction:column;flex:1;gap:calc(8 * var(--hanok-page-unit));width:100%;min-width:0;min-height:0;margin:0;padding:0 0 4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bd8c3d #28130b;list-style:none}
+#watch-dialog.hanok-watch #live-message{margin:auto;padding:24px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#e5bd75;text-align:center;font-size:14px}
+#watch-dialog.hanok-watch #live-games>.entry-row{flex:none;border:0;border-radius:0;background:none;box-shadow:none}
+#watch-dialog.hanok-watch #live-games .entry-body{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;width:100%;height:calc(64 * var(--hanok-page-unit));min-height:calc(64 * var(--hanok-page-unit));margin:0;padding:calc(6 * var(--hanok-page-unit)) calc(10 * var(--hanok-page-unit));gap:calc(11.52 * var(--hanok-page-unit));border:0;border-radius:0;background:none;box-shadow:none;color:#5e4124;line-height:1.2;text-align:left}
+#watch-dialog.hanok-watch #live-games .entry-body:before{content:none}
+#watch-dialog.hanok-watch .live-game-entry{--live-stone-size:calc(17.92 * var(--hanok-page-unit))}
+#watch-dialog.hanok-watch .live-game-entry :is(.live-game-players,.live-game-stats){gap:calc(3.84 * var(--hanok-page-unit))}
+#watch-dialog.hanok-watch .live-game-entry .live-game-player{grid-template-columns:var(--live-stone-size) auto minmax(0,1fr);gap:calc(5.504 * var(--hanok-page-unit))}
+#watch-dialog.hanok-watch .live-game-entry .stone{width:var(--live-stone-size);font-size:calc(12.8 * var(--hanok-page-unit))}
+#watch-dialog.hanok-watch .live-game-entry :is(.live-game-rank,.live-game-name){font-size:calc(15.36 * var(--hanok-page-unit))}
+#watch-dialog.hanok-watch .live-game-entry .live-game-rank{color:#604627}
+#watch-dialog.hanok-watch .live-game-entry .live-game-name{color:#283c28}
+#watch-dialog.hanok-watch .live-game-entry .live-game-stats{font-size:calc(14.08 * var(--hanok-page-unit));color:#7b6447;text-align:right}
+#watch-dialog.hanok-watch .live-game-entry .live-game-watchers{color:#7f5a2c}
+#watch-dialog.hanok-watch .live-game-entry .chevron{width:calc(8.96 * var(--hanok-page-unit));height:calc(8.96 * var(--hanok-page-unit));color:#9a7847}

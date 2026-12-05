@@ -1,0 +1,4 @@
+.slice-art{position:absolute;isolation:isolate;z-index:-1;display:block;overflow:hidden;pointer-events:none}
+.slice-selected{z-index:2;visibility:hidden}
+#together-formation [aria-pressed=true]>.slice-selected,#shop .appearance-choice:has(input:checked)>.slice-selected,#shop .shop-effect-option[aria-pressed=true]>.slice-selected{visibility:visible}
+.hanok-wallet{isolation:isolate}

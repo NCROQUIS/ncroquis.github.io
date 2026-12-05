@@ -89,6 +89,7 @@ const CSS = `.ncq-collect-layer {
   pointer-events: none;
 }
 .ncq-collect-layer::backdrop { background: transparent; pointer-events: none; }
+.ncq-collect-surface { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 .ncq-collect-piece,
 .ncq-collect-wallet i {
   display: block;
@@ -211,8 +212,17 @@ function create(options) {
       if (seen.size > 256) seen.delete(seen.values().next().value);
       if (d.hidden || (w.NcqMotion && w.NcqMotion.reduced())) return false;
       const width = w.innerWidth, height = w.innerHeight;
-      const size = limit(Number(p.size) || 28, 12, 80), margin = Math.max(22, size / 2 + 4);
+      const size = limit(Number(p.size) || 28, 12, 80);
+      const layout = p.layout || options.layout;
+      const frame = layout && element(layout.frame);
+      const rect = frame && frame.getBoundingClientRect();
+      const fitted = rect && rect.width > 0 && rect.height > 0 && Number.isFinite(layout.referenceWidth) && layout.referenceWidth > 0;
+      const gameScale = fitted ? rect.width / layout.referenceWidth : 1;
+      const margin = Math.max(22, size / 2 + 4) * gameScale;
       const safe = w.NcqSafe ? w.NcqSafe.space() : { top: 0, right: 0, bottom: 0, left: 0 };
+      const left = Math.max(safe.left, fitted ? rect.left : 0), top = Math.max(safe.top, fitted ? rect.top : 0);
+      const right = Math.min(width - safe.right, fitted ? rect.right : width);
+      const bottom = Math.min(height - safe.bottom, fitted ? rect.bottom : height);
       const clamp = function (v, low, high) { return Math.max(low, Math.min(Math.max(low, high), v)); };
       const start = point(p.from) || { x: width / 2, y: height / 2 };
       const layer = d.createElement("div");
@@ -228,10 +238,11 @@ function create(options) {
         style.textContent = CSS;
         (d.head || d.body).append(style);
       }
-      const topLayer = typeof layer.showPopover === "function";
+      const gameRoot = w.NcqPresentation && w.NcqPresentation.scoped && d.querySelector("[data-ncq-game-root]");
+      const topLayer = !gameRoot && typeof layer.showPopover === "function";
       if (topLayer) layer.setAttribute("popover", "manual");
       const dialogs = d.querySelectorAll("dialog[open]");
-      const parent = topLayer ? d.body : dialogs[dialogs.length - 1] || d.body;
+      const parent = gameRoot || (topLayer ? d.body : dialogs[dialogs.length - 1] || d.body);
       parent.append(layer);
       current = active = { layer: layer, animations: [], timers: new Set() };
       listen();
@@ -247,7 +258,16 @@ function create(options) {
       // Viewport CSS pixels; compensate for a transformed dialog in old WebViews.
       const bounds = layer.getBoundingClientRect();
       const scaleX = layer.offsetWidth / bounds.width || 1, scaleY = layer.offsetHeight / bounds.height || 1;
-      const local = function (v) { return { x: (v.x - bounds.left) * scaleX, y: (v.y - bounds.top) * scaleY }; };
+      let surface = layer;
+      if (fitted) {
+        // All artwork and paths share design units. Cancel any scale inherited from the fallback dialog.
+        surface = d.createElement("div");
+        surface.className = "ncq-collect-surface";
+        surface.style.transform = `scale(${gameScale * scaleX},${gameScale * scaleY})`;
+        layer.append(surface);
+      }
+      const unitX = fitted ? 1 / gameScale : scaleX, unitY = fitted ? 1 / gameScale : scaleY;
+      const local = function (v) { return { x: (v.x - bounds.left) * unitX, y: (v.y - bounds.top) * unitY }; };
       const end = local(destination), from = local(start);
       const hit = d.elementFromPoint(destination.x, destination.y);
       const blocker = hit && hit.getBoundingClientRect();
@@ -261,7 +281,7 @@ function create(options) {
         badge.style.left = end.x + "px"; badge.style.top = end.y + "px";
         const badgeIcon = d.createElement("i"), countLabel = d.createElement("strong");
         countLabel.textContent = String(p.value);
-        badge.append(badgeIcon, countLabel); layer.append(badge);
+        badge.append(badgeIcon, countLabel); surface.append(badge);
       }
       const count = Math.min(20, Math.max(8, Math.ceil(Math.log2(p.amount + 1) * 2))), arrivals = [], pulls = [];
       const gatherAt = (count - 1) * 14 + 12 + 305 + 90;
@@ -276,7 +296,7 @@ function create(options) {
       const source = d.createElement("i");
       source.className = "ncq-collect-source";
       source.style.left = from.x + "px"; source.style.top = from.y + "px";
-      layer.append(source);
+      surface.append(source);
       current.animations.push(source.animate([
         { opacity: 0, transform: "translate(-50%,-50%) scale(.5)" },
         { opacity: .8, transform: "translate(-50%,-50%) scale(1)", offset: .15 },
@@ -286,12 +306,12 @@ function create(options) {
       for (let i = 0; i < count; i++) {
         const piece = d.createElement("i"), trail = d.createElement("i");
         piece.className = "ncq-collect-piece"; trail.className = "ncq-collect-trail";
-        layer.append(trail, piece);
+        surface.append(trail, piece);
         const angle = i * 2.399963 + random() * .8;
-        const radius = Math.sqrt(random()) * Math.min(46 + count * 1.7, width * .22);
+        const radius = Math.sqrt(random()) * Math.min((46 + count * 1.7) * gameScale, (fitted ? rect.width : width) * .22);
         const spread = local({
-          x: clamp(start.x + Math.cos(angle) * radius, safe.left + margin, width - safe.right - margin),
-          y: clamp(start.y + Math.sin(angle) * radius, safe.top + margin, height - safe.bottom - margin)
+          x: clamp(start.x + Math.cos(angle) * radius, left + margin, right - margin),
+          y: clamp(start.y + Math.sin(angle) * radius, top + margin, bottom - margin)
         });
         const distance = Math.hypot(end.x - spread.x, end.y - spread.y);
         const birth = i * 14 + random() * 12, appear = 260 + random() * 45;
@@ -309,7 +329,7 @@ function create(options) {
       current.timing = { pullAt: Math.min.apply(Math, pulls), hitAt: arrivals[0], endAt: last + 240 };
       const impact = d.createElement("i");
       impact.className = "ncq-collect-impact";
-      impact.style.left = end.x + "px"; impact.style.top = end.y + "px"; layer.append(impact);
+      impact.style.left = end.x + "px"; impact.style.top = end.y + "px"; surface.append(impact);
       [arrivals[0], arrivals[Math.floor(count / 2)], last].forEach(function (at) {
         schedule(at, function () {
           current.animations.push(impact.animate([

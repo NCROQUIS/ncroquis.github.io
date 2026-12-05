@@ -1,0 +1,81 @@
+/* Approved paper table, 60 logical px rows, on the records/shop page shell. */
+body.forest-ui.hanok-ui:has(#app-frame) #rankings-dialog.hanok-rankings.tab-page-dialog{position:fixed;inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);max-width:none;max-height:var(--app-frame-height);margin:0;padding:0;border:0;border-radius:0;transform:scale(var(--app-frame-scale));transform-origin:top left;container-type:inline-size;--list-dialog-scale:1;--ranking-scale:1;color:#ffedc2;background:#28130b url('./assets/hanok-shared/records-background.webp') center top/100% 100% no-repeat;overflow:hidden}
+#rankings-dialog.hanok-rankings .hanok-rankings-stage{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;padding:0;gap:0;transform:none;font-family:'Jangi Noto Sans KR',sans-serif}
+#rankings-dialog.hanok-rankings .hanok-rankings-stage:not([data-sized]){visibility:hidden}
+#rankings-dialog.hanok-rankings #tournament{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;margin:0;padding:0;gap:0}
+#rankings-dialog.hanok-rankings .hanok-rankings-content{display:flex;flex-direction:column;flex:1;min-height:0;gap:7px;padding:0 calc(11 * var(--hanok-page-unit)) 9px calc(10 * var(--hanok-page-unit))}
+#rankings-dialog.hanok-rankings #ranking-tabs{margin:0;flex:none;gap:0;padding:0;border:0;background:none;box-shadow:none}
+#rankings-dialog.hanok-rankings .forest-championship-meta{position:relative;display:flex;justify-content:space-between;align-items:center;align-self:stretch;flex:none;width:auto;height:26px;margin:0;padding:0 5px;border:0;border-radius:0;background:none;box-shadow:none;color:#e4c389;font-size:12px;line-height:1.3;gap:10px}
+#rankings-dialog.hanok-rankings .forest-championship-meta>span{position:static;display:block;min-width:0;width:auto;height:auto;padding:0;font:inherit;color:inherit;white-space:normal;overflow-wrap:anywhere}
+#rankings-dialog.hanok-rankings .forest-championship-meta>span:before,#rankings-dialog.hanok-rankings .forest-championship-separator{display:none}
+#rankings-dialog.hanok-rankings .forest-championship-meta>.forest-championship-separator{display:none}
+#rankings-dialog.hanok-rankings #forest-championship-countdown{color:#e4c389;text-align:right}
+#rankings-dialog.hanok-rankings .forest-championship-meta>.hanok-ranking-meta-aside{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap}
+#rankings-dialog.hanok-rankings .hanok-ranking-participants:not(:empty):before{content:'·';margin-right:5px}
+#rankings-dialog.hanok-rankings .hanok-ranking-paper{position:relative;isolation:isolate;display:flex;flex-direction:column;flex:1;min-height:0;padding:12px 12px 8px;color:#382b18}
+/* Keep the complete corner ornament inside the source's approved 72px caps.
+   24/72 preserves the former 16/48 drawing scale without stretching its lines. */
+#rankings-dialog.hanok-rankings .hanok-ranking-paper:before,#rankings-dialog.hanok-rankings #ranking-player-card:before{content:none}
+#rankings-dialog.hanok-rankings .hanok-ranking-columns{display:grid;grid-template-columns:35px minmax(0,1fr) 56px;align-items:center;flex:none;height:25px;padding:0 7px 7px;border-bottom:1px solid #a97d3b;color:#6d4b22;font-size:11px;line-height:1.2}
+#rankings-dialog.hanok-rankings .hanok-ranking-columns>span:last-child{text-align:right}
+#rankings-dialog.hanok-rankings .ranking-panel{display:flex;flex-direction:column;flex:1;min-height:0;padding:0;margin:0}
+#rankings-dialog.hanok-rankings .ranking-panel>.list-body{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;padding:0;margin:0;border:0;background:none;box-shadow:none;overflow:hidden}
+#rankings-dialog.hanok-rankings :is(.ranking-dates,.ranking-summary,#tournament-attempts){display:none}
+#rankings-dialog.hanok-rankings .ranking-cards{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;gap:0;padding:0;margin:0;list-style:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b58948 transparent}
+#rankings-dialog.hanok-rankings .ranking-cards>li{flex:none;height:60px;min-height:60px;padding:0;margin:0;border:0;background:none;box-shadow:none}
+#rankings-dialog.hanok-rankings :is(.ranking-card,#ranking-player-card){position:relative;isolation:isolate;display:grid;grid-template-columns:27px 36px minmax(0,1fr) 50px;align-items:center;gap:7px;width:100%;height:60px;min-height:60px;margin:0;padding:7px;border:0;border-bottom:1px solid #b7925866;border-radius:0;background:none;box-shadow:none;color:#322411;text-align:left;text-shadow:none;overflow:hidden}
+#rankings-dialog.hanok-rankings #ranking-rating-panel .ranking-card{grid-template-columns:27px 36px minmax(0,1fr) 56px}
+#rankings-dialog.hanok-rankings .ranking-card[data-own-ranking]{background:#c6c99633}
+#rankings-dialog.hanok-rankings .ranking-place{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;width:27px;height:auto;padding:0;font:700 24px/1 RecordTitle,serif;color:#875a24;white-space:nowrap}
+#rankings-dialog.hanok-rankings .ranking-place:before{display:none}
+#rankings-dialog.hanok-rankings .ranking-place:after{content:attr(data-rank-unit);position:static;display:block;width:auto;height:auto;margin:1px 0 0;padding:0;background:none;mask:none;clip-path:none;transform:none;font:500 11px/1.1 'Jangi Noto Sans KR',sans-serif;color:#875a24}
+#rankings-dialog.hanok-rankings .player-card-identity{display:flex;align-items:center;justify-content:center;width:36px;min-width:0;height:36px;padding:0;gap:0}
+#rankings-dialog.hanok-rankings .player-avatar{position:relative;display:grid;place-items:center;width:36px;height:36px;min-width:0;flex:none;overflow:hidden;border:1px solid #fff9e9;border-radius:50%;background:#e7d0ae;color:#785c35;box-shadow:0 1px 3px #4b2b1233}
+#rankings-dialog.hanok-rankings .player-avatar>svg{position:static;display:block;width:22px;height:25px;margin:0;color:#875c35}
+#rankings-dialog.hanok-rankings .player-avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#rankings-dialog.hanok-rankings .player-card-badge{display:none}
+#rankings-dialog.hanok-rankings :is(.ranking-card,#ranking-player-card) .player-summary{display:flex;flex-direction:column;align-items:stretch;justify-content:center;align-self:center;min-width:0;gap:5px;margin:0;padding:0;border:0;background:none}
+#rankings-dialog.hanok-rankings :is(.ranking-card,#ranking-player-card) .player-name-line{display:flex;align-items:baseline;min-width:0;gap:5px;font:700 15px/1.15 RecordTitle,serif;letter-spacing:0;color:#27301f;white-space:nowrap}
+#rankings-dialog.hanok-rankings .player-card-rank{flex:none;min-width:0;font:600 11px/1.2 'Jangi Noto Sans KR',sans-serif;color:#6b512b}
+#rankings-dialog.hanok-rankings .player-card-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#rankings-dialog.hanok-rankings :is(.ranking-card,#ranking-player-card) .player-card-record{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11px/1.2 'Jangi Noto Sans KR',sans-serif;letter-spacing:0;color:#7a603d}
+#rankings-dialog.hanok-rankings :is(.ranking-card-score,[data-player-field='player-career']){position:static;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;width:auto;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#rankings-dialog.hanok-rankings .ranking-card-score>strong,#rankings-dialog.hanok-rankings .ranking-cards:lang(en) .ranking-card-score>strong{position:static;display:block;width:auto;min-width:0;height:auto;padding:0;margin:0;border:0;background:none;font:800 21px/1 'Jangi Noto Sans KR',sans-serif;color:#254529;letter-spacing:-.04em;text-align:right;white-space:nowrap}
+#rankings-dialog.hanok-rankings .ranking-card-score .hanok-ranking-score-unit{display:block;position:static;width:auto;height:auto;margin:0;padding:0;border:0;background:none;font:500 11px/1 'Jangi Noto Sans KR',sans-serif;letter-spacing:0;color:#6a5c39}
+#rankings-dialog.hanok-rankings .ranking-pagination-slot{flex:none;display:flex;align-items:center;justify-content:center;height:36px;margin:4px 0 0}
+#rankings-dialog.hanok-rankings .ranking-pagination{display:flex;align-items:center;justify-content:center;gap:18px;height:36px;margin:0;padding:0;color:#6e4b24;font-size:12px}
+#rankings-dialog.hanok-rankings .ranking-pagination button{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#rankings-dialog.hanok-rankings .ranking-pagination button img{width:29px;height:27px;object-fit:contain}
+#rankings-dialog.hanok-rankings .ranking-pagination button[aria-disabled='true']{opacity:.4}
+#rankings-dialog.hanok-rankings .ranking-pagination .list-count{min-width:0;color:#6e4b24;font-size:12px;line-height:1.2}
+#rankings-dialog.hanok-rankings .list-message{margin:auto;padding:16px 8px;border:0;background:none;color:#765431;text-align:center;font-size:13px}
+#rankings-dialog.hanok-rankings .ranking-retry{align-self:center;flex:none;min-height:44px;margin:0 0 12px;padding:4px 12px;color:#5a3a1a}
+#rankings-dialog.hanok-rankings .hanok-ranking-footer{flex:none;min-height:0}
+#rankings-dialog.hanok-rankings #play-footer{display:flex;flex-direction:column;gap:7px;width:100%;margin:0;padding:0}
+#rankings-dialog.hanok-rankings .hanok-ranking-own-title{margin:0 5px;padding:0;color:#edd197;font:600 12px/1.2 'Jangi Noto Sans KR',sans-serif}
+#rankings-dialog.hanok-rankings #ranking-player-card{height:64px;min-height:64px;padding:8px 10px;border:0;overflow:visible}
+#rankings-dialog.hanok-rankings #ranking-player-card .player-avatar{background:#ddd6a6;color:#294626}
+#rankings-dialog.hanok-rankings #ranking-player-card .player-avatar{width:36px;height:36px}
+#rankings-dialog.hanok-rankings #ranking-player-card .ranking-place{color:#875a24}
+#rankings-dialog.hanok-rankings .ranking-card .ranking-card-score,#rankings-dialog.hanok-rankings #ranking-player-card .ranking-card-score{background:none;box-shadow:none}
+#rankings-dialog.hanok-rankings #ranking-player-card :is(.profile-surface,.score-surface,.avatar-surface,.avatar-symbol,[data-player-field='player-card-detail'],[data-player-field='player-rating-label']){display:none}
+#rankings-dialog.hanok-rankings .hanok-ranking-action-slot{position:relative;min-height:50px}
+#rankings-dialog.hanok-rankings #tournament-entry{margin:0;padding:0}
+#rankings-dialog.hanok-rankings #join-tournament{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;width:100%;height:50px;min-height:50px;margin:0;padding:7px 16px;gap:8px;border:0;border-radius:0;background:none;box-shadow:none;color:#ffe6a1;font:700 23px/1.2 HanokTitle,serif;letter-spacing:0;text-shadow:0 2px 2px #3b0602}
+#rankings-dialog.hanok-rankings #join-tournament:before{content:none}
+#rankings-dialog.hanok-rankings :is(#join-tournament-label,#join-tournament-coins){transform:none}
+#rankings-dialog.hanok-rankings .tournament-coin-cost{align-items:center;gap:3px;color:#ffe6a1;font-size:17px;line-height:1.1}
+#rankings-dialog.hanok-rankings .tournament-coin-cost .shop-coin{width:22px;height:22px}
+#rankings-dialog.hanok-rankings #ranking-reward{position:relative;isolation:isolate;display:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 9px;min-height:50px;height:auto;margin:0;padding:6px 10px;border:0;border-radius:0;background:none;box-shadow:none;color:#ffe6a1}
+#rankings-dialog.hanok-rankings:has(#ranking-previous-panel:not([hidden])) #ranking-reward:not([hidden]){display:grid}
+#rankings-dialog.hanok-rankings #ranking-reward:before{content:none}
+#rankings-dialog.hanok-rankings #ranking-reward>*{position:static}
+#rankings-dialog.hanok-rankings .weekly-reward-icon{display:none}
+#rankings-dialog.hanok-rankings .weekly-reward-details{width:auto;padding:0 0 0 8px}
+#rankings-dialog.hanok-rankings .weekly-reward-details h2{color:#ffe6a1;font:700 15px/1.2 HanokTitle,serif}
+#rankings-dialog.hanok-rankings .weekly-reward-details p{color:#e5c68f;font-size:11px;line-height:1.3}
+#rankings-dialog.hanok-rankings .weekly-reward-claim.primary{position:static;display:flex;align-items:center;justify-content:center;flex-direction:row;gap:6px;width:auto;height:auto;min-height:38px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#ffe6a1}
+#rankings-dialog.hanok-rankings .weekly-reward-coins{width:auto;height:auto;margin:0;padding:0;gap:3px;border:0;background:none;box-shadow:none;color:#ffe6a1;font-size:17px;line-height:1.2;text-shadow:none}
+#rankings-dialog.hanok-rankings .weekly-reward-coins .shop-coin{width:22px;height:22px}
+#rankings-dialog.hanok-rankings .weekly-reward-action{width:auto;min-height:0;margin:0;padding:0;border:0;background:none!important;box-shadow:none!important;color:#ffe6a1!important;font-size:13px;line-height:1.2}
+#rankings-dialog.hanok-rankings .weekly-reward-feedback{grid-column:1/-1;margin:0;padding:0;color:#ffe6a1;font-size:11px;line-height:1.3}

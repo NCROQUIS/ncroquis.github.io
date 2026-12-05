@@ -41,7 +41,7 @@ body.in-ai-match #opponent-panel .match-avatar>svg{display:none}
 /* Approved picker: original record card and reference crops, without extra corner art. */
 #ai-rank-picker{isolation:isolate;container-type:inline-size;width:min(388px,calc(100vw - var(--ncq-left) - var(--ncq-right) - 24px));height:min(670px,calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 24px));padding:14px;border:0;border-radius:0;background:transparent;color:#422810;font-family:HanokTitle,serif;box-shadow:none}
 #ai-rank-picker[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
-#ai-rank-picker::before{content:'';position:absolute;inset:0;z-index:-1;border:var(--ai-frame-border,20px) solid transparent;border-image:url('./assets/hanok-records/card.webp') 72 fill stretch;border-image-width:var(--ai-frame-border,20px);pointer-events:none}
+#ai-rank-picker::before{content:none}
 #ai-rank-picker::backdrop{background:rgb(8 4 2 / 64%)}
 #ai-rank-picker header{position:relative;justify-content:center;min-height:48px;padding:0 40px 6px;border-bottom:1px solid #b18347}
 #ai-rank-picker h2{margin:0;font:800 clamp(20px,6.7cqi,28px)/1.15 HanokTitle,serif;letter-spacing:-.035em;white-space:nowrap;color:#43270f}

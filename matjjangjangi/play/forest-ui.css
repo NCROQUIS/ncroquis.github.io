@@ -171,7 +171,7 @@ body.forest-ui {
   --review-muted: #426044;
   --review-surface: linear-gradient(#fff8eb, #eee3cc);
 }
-.forest-ui.in-review :is(.review-player, .review-controls, .review-result, .review-button, .placement-timing) {
+.forest-ui.in-review :is(.review-player, .review-controls, .review-result, .review-button) {
   border-radius: var(--review-radius);
   border-color: #cdb990;
   background: var(--review-surface);
@@ -195,7 +195,7 @@ body.forest-ui {
   background: #e2ead4;
   color: var(--review-ink);
 }
-.forest-ui.in-review :is(.review-seat, #review-total, #review-passes, .placement-timing small) { color: var(--review-muted); }
+.forest-ui.in-review :is(.review-seat, #review-total, #review-passes) { color: var(--review-muted); }
 .forest-ui.in-review #review-mode { border-radius: var(--review-radius); background: #e0e7d2; color: var(--review-muted); }
 .forest-ui.in-review .review-turn { border-radius: var(--review-radius); background: #2f642d; color: #fff9e7; }
 .forest-ui.in-review #review-share {

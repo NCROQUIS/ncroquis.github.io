@@ -33,8 +33,15 @@
 #hanok-lobby-stage:has(.exhibition) .hanok-feature-button {min-height:44px; padding:4px 6px;}
 #hanok-lobby-stage:has(.exhibition) #hanok-weekly-place {font:inherit; color:inherit;}
 #hanok-lobby-stage:has(.exhibition) .hanok-feature-head [hidden] {display:none;}
-#hanok-lobby-stage:has(.exhibition) #start {width:calc(var(--exhibition-start)*1%); transform:none;}
+#hanok-lobby-stage:has(.exhibition) #start {
+  width:calc(var(--exhibition-start)*1%); transform:none;
+  translate:0 calc(var(--exhibition-start-y) * 1px);
+}
+#hanok-lobby-stage:has(.exhibition) .hanok-secondary {
+  translate:0 calc(var(--exhibition-secondary-y) * 1px);
+}
 .exhibition {
+  translate:0 calc(var(--exhibition-board-y) * 1px);
   position:relative; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items:center; container-type:size; overflow:clip;
   min-height:0; min-width:0; margin:0 5px; pointer-events:none;
 }

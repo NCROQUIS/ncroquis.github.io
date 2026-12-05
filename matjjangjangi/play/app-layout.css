@@ -1,23 +1,44 @@
 /* All full pages share one safe, bounded frame. The surrounding area is black. */
+body.hanok-ui #app-frame:not(:has(#hanok-lobby-stage)),
+body.hanok-ui[data-lobby-banner-pending] #hanok-lobby-stage{visibility:hidden}
 #app-viewport{position:fixed;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);pointer-events:none;visibility:hidden}
 html:has(body.hanok-ui){background:var(--app-letterbox,#000)}
-body.forest-ui.hanok-ui:has(>#app-frame){min-height:100dvh;background:var(--app-letterbox,#000)}
-body.forest-ui.hanok-ui>#app-frame{position:fixed;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);min-width:0;min-height:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:scale(var(--app-frame-scale));transform-origin:top left}
-body.hanok-ui>.shell>main{position:relative;min-width:0;min-height:0}
-body.hanok-ui>#together-match{inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);margin:0;transform:scale(var(--app-frame-scale));transform-origin:top left;background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
-.hanok-ui.in-match>#app-frame{background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
+body.forest-ui.hanok-ui:has(#app-frame){min-height:100dvh;background:var(--app-letterbox,#000)}
+body.forest-ui.hanok-ui #app-frame{position:fixed;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);min-width:0;min-height:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;transform:scale(var(--app-frame-scale));transform-origin:top left}
+body.hanok-ui .shell>main{position:relative;min-width:0;min-height:0}
+body.hanok-ui #together-match{inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);margin:0;transform:scale(var(--app-frame-scale));transform-origin:top left;background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
+.hanok-ui.in-match #app-frame{background:#103e20 url('./assets/forest-ui/background/forest_green.webp') center/cover}
 .forest-ui.hanok-ui .tab-page-dialog{inset:auto;left:var(--app-frame-left);top:var(--app-frame-top);width:var(--app-frame-width);height:var(--app-frame-height);max-height:var(--app-frame-height);margin:0;transform:scale(var(--app-frame-scale));transform-origin:top left}
-body.forest-ui.hanok-ui:has(>#app-frame) dialog::backdrop{background:#0009}
+body.forest-ui.hanok-ui:has(#app-frame) dialog::backdrop{background:#0009}
 /* Native modals keep their existing internal layout inside the same visible frame. */
-body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog){inset-block:var(--app-frame-top) calc(100dvh - var(--app-frame-top) - var(--app-display-height));inset-inline:var(--app-frame-left) calc(100vw - var(--app-frame-left) - var(--app-display-width));max-width:calc(var(--app-display-width) - 16px);max-height:calc(var(--app-display-height) - 16px);margin:auto}
-body.hanok-ui:has(>#app-frame) dialog:not(.tab-page-dialog)>form{max-height:calc(var(--app-display-height) - 54px)}
+body.hanok-ui:has(#app-frame) dialog:not(.tab-page-dialog){inset-block:var(--app-frame-top) calc(100dvh - var(--app-frame-top) - var(--app-display-height));inset-inline:var(--app-frame-left) calc(100vw - var(--app-frame-left) - var(--app-display-width));max-width:calc(var(--app-display-width) - 16px);max-height:calc(var(--app-display-height) - 16px);margin:auto}
+body.hanok-ui:has(#app-frame) dialog:not(.tab-page-dialog)>form{max-height:calc(var(--app-display-height) - 54px)}
 /* These modals use the same logical pixels and uniform scale as the game.
    Keep the center in display coordinates; size their contents before scaling. */
-body.hanok-ui:has(>#app-frame) dialog:is(#watch-dialog,#rankings-dialog,#missions,#daily-puzzle,#player-profile,#options){position:fixed;inset:auto;left:calc(var(--app-frame-left) + var(--app-display-width) / 2);top:calc(var(--app-frame-top) + var(--app-display-height) / 2);width:calc(var(--app-frame-width) - 24px);max-width:calc(var(--app-frame-width) - 24px);max-height:calc(var(--app-frame-height) - 24px);margin:0;transform:translate(-50%,-50%) scale(var(--app-frame-scale));transform-origin:center}
-body.hanok-ui:has(>#app-frame) :is(#watch-dialog,#rankings-dialog).forest-list-dialog{width:min(calc(var(--app-frame-width) - 24px),var(--list-dialog-height-width,560px))}
-body.hanok-ui:has(>#app-frame) dialog:is(#missions,#daily-puzzle){height:min(780px,calc(var(--app-frame-height) - 24px))}
-body.hanok-ui:has(>#app-frame) dialog:is(#player-profile,#options)>form{max-height:calc(var(--app-frame-height) - 60px)}
-body.hanok-ui:has(>#app-frame) dialog:is(#missions,#daily-puzzle)>form{max-height:100%}
+body.hanok-ui:has(#app-frame) dialog:is(#rankings-dialog,#missions,#daily-puzzle,#player-profile,#options,#together-formation,#ai-rank-picker){position:fixed;inset:auto;left:calc(var(--app-frame-left) + var(--app-display-width) / 2);top:calc(var(--app-frame-top) + var(--app-display-height) / 2);width:calc(var(--app-frame-width) - 24px);max-width:calc(var(--app-frame-width) - 24px);max-height:calc(var(--app-frame-height) - 24px);margin:0;transform:translate(-50%,-50%) scale(var(--app-frame-scale));transform-origin:center}
+body.hanok-ui:has(#app-frame) :is(#rankings-dialog).forest-list-dialog{width:min(calc(var(--app-frame-width) - 24px),var(--list-dialog-height-width,560px))}
+body.hanok-ui:has(#app-frame) dialog:is(#missions,#daily-puzzle,#player-profile,#options){
+  --popup-height:min(560px,calc(var(--app-frame-height) * .80));
+  width:min(336px,calc(var(--app-frame-width) - 32px));
+  max-height:var(--popup-height);
+}
+body.hanok-ui:has(#app-frame) dialog:is(#missions,#daily-puzzle){height:var(--popup-height)}
+/* Preparation stays a centered modal, with the same scale and visible margins. */
+body.hanok-ui:has(#app-frame) dialog:is(#together-formation,#ai-rank-picker){
+  width:min(336px,calc(var(--app-frame-width) * .84));
+  height:min(560px,calc(var(--app-frame-height) * .80));
+}
+body.hanok-ui:has(#app-frame) dialog:is(#player-profile,#options){
+  --popup-height:min(460px,calc(var(--app-frame-height) * .76));
+  width:min(320px,calc(var(--app-frame-width) - 32px));
+  padding:0;
+}
+body.hanok-ui:has(#app-frame) dialog:is(#player-profile,#options)>form{max-height:calc(var(--popup-height) - 2px)}
+#options>form{padding:14px}
+#player-profile>form{padding:12px 14px;gap:6px}
+#player-profile .profile-identity .player-avatar{width:52px;height:52px}
+#player-profile .profile-records>div{padding-block:6px}
+body.hanok-ui:has(#app-frame) dialog:is(#missions,#daily-puzzle)>form{max-height:100%}
 /* The bar stretches; its tools stay on the right and identity consumes the rest. */
 #hanok-lobby-stage .topbar{width:100%;min-width:0}
 #hanok-lobby-stage .header-tools{margin-inline-start:auto}

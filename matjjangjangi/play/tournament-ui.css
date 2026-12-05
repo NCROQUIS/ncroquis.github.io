@@ -1,0 +1,32 @@
+/* Baduk's two reward cards, using Jangi's existing fee consent and matching. */
+#tournament-catch-up{overflow:hidden}
+#tournament-catch-up>form{display:flex;flex-direction:column;min-height:0}
+#tournament-catch-up h2,.tournament-catch-up-actions{flex:none}
+#tournament-catch-up .tournament-entry-rewards{display:grid;gap:10px;margin:5px 0 6px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#tournament-catch-up .tournament-entry-reward{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:70px;padding:12px 14px;border:1px solid #eadbb7;border-radius:12px;background:#fbf3df;box-sizing:border-box}
+#tournament-catch-up .tournament-entry-reward:first-child{border-color:#dfc47c;background:#fff0c6}
+#tournament-catch-up .tournament-entry-label{min-width:0;font-size:1rem;line-height:1.5;font-weight:600;color:#214b35;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+#tournament-catch-up .tournament-entry-label-detail{font-size:.875rem;font-weight:500}
+#tournament-catch-up .tournament-entry-amount{display:flex;align-items:center;gap:8px;flex:none;font-size:1.75rem;line-height:1;font-weight:750;letter-spacing:-1px;color:#98620a;font-variant-numeric:tabular-nums}
+#tournament-catch-up .tournament-entry-coins{display:block;flex:none;width:42px;height:40px;background:url('./assets/forest-ui/shop/coin-stack.webp') center/contain no-repeat}
+.result-header{display:contents}
+.result-content{display:contents}
+#result[data-tournament]{width:min(372px,92vw);padding:14px 16px 16px;border:1px solid #d3b778;border-radius:20px;overflow:hidden}
+#result[data-tournament]>form{display:flex;flex-direction:column;gap:12px;min-height:0;font-variant-numeric:tabular-nums}
+#result[data-tournament] .result-content{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#result[data-tournament] .result-header,#result[data-tournament] #result-confirm{flex:none}
+#result[data-tournament] .result-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #e4d6c0}
+#result[data-tournament] #result-heading{margin:0;font-size:1.12rem;text-align:start;line-height:1.25;overflow-wrap:anywhere}
+#result-wallet{display:flex;flex:none;align-items:center;gap:6px;padding:5px 10px;border:1px solid #e3c68e;border-radius:99px;background:#f5e7cc;color:#604823;font-size:.82rem}
+#result-balance{font-size:1rem;color:#382d16}
+#result-wallet-coin{width:20px;height:20px}
+#result[data-tournament] .result-hero{flex:none;border:none;padding:0}
+#result[data-tournament] .result-badge{width:90px}
+#result-award{position:relative;display:flex;align-items:center;gap:9px;flex:none;padding:12px 14px;border:1px solid #e2ba67;border-radius:12px;background:linear-gradient(110deg,#f9e7b6,#fff6d8);color:#704510;line-height:1.15}
+#result-award[data-kind='refund']{background:linear-gradient(110deg,#deecd5,#f1f6e8);border-color:#a8c298;color:#275037}
+#result-award-label{flex:1;font-size:.92rem;font-weight:750;overflow-wrap:anywhere}
+#result-award-amount{font-size:1.4rem;font-weight:850}
+#result-award-coin{width:24px;height:24px}
+#result-flight{position:absolute;right:-14px;bottom:45%;width:100px;height:120px;pointer-events:none}
+#result-check-reward{flex:none}
+@media(max-width:350px){#result-wallet>span{display:none}}

@@ -243,7 +243,13 @@
 .jangi-checkmate-stamp[data-dynamic][data-fallback] .jangi-stamp-fallback { border:3px double #a7251b;border-radius:5px; }
 
 /* Approved card: profile/name/clock, fixed time track, then captured pieces inside. */
-.forest-ui .match-player { height:106px;grid-template-rows:minmax(35px,1fr) 4px 27px;padding:8px 12px;row-gap:5px; }
+.forest-ui .match-player {
+  --card-height:106;
+  height:calc(var(--card-height) * 1px);
+  /* Cap the displayed card, including its contents, after the game frame scales. */
+  zoom:min(1, calc(108 / var(--card-height) / var(--app-frame-scale, 1)));
+  grid-template-rows:minmax(35px,1fr) 4px 27px;padding:8px 12px;row-gap:5px;
+}
 .forest-ui .match-player .match-avatar { overflow:visible; }
 .forest-ui .match-player .match-avatar img { border-radius:50%; }
 .forest-ui .match-player .match-avatar .jangi-seat-badge { position:absolute;left:-5px;top:-5px;z-index:2;width:19px;height:19px;font-size:15px; }
@@ -258,10 +264,10 @@
 .forest-ui .match-player .jangi-captured-pile { width:calc(var(--capture-size) + (var(--pile-count) - 1)*4px);height:24px; }
 .forest-ui .match-player .jangi-captured-token { left:calc(var(--pile-index)*4px); }
 .forest-ui .match-player .jangi-captured-token .stone { font-size:18px; }
-.forest-ui .match[data-compact-board] .match-player { height:96px;grid-template-rows:minmax(32px,1fr) 4px 26px;padding:6px 10px;row-gap:4px; }
+.forest-ui .match[data-compact-board] .match-player { --card-height:96;grid-template-rows:minmax(32px,1fr) 4px 26px;padding:6px 10px;row-gap:4px; }
 .forest-ui .match[data-compact-board] .match-player .jangi-captured { --capture-size:22px;height:26px;min-height:26px;gap:5px; }
 .forest-ui .match[data-compact-board] .match-player .jangi-captured-token .stone { font-size:16px; }
-.forest-ui .match[data-tight-board] .match-player { height:84px;grid-template-rows:minmax(28px,1fr) 4px 23px;padding:4px 9px;row-gap:3px; }
+.forest-ui .match[data-tight-board] .match-player { --card-height:84;grid-template-rows:minmax(28px,1fr) 4px 23px;padding:4px 9px;row-gap:3px; }
 .forest-ui .match[data-tight-board] .match-player .jangi-captured { --capture-size:20px;height:23px;min-height:23px;gap:5px; }
 .forest-ui .match[data-tight-board] .match-player .jangi-captured-token .stone { font-size:15px; }
 .jangi-captured-token[data-capture-arriving] { visibility:hidden; }

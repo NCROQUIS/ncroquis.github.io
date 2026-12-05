@@ -108,7 +108,7 @@ h1, h2, p { margin: 0; }
 body:not(.in-match) {
   background: #faf8f4;
 }
-body:not(.in-match) > .shell {
+body:not(.in-match) .shell {
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -964,7 +964,6 @@ html:has(body.in-match) { overflow-x: clip; }
   --board-controls-height: calc(
     max(224px, 2 * var(--player-height) + 98px + 4 * var(--match-gap))
     + max(0px, var(--opening-status-height, 30px) - 30px)
-    + var(--placement-timing-height, 0px)
   );
   --board-area-width: calc(min(640px, 100vw) - var(--ncq-left, 0px) - var(--ncq-right, 0px) - 4px);
   --board-area-height: max(150px, 100dvh - var(--ncq-top, 0px) - var(--ncq-bottom, 0px) - var(--board-controls-height));
@@ -1722,7 +1721,6 @@ body.in-review, body.in-records {
 .in-review .review-controls { grid-area: 5 / 1 / 6 / -1; }
 .in-review .review-result { grid-area: 6 / 1; }
 .in-review :is(.review-footer, #review-play) { grid-area: 6 / 2; }
-.in-review .placement-timing { grid-area: 7 / 1 / 8 / -1; }
 .in-review .board-slot { filter: drop-shadow(0 6px 6px #573a2929); }
 .shared-review > .shell { height: 100dvh; }
 #review-play { display: grid; place-items: center; text-decoration: none; }
@@ -1750,29 +1748,6 @@ body.in-review, body.in-records {
 #review-move-numbers svg { width: 17px; }
 #review-move-numbers[aria-pressed="true"] { border-color: #4b7e54; background: #e1eddc; color: #235d36; }
 .review { display: grid; gap: clamp(8px, 1.9vw, 14px); }
-.placement-timing {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 5px 8px;
-  background: #fffaf2;
-  color: var(--ink);
-  font-size: .7rem;
-}
-.placement-timing output { text-align: end; font-variant-numeric: tabular-nums; }
-.placement-timing input {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-width: 0;
-  min-height: 20px;
-  margin: 0;
-  padding: 0;
-  accent-color: var(--green);
-}
-.placement-timing small { grid-column: 1 / -1; color: var(--muted); font-size: .62rem; }
 .review-footer {
   display: grid;
   grid-auto-flow: column;
@@ -2616,16 +2591,6 @@ dialog input { width: 100%; }
 .shop-ad-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; }
 .shop-ad-copy h3 { margin: 0; font-size: .93rem; line-height: 1.15; }
 .shop-ad-copy p { flex-basis: 100%; color: #455c4d; font-size: .73rem; line-height: 1.25; }
-.shop-ad-badge {
-  border: 1px solid #a8bba3;
-  border-radius: 99px;
-  padding: 1px 5px;
-  background: #fbfbef;
-  font-size: .64rem;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-}
 .shop-ad-actions { display: grid; justify-items: end; gap: 1px; }
 #shop-buy-remove-ads {
   display: inline-flex;
@@ -2651,16 +2616,6 @@ dialog input { width: 100%; }
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-#shop-restore-ads {
-  min-height: 24px;
-  padding: 2px 3px;
-  border: 0;
-  background: transparent;
-  color: #335843;
-  font-size: .66rem;
-  font-weight: 650;
-  text-decoration: underline;
 }
 .mission-dialog {
   --mission-accent: #417b26;
@@ -3171,7 +3126,7 @@ dialog input { width: 100%; }
 @container shop-dialog (max-height: 465px) {
   #shop:has(#shop-skins:not([hidden])) .shop-ad-offer { gap: 5px; }
   #shop:has(#shop-skins:not([hidden])) .shop-ad-icon { width: 28px; }
-  #shop:has(#shop-skins:not([hidden])) .shop-ad-copy :is(p, .shop-ad-badge) { display: none; }
+  #shop:has(#shop-skins:not([hidden])) .shop-ad-copy p { display: none; }
   #shop:has(#shop-skins:not([hidden])) .shop-ad-actions { display: flex; align-items: center; }
 }
 @container shop-skins (max-height: 270px) {

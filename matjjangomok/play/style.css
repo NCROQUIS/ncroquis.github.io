@@ -2686,16 +2686,6 @@ dialog input { width: 100%; }
 .shop-ad-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; }
 .shop-ad-copy h3 { margin: 0; font-size: .93rem; line-height: 1.15; }
 .shop-ad-copy p { flex-basis: 100%; color: #455c4d; font-size: .73rem; line-height: 1.25; }
-.shop-ad-badge {
-  border: 1px solid #a8bba3;
-  border-radius: 99px;
-  padding: 1px 5px;
-  background: #fbfbef;
-  font-size: .64rem;
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-}
 .shop-ad-actions { display: grid; justify-items: end; gap: 1px; }
 #shop-buy-remove-ads {
   display: inline-flex;
@@ -2721,16 +2711,6 @@ dialog input { width: 100%; }
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-#shop-restore-ads {
-  min-height: 24px;
-  padding: 2px 3px;
-  border: 0;
-  background: transparent;
-  color: #335843;
-  font-size: .66rem;
-  font-weight: 650;
-  text-decoration: underline;
 }
 .mission-dialog {
   --mission-accent: #417b26;
@@ -3241,7 +3221,7 @@ dialog input { width: 100%; }
 @container shop-dialog (max-height: 465px) {
   #shop:has(#shop-skins:not([hidden])) .shop-ad-offer { gap: 5px; }
   #shop:has(#shop-skins:not([hidden])) .shop-ad-icon { width: 28px; }
-  #shop:has(#shop-skins:not([hidden])) .shop-ad-copy :is(p, .shop-ad-badge) { display: none; }
+  #shop:has(#shop-skins:not([hidden])) .shop-ad-copy p { display: none; }
   #shop:has(#shop-skins:not([hidden])) .shop-ad-actions { display: flex; align-items: center; }
 }
 @container shop-skins (max-height: 270px) {

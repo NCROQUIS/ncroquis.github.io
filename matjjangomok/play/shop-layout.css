@@ -45,11 +45,9 @@
 #shop .shop-ad-copy { gap: 3px 8px; }
 #shop .shop-ad-copy h3 { font-size: 24px; line-height: 1.2; }
 #shop .shop-ad-copy p { font-size: 18px; }
-#shop .shop-ad-badge { padding: 2px 8px; font-size: 16px; }
 #shop .shop-ad-actions { gap: 4px; }
 #shop #shop-buy-remove-ads { min-height: 54px; padding: 8px 14px; gap: 6px; border-radius: 28px; font-size: 22px; }
 #shop #shop-buy-remove-ads svg { width: 18px; }
-#shop #shop-restore-ads { min-height: 30px; padding: 2px 8px; font-size: 18px; }
 
 /* Reuse the supplied ivory paper; CSS rims keep the common card corner size. */
 #shop :is(.shop-product, .appearance-choice) { position: relative; isolation: isolate; background: transparent; border-color: #d6bf92; }
@@ -120,7 +118,8 @@
 #shop .shop-skin-price::before { width: 14px; height: 14px; margin-inline-end: 5px; }
 #shop .stone-sample { display: flex; justify-content: center; width: min(100%, 104px); height: 100%; min-height: 0; gap: 6px; }
 #shop .stone-sample .stone { flex: none; width: auto; height: 100%; max-height: 50px; max-width: calc((100% - 6px) / 2); aspect-ratio: 1; }
-#shop .board-sample { max-height: 74px; }
+#shop .board-sample { max-width: 100%; max-height: 112px; }
+#shop #shop-board-choices .appearance-choice { padding-block: 4px; row-gap: 2px; }
 
 @container shop-skins (max-height: 540px) {
   #shop .grid-choice { min-height: 36px; padding: 4px 6px; gap: 6px; font-size: 18px; }
@@ -130,5 +129,5 @@
   #shop .appearance-group-heading h3 { font-size: 24px; }
   #shop .appearance-choice { padding-block: 8px; font-size: 19px; }
   #shop .shop-skin-status { font-size: 17px; }
-  #shop .board-sample { max-height: 60px; }
+  #shop .board-sample { max-height: 96px; }
 }

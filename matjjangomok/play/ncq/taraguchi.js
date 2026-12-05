@@ -1,4 +1,4 @@
-import { size } from "./position.js?v=32dd5799017a";
+import { size } from "./position.js?v=ef1fe709e4f5";
 
 export const offerCount = 10;
 const center = Math.floor(size / 2);

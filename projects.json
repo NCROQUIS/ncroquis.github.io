@@ -325,9 +325,9 @@
     "version": "1.8.0",
     "developer": "ncroquis-dev",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.matjjangbaduk",
     "icon": "911fcde78705",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "legend-demon",

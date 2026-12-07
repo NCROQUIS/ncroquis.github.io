@@ -100,9 +100,9 @@
     "version": "0.1.6",
     "developer": "Heo-SD",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.dominomaster",
     "icon": "f0941206c5ca",
-    "stores": ""
+    "stores": "googleplay"
   },
   {
     "codename": "boardmates",

@@ -402,7 +402,7 @@
     "category": "퍼즐",
     "play": "https://play.google.com/store/apps/details?id=com.ncroquis.mergyjuice",
     "icon": "6a4b9a8e12c9",
-    "stores": "googleplay"
+    "stores": "googleplay,toss"
   },
   {
     "codename": "billiards-pvp",

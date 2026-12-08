@@ -750,6 +750,22 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <p>가장 쉬운 방법은 결과 맨 아래 'Claude Code에서 개발 시작'을 누르는 거예요. 레포와 첫 요청이 채워진 Claude Code가 클라우드에서 열려서, 보내기만 누르면 시작해요. 내 PC에 내려받거나 폴더를 만들 필요가 없어요.</p>
       <p class="pencil">폴더를 고르라고 나오면 입력창 아래 맨 앞의 환경 고르기(로컬·Local)를 눌러 클라우드(Cloud)를 골라요. 링크를 크롬 같은 웹 브라우저에서 열어도 돼요 (레포까지 채워진 채로 열려요).</p>
     </li>
+
+    <li class="sheet" aria-labelledby="step6">
+      <span class="tape">6</span>
+      <h2 id="step6">(선택) 개발 대화창 깨우기</h2>
+      <p class="when">자리에 없을 때도 일이 이어지길 원하면 해요. 지금은 윈도 PC만 돼요.</p>
+      <p>출시가 막혔다가 관리자가 풀어 주면 프로젝트에 알림이 생겨요. 개발 대화는 다음 메시지를 보낼 때 그 알림을 받아요. 깨우기를 설정해 두면 새 알림이 올 때 내 PC가 그 대화를 1~2분 안에 깨워서 이어서 해요.</p>
+      <ol class="do">
+        <li>깨울 윈도 PC에 Claude Code를 설치하고 회사 계정으로 로그인해요. PowerShell에 아래 명령을 넣고, 끝나면 새 창에서 <code>claude auth login</code>을 실행해요.
+          <div class="slip"><code id="wake-install">irm https://claude.ai/install.ps1 | iex</code><button class="copy" type="button" data-copy="wake-install">명령 복사</button></div>
+        </li>
+        <li><a href="https://kickoff-476465444216.asia-northeast3.run.app/admin">관리자 페이지</a>에 회사 계정으로 로그인해 '내 프로젝트' 맨 아래 '대화창 깨우기'를 열어요. 프로젝트마다 깨울 대화 주소(<code>https://claude.ai/code/session_…</code>)를 넣고 저장해요. 주소를 모르면 그 대화에 "이 대화 주소 알려 줘"라고 물어요.</li>
+        <li>'연결 키 만들기'를 누르고, 나온 명령을 그 PC의 PowerShell에 붙여 넣어요. 1분쯤 뒤 PC가 확인했다고 나오면 '시험으로 깨우기'로 확인해요. 명령에는 연결 키가 들어 있어서 그 자리에서만 보여요.</li>
+      </ol>
+      <p>내가 다루는 프로젝트만 연결할 수 있어요. 그 PC가 켜져 있고 로그인돼 있어야 깨워요. Claude 사용량은 깨울 때만 들어요.</p>
+      <p class="pencil">끄려면 설치 명령의 <code>-Key '…'</code> 대신 <code>-Remove</code>를 붙여 그 PC에서 실행해요. 맥은 아직 안 돼요.</p>
+    </li>
   </ol>
 
   <section class="sheet" aria-labelledby="help-title">
@@ -791,6 +807,10 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <details>
         <summary>테스트 링크가 안 열리거나 화면이 하얘요</summary>
         <p>처음 올린 뒤 1~2분은 기다려요. 그래도 안 되면 Claude가 알려 준 오류를 Claude Code에 그대로 붙여 "이거 고쳐 줘"라고 해요. 이미지나 스크립트 주소가 /로 시작하는 게 흔한 원인이에요.</p>
+      </details>
+      <details>
+        <summary>관리자가 막힌 걸 풀었다는데 개발 대화가 그대로예요</summary>
+        <p>그 대화에 다음 메시지를 보내면 알림을 받아 이어서 해요. 메시지를 보내지 않아도 저절로 이어지게 하려면 6단계 '개발 대화창 깨우기'를 해요.</p>
       </details>
       <details>
         <summary>Unity로 만들고 싶어요</summary>

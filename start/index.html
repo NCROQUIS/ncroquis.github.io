@@ -760,12 +760,13 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
         <li>깨울 윈도 PC에 Claude Code를 설치하고 회사 계정으로 로그인해요. PowerShell에 아래 명령을 넣고, 끝나면 새 창에서 <code>claude auth login</code>을 실행해요.
           <div class="slip"><code id="wake-install">irm https://claude.ai/install.ps1 | iex</code><button class="copy" type="button" data-copy="wake-install">명령 복사</button></div>
         </li>
-        <li><a href="https://kickoff-476465444216.asia-northeast3.run.app/admin">관리자 페이지</a>에 회사 계정으로 로그인해 '내 프로젝트' 맨 아래 '대화창 깨우기'를 열어요. 프로젝트마다 깨울 대화 주소(<code>https://claude.ai/code/session_…</code>)를 넣고 저장해요. 주소를 모르면 그 대화에 "이 대화 주소 알려 줘"라고 물어요.</li>
-        <li>'연결 키 만들기'를 누르고, 나온 명령을 그 PC의 PowerShell에 붙여 넣어요. 1분쯤 뒤 PC가 확인했다고 나오면 '시험으로 깨우기'로 확인해요. 명령에는 연결 키가 들어 있어서 그 자리에서만 보여요.</li>
+        <li><a href="https://kickoff-476465444216.asia-northeast3.run.app/admin">관리자 페이지</a>에 회사 계정으로 로그인해 '내 프로젝트' 맨 아래 '대화창 깨우기'를 열고 '연결 키 만들기'를 눌러요.</li>
+        <li>나온 명령을 그 PC의 PowerShell에 붙여 넣어요. 1분쯤 뒤 화면에 PC가 확인했다고 나오면 끝이에요. 명령에는 연결 키가 들어 있어서 그 자리에서만 보여요.</li>
       </ol>
-      <p>내가 개발 대화에서 올린 요청(피드백·마켓 등록 등)에 관리자가 답하면, 2번에서 주소를 넣지 않았어도 그 요청을 올린 대화를 깨워요. 3번 설치만 해 두면 돼요. 2번의 주소는 그 밖의 알림(관리자 메모·기기 검사 결과 등)을 받을 대화예요.</p>
-      <p>Codex 대화도 깨워요. 2번에서 주소 대신 Codex 대화 번호(<code>01a2b3c4-…</code>)를 넣어요. 번호는 그 대화에 "이 대화의 thread ID 알려 줘"라고 물으면 나와요. 그 PC의 PowerShell에서 <code>codex --version</code>이 되면 되고, Codex 대화만 깨우면 1번의 Claude Code는 없어도 돼요.</p>
-      <p>내가 다루는 프로젝트만 연결할 수 있어요. 그 PC가 켜져 있고 로그인돼 있어야 깨워요. Claude 사용량은 깨울 때만 들어요.</p>
+      <p>이제 내가 개발 대화에서 올린 요청(피드백·마켓 등록 등)에 관리자가 답하면, 그 요청을 올린 대화를 깨워요. 프로젝트마다 따로 넣을 것은 없어요. 설치하지 않았으면 개발 대화가 요청을 올릴 때 한 번 권해 줘요.</p>
+      <p>Codex 대화도 깨워요. 그 PC의 PowerShell에서 <code>codex --version</code>이 되면 되고, Codex 대화만 깨우면 1번의 Claude Code는 없어도 돼요.</p>
+      <p>관리자 메모나 기기 검사 결과 같은 그 밖의 알림도 대화를 깨워 받으려면, 같은 칸의 '받을 대화를 직접 정하기'에 프로젝트마다 대화 주소(<code>https://claude.ai/code/session_…</code>, Codex는 대화 번호)를 넣어요.</p>
+      <p>그 PC가 켜져 있고 로그인돼 있어야 깨워요. Claude 사용량은 깨울 때만 들어요.</p>
       <p class="pencil">끄려면 설치 명령의 <code>-Key '…'</code> 대신 <code>-Remove</code>를 붙여 그 PC에서 실행해요. 맥은 아직 안 돼요.</p>
     </li>
   </ol>

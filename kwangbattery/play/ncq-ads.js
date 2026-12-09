@@ -2,7 +2,9 @@
  * ncq-ads 4
  *
  * 게임 코드에서 (지면 이름은 코드의 광고 지면 표시 NCQ_ADS_<이름>의 <이름>, 예: REVIVE)
- *   NcqAds.can(지면)                 이 빌드에서 이 지면 광고를 보여 줄 수 있으면 true (보상 버튼을 보일지 정할 때)
+ *   NcqAds.can(지면)                 이 빌드에서 이 지면 광고를 보여 줄 수 있으면 true (보상 버튼을 보일지 정할 때).
+ *                                    보상형 지면은 이때부터 광고를 미리 불러 둬요
+ *   NcqAds.preload(지면)              곧 쓸 보상형 지면을 미리 불러 둬요 (버튼이 보이기 전에 알려 주고 싶을 때, 선택)
  *   await NcqAds.rewarded(지면)       보상형 광고. 끝까지 봤을 때만 true (그때만 보상). 불러오는 동안은 NcqAds가 안내해요
  *   await NcqAds.interstitial(지면)   전면 광고. 닫힐 때까지 기다려요. 못 보여 주면(준비 전, 앱을 연 지 30초 안,
  *                                    앞 광고 뒤 60초 안) 바로 false. 두 간격은 게임마다 레포 release/android.json의
@@ -344,11 +346,22 @@
     }
   }
 
-  /** 켠 지면의 전면·보상형 광고를 미리 불러 둔다 */
+  /** 켠 지면의 전면 광고와, 게임이 쓰겠다고 알린 보상형 광고를 미리 불러 둔다.
+   * 보상형은 앱을 열 때 모두 불러 두지 않아요 (버튼이 한 번도 안 보이는 지면이 헛요청만 하고, 토스는 한 번에 하나씩이라
+   * 전면 광고 불러오기도 늦어져요). can·preload·rewarded를 부른 지면부터 불러 두고, 보여 준 뒤에는 다음 것을 불러요. */
+  var wanted = {};
   function preload() {
     Object.keys(units()).forEach(function (k) {
-      if (flagOn(k) && KINDS[formatOf(k)]) load(k);
+      var f = formatOf(k);
+      if (flagOn(k) && KINDS[f] && (f === "interstitial" || wanted[k])) load(k);
     });
+  }
+
+  /** 게임이 이 지면을 쓰겠다고 알렸다 (보상형: 그때부터 불러 둬요) */
+  function want(k) {
+    if (!k || wanted[k] || env().sim) return;
+    wanted[k] = true;
+    if (st.ready && flagOn(k) && KINDS[formatOf(k)]) load(k);
   }
 
 
@@ -566,6 +579,22 @@
     return env().native && !st.off && flagOn(k) && !!unit(k) && !!plugin();
   }
 
+  /** 게임이 부르는 can: 보여 줄 수 있는 보상형 지면이면 미리 불러 두기 시작해요 (버튼을 보일지 물을 때가 곧 쓸 때) */
+  function canShow(slot) {
+    var ok = can(slot);
+    if (ok) want(slotKey(slot));
+    return ok;
+  }
+
+  /** 곧 쓸 지면의 전면·보상형 광고를 미리 불러 둔다. 불러 뒀으면 true (공유 테스트는 바로 true). */
+  function preloadSlot(slot) {
+    var k = slotKey(slot);
+    if (env().sim) return Promise.resolve(!!k); // 공유 테스트: can처럼 true, 불러올 것은 없어요
+    if (!can(k) || !KINDS[formatOf(k)]) return Promise.resolve(false);
+    want(k);
+    return init().then(function (ok) { return ok ? load(k) : false; }, function () { return false; });
+  }
+
   // 전면 광고 간격: 빌드가 넣은 게임 설정(window.NCQ.NCQ_AD_TIMING의 start·gap, 초)이 있으면 그 값, 없으면 기본 (START_GAP·GAP)
   function timing(field, fallback, low, high) {
     try {
@@ -620,6 +649,7 @@
       });
     }
     if (!fits(k, "rewarded")) return Promise.resolve(false);
+    want(k);
     st.busy = true; // 기다리는 동안 두 번 누르기·다른 광고를 막아요
     var id = unit(k);
     var box = null;
@@ -1080,7 +1110,7 @@
   // ------------------------------------------------------------ 시작
   writeSpace(0, 0); // var(--ncq-banner-bottom)을 처음부터 쓸 수 있게
   var api = {
-    version: VERSION, can: can, rewarded: rewarded, interstitial: interstitial, banner: banner, hideBanner: hideBanner,
+    version: VERSION, can: canShow, preload: preloadSlot, rewarded: rewarded, interstitial: interstitial, banner: banner, hideBanner: hideBanner,
     ready: ready, privacyRequired: privacyRequired, showPrivacyOptions: showPrivacyOptions, bannerSpace: bannerSpace,
     status: status
   };
@@ -1094,6 +1124,7 @@
     api[name] = function () {
       var kakao = kakaoAds();
       var method = kakao ? kakao[name] : original;
+      if (typeof method !== "function") return Promise.resolve(false); // 카카오 도구에 없는 함수 (preload)
       if (!w.NcqPresentation || (name !== "interstitial" && name !== "rewarded")) return method.apply(kakao, arguments);
       var lease = w.NcqPresentation.reserve();
       if (!lease) return Promise.resolve(false);

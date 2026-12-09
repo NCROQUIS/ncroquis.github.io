@@ -1,4 +1,40 @@
-window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"52642887c9016b2698b25ab4a269c7584e94b739","dirty":false,"version":"1.5.2","platform":"web","built_at":"2026-12-04T08:23:43+00:00"});
+// NcqRuntime — browser capabilities shared by development and release builds.
+// ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
+(function () {
+  "use strict";
+  var w = typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : null;
+  if (!w || (w.NcqRuntime && w.NcqRuntime.version >= 1)) return;
+  var c = w.crypto;
+  var nativeUuid = c && typeof c.randomUUID === "function" ? c.randomUUID : null;
+
+  function uuid() {
+    if (nativeUuid) return nativeUuid.call(c);
+    if (!c || typeof c.getRandomValues !== "function") {
+      var error = new Error("Cryptographic random values are unavailable");
+      error.code = "NCQ_CRYPTO_UNAVAILABLE";
+      throw error;
+    }
+    var bytes = new Uint8Array(16);
+    c.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = [], i;
+    for (i = 0; i < bytes.length; i++) hex.push((bytes[i] + 256).toString(16).slice(1));
+    return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" +
+      hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10).join("");
+  }
+
+  // LAN HTTP has getRandomValues but no randomUUID. Keep existing game calls working.
+  // Never replace a native method or fall back to Math.random for request IDs.
+  if (c && !nativeUuid && typeof c.getRandomValues === "function") {
+    try {
+      Object.defineProperty(c, "randomUUID", {value: uuid, configurable: true, writable: true});
+    } catch (e) { /* A locked-down host can still use NcqRuntime.uuid(). */ }
+  }
+  w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
+}());
+
+window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"91cc29d2c5ec4aff881a16249bd911aaefe340f3","dirty":false,"version":"1.5.7","platform":"web","built_at":"2026-12-09T08:21:41+00:00"});
 // NcqBuild — immutable build source identity, shared version labels and copy.
 // ES2017, no network, storage, authentication or game-state changes.
 (function () {

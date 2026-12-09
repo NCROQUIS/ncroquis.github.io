@@ -90,19 +90,25 @@
       note("ad_call", key, {result: busy ? "busy" : "too_soon"});
       return Promise.resolve(false);
     }
+    const lease = w.NcqPresentation?.reserve();
+    if (w.NcqPresentation && !lease) return Promise.resolve(false);
     busy = true;
     return new Promise(resolve => {
       let done = false, shown = false, paused = false, viewed = false;
       let timer = setTimeout(() => finish(false), 10000);
+      function interrupted() { finish(false); }
+      w.addEventListener("pagehide", interrupted);
       function resume() {
-        if (paused) { paused = false; sound("resume"); }
+        if (paused) { paused = false; sound("resume"); lease?.release(); }
       }
       function finish(result) {
         if (done) return;
         done = true;
+        w.removeEventListener("pagehide", interrupted);
         clearTimeout(timer);
         resume();
         if (shown) lastShown = Date.now();
+        lease?.release();
         busy = false;
         if (result && reward) note("ad_reward", key, {});
         note("ad_call", key, {result: result ? (reward ? "rewarded" : "shown") : (shown ? "closed" : "no_ad")});
@@ -113,12 +119,16 @@
         beforeAd() {
           if (done || shown) return;
           clearTimeout(timer);
-          timer = setTimeout(() => finish(false), 300000);
+          // Only the provider can return the screen once it has been shown.
           paused = shown = true;
+          lease?.show();
           sound("pause");
           note("ad_show", key, {});
         },
-        afterAd: resume,
+        afterAd() {
+          resume();
+          if (!done) { clearTimeout(timer); timer = setTimeout(() => finish(false), 10000); }
+        },
         adBreakDone(info) { finish(reward ? viewed : shown && info?.breakStatus === "viewed"); }
       };
       if (reward) {

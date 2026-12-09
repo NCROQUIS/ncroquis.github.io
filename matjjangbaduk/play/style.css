@@ -1,5 +1,4 @@
 /* Original Omok UI + Jangi cards, with the approved compact Baduk header. */
-.match-build-version { display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:12px;opacity:.65; }
 .forest-ui .match[data-playing] .match-status { grid-template-rows:minmax(44px,auto) 20px;min-height:0;height:auto;gap:6px 8px;margin:0 0 8px;padding:4px 0; }
 .forest-ui .match[data-playing] .match-status-copy { grid-column:2;grid-row:1;display:block;min-height:0;align-self:center;color:#fff4d9;text-align:center; }
 .forest-ui .match[data-playing] .match-status h1 { margin:0;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0;white-space:nowrap; }
@@ -103,15 +102,18 @@
 }
 
 #board .cell[data-dead]::after {
-  content: "×";
+  content: "";
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cell-stone-size) * .65);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
   z-index: 4;
-  display: grid;
-  place-items: center;
   color: #b32620;
-  font-size: 7cqi;
-  font-weight: 800;
+  background:
+    linear-gradient(45deg, transparent 44%, currentColor 45% 55%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, currentColor 45% 55%, transparent 56%);
   pointer-events: none;
 }
 
@@ -149,6 +151,10 @@
 .forest-ui .match-player .color { display: none; }
 .forest-ui #live-actions { flex-wrap: nowrap; }
 .forest-ui #live-actions #request-score { flex: none; width: auto; max-width: 36%; min-height: 44px; padding: 5px 10px; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.score-request-copy { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0; }
+.score-request-copy small { font-size:.78em;font-weight:750;line-height:1.15; }
+.score-request-copy small[hidden] { display:none; }
+.forest-ui button[data-score-retry]:not([data-score-retry="0"]):disabled { opacity:.74;filter:saturate(.45); }
 .forest-ui #live-actions #place {
   flex: 1; width: auto; min-width: 0; min-height: 44px; padding: 5px 12px;
   border: 1px solid #c1a875; border-radius: 999px;
@@ -160,7 +166,9 @@
 }
 .forest-ui #live-actions #place:disabled { cursor: default; }
 .forest-ui #live-actions .placement-copy { flex: initial; gap: 2px; }
-.forest-ui #live-actions #place-state { color: inherit; font-size: 10px; }
+/* Keep the hint's line in the layout on both turns: it must never resize the board. */
+.forest-ui #live-actions #place-state { color:inherit;font-size:10px;display:block!important;min-height:1.4em; }
+.forest-ui #live-actions #place-state[hidden] { visibility:hidden; }
 .forest-ui #live-actions :is(#pass-turn, #resume-play) { flex: none; min-height: 44px; }
 .jangi-pass-notice { font-family: inherit; }
 .live-actions #pass-turn { width: auto; padding-inline: 16px; }
@@ -232,6 +240,111 @@ body.in-match:has(#match[data-together][data-together-turn="top"]) :is(#confirm-
 #result-subtitle {
   text-align: center;
   font-size: .86rem;
+}
+
+.result-header { display: contents; }
+#result[data-tournament] {
+  --room-height: calc(100dvh - var(--ncq-top, 0px) - var(--ncq-bottom, 0px) - 16px);
+  --result-gap: clamp(6px, calc((var(--room-height) - 405px) / 12), 12px);
+  --score-gap: clamp(1px, calc((var(--room-height) - 410px) / 20), 3px);
+  width: min(372px, calc(100vw - var(--ncq-left, 0px) - var(--ncq-right, 0px) - 28px));
+  padding: 14px 16px 16px;
+  border: 1px solid #d3b778;
+  border-radius: 20px;
+}
+#result[data-tournament] form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--result-gap);
+  max-height: calc(var(--room-height) - 32px);
+  font-variant-numeric: tabular-nums;
+}
+#result[data-tournament] form > :not(#result-score) { flex: none; }
+#result[data-tournament] .result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: var(--result-gap);
+  border-bottom: 1px solid #e4d6c0;
+}
+#result[data-tournament] #result-heading {
+  margin: 0;
+  font-size: 1.12rem;
+  text-align: start;
+  line-height: 1.2;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#result-wallet {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #e3c68e;
+  border-radius: 99px;
+  background: #f5e7cc;
+  color: #604823;
+  font-size: .82rem;
+}
+#result-balance { font-size: 1rem; color: #382d16; }
+#result-wallet-coin { width: 20px; height: 20px; }
+#result[data-tournament] .result-hero { border: none; padding: 0; }
+#result[data-tournament] .result-badge {
+  width: clamp(74px, calc(var(--room-height) / 6), 97px);
+}
+#result[data-tournament] #result-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+#result-award {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: var(--result-gap) 14px;
+  border: 1px solid #e2ba67;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f9e7b6, #fff6d8);
+  color: #704510;
+  line-height: 1.15;
+}
+#result-award[data-kind="refund"] {
+  background: linear-gradient(110deg, #deecd5, #f1f6e8);
+  border-color: #a8c298;
+  color: #275037;
+}
+#result-award-label { flex: 1; font-size: .92rem; font-weight: 750; overflow-wrap: anywhere; }
+#result-award-amount { font-size: 1.4rem; font-weight: 850; }
+#result-award-coin { width: 24px; height: 24px; }
+/* Constrain the collection burst to the space above the coin, clear of the score. */
+#result-flight { position: absolute; right: -14px; bottom: 60%; width: 100%; height: 120px; pointer-events: none; }
+#result[data-tournament] #result-score { overflow: auto; min-height: 0; }
+#result[data-tournament] #result-score:empty { display: none; }
+#result[data-tournament] .score-table { font-size: .87rem; line-height: 1.2; }
+#result[data-tournament] :is(td, th) { padding: var(--score-gap) 9px; }
+#result[data-tournament] th:not(:first-child)::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  background: var(--black-stone);
+}
+#result[data-tournament] th:last-child::before { background: var(--white-stone); border: 1px solid #bcb8ae; }
+#result[data-tournament] tr:last-child td {
+  border-top: 1px solid #d7c69d;
+  border-bottom: none;
+  padding-top: 5px;
+  color: #164c34;
+  font-size: .95rem;
+}
+@media (max-width: 350px) {
+  #result-wallet span { display: none; }
 }
 
 .dialog-heading {

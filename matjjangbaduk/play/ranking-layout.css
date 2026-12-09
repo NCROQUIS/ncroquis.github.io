@@ -2,6 +2,8 @@
 .ranking-resource { display: none; }
 #lobby-stage .ranking-resource { display: none; }
 #rankings-dialog { --ranking-scale: var(--list-dialog-scale); }
+/* Approved +36 stage-pixel shift: give the bottom inset back to the list. */
+#rankings-dialog .list-dialog-stage { padding-bottom: 13px; }
 #rankings-dialog :is(#tournament, #play-footer) { container-type: normal; }
 #rankings-dialog #tournament { flex: 1; min-height: 0; }
 #rankings-dialog .ranking-resource { position: absolute; inset: 0; display: block; pointer-events: none; }
@@ -22,6 +24,8 @@
 #rankings-dialog #forest-championship-period::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28'%3E%3Cg fill='none' stroke='%23f5eb3e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='21' height='21' rx='2'/%3E%3Cpath d='M3 11h21M8 2v6m10-6v6M8 16h1m7 0h1m-9 5h1m7 0h1'/%3E%3C/g%3E%3C/svg%3E"); }
 #rankings-dialog #forest-championship-countdown::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='12' fill='none' stroke='%23ffeb35' stroke-width='2.5'/%3E%3Cpath d='M14 6v9h6' fill='none' stroke='%23ffeb35' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
 #rankings-dialog [data-weekly-reward-ready]::after { width: 12px; height: 12px; margin-left: 6px; }
+#rankings-dialog #ranking-boards { grid-template-columns: repeat(2,1fr); }
+#rankings-dialog #ranking-tabs[hidden], #rankings-dialog .forest-championship-meta[hidden], #rankings-dialog #join-tournament[hidden] { display:none; }
 #rankings-dialog .ranking-panel { position: relative; flex: 1; min-height: 0; margin-top: 14px; gap: 0; }
 #rankings-dialog .ranking-panel > .list-body { flex: 1; min-height: 0; padding: 0 0 5px; overflow: hidden; }
 #rankings-dialog .ranking-panel > #tournament-attempts { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
@@ -119,6 +123,7 @@
 #rankings-dialog .ranking-card[data-own-ranking] .ranking-place:not([data-medal]) { color: #365e17; }
 #rankings-dialog .ranking-card[data-own-ranking] .ranking-card-score { background: #b7d68b; }
 #rankings-dialog .match-request { margin: 0 2px; }
+#rankings-dialog .tournament-entry-safety { margin: 0; }
 #rankings-dialog #join-tournament {
   position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center;
   width: 100%; height: 96px; min-height: 96px;

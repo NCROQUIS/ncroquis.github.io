@@ -10,6 +10,8 @@
 #garden-host .layer-nav { transform: translateY(var(--nav-y,0px)); }
 #garden-host .art,#garden-host .copy,#garden-host .divider { position: absolute; }
 #garden-host .art { pointer-events: none; }
+#garden-host .garden-profile-photo { position:absolute;object-fit:cover;border-radius:50%;pointer-events:none; }
+#garden-host .garden-profile-photo[hidden] { display:none; }
 #garden-host .art img { position: absolute; display: block; max-width: none; }
 #garden-host .copy { display: flex; align-items: center; white-space: nowrap; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.5px; pointer-events: none; }
 #garden-host .copy.center { justify-content: center; text-align: center; }
@@ -20,6 +22,7 @@
 #garden-host .hotspot { position: absolute; z-index: 10; pointer-events: auto; margin: 0; padding: 0; min-width: 0; border: 0; border-radius: 24px; background: transparent; cursor: pointer; }
 #garden-host .hotspot:hover { background: rgb(255 255 255 / 8%); }
 #garden-host .hotspot:focus-visible { outline: 5px solid #fff4b5; outline-offset: 4px; }
+#garden-host #show-remove-ads::before { content:"";display:block!important;position:absolute;left:-45px;top:-44px;width:200px;height:200px;pointer-events:none;background:url('./assets/forest-ui/shop/remove-ads.webp') center/contain no-repeat; }
 #garden-host .game-title { position:absolute;left:266.5px;top:151px;width:420px;margin:0;display:flex;justify-content:center;gap:8px;font-size:72px;font-weight:900;line-height:1.15;letter-spacing:-5px;color:#fff7df;text-align:center;-webkit-text-stroke:4px #64401e;paint-order:stroke fill;text-shadow:0 4px #6f451f,0 6px 1px #3b220c,0 9px 8px #59432155;padding-bottom:15px;transform:scale(var(--logo-scale,1));transform-origin:center; }
 #garden-host .game-title span { color: #fff8e9; -webkit-text-fill-color: #fff8e9; }
 #garden-host .game-title span+span { color: #ffd15d; -webkit-text-fill-color: #ffd15d; }
@@ -43,6 +46,7 @@ body.garden-ui #lobby>:not(#garden-host){display:none!important;}
 #garden-host .garden-source,#garden-host [hidden]{display:none!important;}
 #garden-host .hotspot{all:unset;box-sizing:border-box;position:absolute!important;z-index:10;pointer-events:auto;display:block!important;border-radius:24px;cursor:pointer;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;min-height:0!important;min-width:0!important;}
 #garden-host .hotspot::before,#garden-host .hotspot::after{display:none!important;}
+#garden-host .hotspot[hidden]{display:none!important;}
 #garden-host .hotspot:focus-visible{outline:5px solid #fff4b5;outline-offset:4px;}
 #garden-host .hotspot:disabled{cursor:wait;}
 #garden-host .hotspot:hover{background:#ffffff14!important;}

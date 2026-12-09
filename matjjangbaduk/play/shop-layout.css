@@ -22,7 +22,7 @@
   min-height: max(66px, calc(44px / var(--list-dialog-scale))); padding: 8px 20px; border-radius: 18px; font-size: 26px; line-height: 1.2; font-weight: 750;
 }
 #shop .shop-footer button[type="submit"] { min-width: 126px; }
-#shop :is(.shop-footer .primary, .shop-coin-buy, #shop-claim-test-coins) {
+#shop :is(.shop-footer .primary, .shop-coin-buy, #shop-claim-test-coins, #shop-buy-remove-ads) {
   color: #352700; background: linear-gradient(#ffeb7b, #ffc719 45%, #efa600);
   border: 2px solid #ffdf5d; box-shadow: inset 0 2px #fff8ce, inset 0 -2px #cf8c12, 0 3px 3px #00170b77;
 }
@@ -49,7 +49,6 @@
 #shop .shop-ad-actions { gap: 4px; }
 #shop #shop-buy-remove-ads { min-height: 54px; padding: 8px 14px; gap: 6px; border-radius: 28px; font-size: 22px; }
 #shop #shop-buy-remove-ads svg { width: 18px; }
-#shop #shop-restore-ads { min-height: 30px; padding: 2px 8px; font-size: 18px; }
 
 /* Reuse the supplied ivory paper; CSS rims keep the common card corner size. */
 #shop :is(.shop-product, .appearance-choice) { position: relative; isolation: isolate; background: transparent; border-color: #d6bf92; }

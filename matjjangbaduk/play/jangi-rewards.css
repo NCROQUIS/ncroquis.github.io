@@ -135,20 +135,49 @@
   background: #fffcf4;
 }
 
-#tournament-catch-up-summary {
+#tournament-catch-up .tournament-entry-rewards { display: grid; gap: 10px; margin: 5px 0 6px; }
+#tournament-catch-up .tournament-entry-reward {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: 9px;
-  background: #eaf0dd;
-  color: #3f5b24;
+  gap: 10px;
+  min-height: 70px;
+  padding: 12px 14px;
+  border: 1px solid #eadbb7;
+  border-radius: 12px;
+  background: #fbf3df;
+  box-sizing: border-box;
 }
-
-#tournament-catch-up-summary strong { white-space: nowrap; }
-
-#tournament-catch-up-message { color: var(--muted); font-size: .9rem; }
+#tournament-catch-up .tournament-entry-reward:first-child { border-color: #dfc47c; background: #fff0c6; }
+#tournament-catch-up .tournament-entry-label {
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #214b35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#tournament-catch-up .tournament-entry-label-detail { font-size: .875rem; font-weight: 500; }
+#tournament-catch-up .tournament-entry-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: #98620a;
+  font-variant-numeric: tabular-nums;
+}
+#tournament-catch-up .tournament-entry-coins {
+  display: block;
+  flex: none;
+  width: 42px;
+  height: 40px;
+  background: url("./assets/forest-ui/shop/coin-stack.webp") center / contain no-repeat;
+}
 
 .tournament-entry-safety { color: var(--muted); font-size: .8rem; line-height: 1.45; }
 

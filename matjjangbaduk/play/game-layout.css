@@ -11,6 +11,19 @@ html[data-ncq-viewport] body.forest-ui {
   padding: var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);
   background: var(--game-letterbox, #000000);
 }
+body.forest-ui #game-root {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+body.forest-ui #game-root > #game-frame.shell {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
 body.forest-ui #game-frame.shell {
   grid-area: 1 / 1;
   position: relative;
@@ -31,6 +44,16 @@ body.garden-ui:not(.in-match) #game-frame {
   background: #a78756 url('./assets/garden-lobby/background-calm.webp') var(--garden-background-position, center) / var(--garden-background-size, cover) no-repeat;
 }
 body.forest-ui.in-match #game-frame.shell { padding-inline: 12px; }
+
+/* Scoped web dialogs use show(), whose UA style does not center vertically.
+   Preserve each custom panel's layout and center ordinary prompts in NcqSafe. */
+:where([data-ncq-scoped]) dialog {
+  inset: var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);
+  margin: auto;
+  max-width: calc(100vw - var(--ncq-left) - var(--ncq-right) - 24px);
+  max-height: calc(100dvh - var(--ncq-top) - var(--ncq-bottom) - 16px);
+  overflow: auto;
+}
 
 /* Profile, options and both practice modes share one responsive popup width.
    Keep headers/actions fixed and scroll only the variable-length body. */
@@ -69,6 +92,14 @@ body.forest-ui #practice-dialog.frame-compact-dialog .practice-body {
   display: flex;
   flex-direction: column;
   flex: 0 1 auto;
+}
+body.forest-ui #practice-dialog.frame-compact-dialog .practice-group { flex: none; }
+@media (max-height:540px) and (min-width:600px) {
+  body.forest-ui #practice-dialog #practice-subtitle { display:none; }
+  body.forest-ui #practice-dialog h2 { font-size:20px; }
+  body.forest-ui #practice-dialog .practice-start { font-size:18px;padding-inline:4px;white-space:nowrap; }
+  body.forest-ui #practice-dialog .practice-choice-tick { display:none; }
+  body.forest-ui #practice-dialog .practice-choice:has(.stone) { flex-direction:column;gap:2px;padding:4px 2px; }
 }
 body.garden-ui #game-frame #lobby:not([hidden]) {
   position: absolute;

@@ -1,4 +1,40 @@
-window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"e90e6f3e7b953947b281d1a4eb70b58ab6a341b9","dirty":false,"version":"1.8.0","platform":"web","built_at":"2026-12-03T10:35:10+00:00"});
+// NcqRuntime — browser capabilities shared by development and release builds.
+// ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
+(function () {
+  "use strict";
+  var w = typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : null;
+  if (!w || (w.NcqRuntime && w.NcqRuntime.version >= 1)) return;
+  var c = w.crypto;
+  var nativeUuid = c && typeof c.randomUUID === "function" ? c.randomUUID : null;
+
+  function uuid() {
+    if (nativeUuid) return nativeUuid.call(c);
+    if (!c || typeof c.getRandomValues !== "function") {
+      var error = new Error("Cryptographic random values are unavailable");
+      error.code = "NCQ_CRYPTO_UNAVAILABLE";
+      throw error;
+    }
+    var bytes = new Uint8Array(16);
+    c.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = [], i;
+    for (i = 0; i < bytes.length; i++) hex.push((bytes[i] + 256).toString(16).slice(1));
+    return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" +
+      hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10).join("");
+  }
+
+  // LAN HTTP has getRandomValues but no randomUUID. Keep existing game calls working.
+  // Never replace a native method or fall back to Math.random for request IDs.
+  if (c && !nativeUuid && typeof c.getRandomValues === "function") {
+    try {
+      Object.defineProperty(c, "randomUUID", {value: uuid, configurable: true, writable: true});
+    } catch (e) { /* A locked-down host can still use NcqRuntime.uuid(). */ }
+  }
+  w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
+}());
+
+window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"7d8613c306f0b2d8200ab3583489a92e66113c46","dirty":false,"version":"1.12.2","platform":"web","built_at":"2026-12-09T09:19:42+00:00"});
 // NcqBuild — immutable build source identity, shared version labels and copy.
 // ES2017, no network, storage, authentication or game-state changes.
 (function () {
@@ -99,4 +135,58 @@ window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"e90e6f3e7b953947
     if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start, {once: true});
     else start();
   }
+})();
+
+;(function(){
+// Shared by the installed web build and the offline preview. The lobby owns its lifecycle.
+function showNcqTitle(parent, src, settings, finished) {
+  const layer = document.createElement("div");
+  layer.dataset.ncqBrandTitle = "";
+  layer.setAttribute("aria-hidden", "true");
+  const fixed = parent === document.documentElement;
+  const dark = settings.logo === "monoLight";
+  layer.style.cssText = "all:initial;display:flex;align-items:center;justify-content:center;pointer-events:none;" +
+    "top:0;left:0;width:100%;height:100%;opacity:1;z-index:2147483646;position:" +
+    (fixed ? "fixed" : "absolute") + ";background:" + (dark ? "#14161c" : "#fff");
+  const image = new Image();
+  image.alt = "";
+  image.style.cssText = "display:block;width:58%;height:42%;object-fit:contain;pointer-events:none";
+  image.style.opacity = settings.fadeIn ? "0" : "1";
+  const duration = (settings.fadeIn + settings.hold + settings.fadeOut) * 1000;
+  let guard, reveal, exit, ended = false;
+  function close() {
+    if (ended) return;
+    ended = true;
+    clearTimeout(guard);
+    image.onload = image.onerror = null;
+    if (reveal) reveal.cancel();
+    if (exit) exit.cancel();
+    layer.remove();
+    window.removeEventListener("pagehide", close);
+    if (finished) finished();
+  }
+  if (!duration) { close(); return close; }
+  image.onload = function () {
+    clearTimeout(guard);
+    if (!layer.animate) { close(); return; }
+    if (settings.fadeIn) {
+      reveal = image.animate([{opacity: 0}, {opacity: 1}], {duration: settings.fadeIn * 1000, fill: "both"});
+    }
+    exit = layer.animate([{opacity: 1}, {opacity: settings.fadeOut ? 0 : 1}], {
+      delay: (settings.fadeIn + settings.hold) * 1000, duration: settings.fadeOut * 1000, fill: "both"
+    });
+    exit.onfinish = close;
+    guard = setTimeout(close, duration + 150);
+  };
+  image.onerror = close;
+  layer.appendChild(image);
+  parent.appendChild(layer);  // Cover the lobby immediately, including while the PNG is decoding.
+  window.addEventListener("pagehide", close);
+  // If a local asset never arrives, don't play a late title over an active lobby.
+  guard = setTimeout(close, duration);
+  image.src = src;
+  return close;
+}
+
+var s=document.currentScript;if(s && s.hasAttribute('data-ncq-title'))showNcqTitle(document.documentElement,new URL('ncq-brand-title.png?v=d7ebd0d4e25d',s.src).href,{"logo":"secondary","fadeIn":1,"hold":1,"fadeOut":1});
 })();

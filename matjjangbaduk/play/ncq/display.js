@@ -154,6 +154,7 @@
         awake: awakeHow,
         awakeHeld: wake ? wake() : null,
         pageScroll: vp ? !!vp.pageScroll : null,
+        keyboardFocus: w.NcqFocus ? w.NcqFocus.status().keyboardFocus : null,
         motion: w.NcqMotion && w.NcqMotion.policy ? String(w.NcqMotion.policy) : null
       };
     }

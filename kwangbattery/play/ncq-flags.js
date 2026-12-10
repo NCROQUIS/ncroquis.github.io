@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.3.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.kwangbattery", "NCQ_SURVEY": {"schema_version": "1", "game": "kwangbattery", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/kwangbattery"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/kwangbattery", "board": "https://ncroquis.github.io/kwangbattery/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "ddf649ee1562a68b1074fde41101af0dfc77629b", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.4.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.kwangbattery", "NCQ_SURVEY": {"schema_version": "1", "game": "kwangbattery", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/kwangbattery"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/kwangbattery", "board": "https://ncroquis.github.io/kwangbattery/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "2344039b2935d3da63f737a7f64cec2694f0e0d6", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -36,6 +36,29 @@ Object.assign(window, window.NCQ);
   }
   w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
 }());
+
+/* NcqFocus — visual keyboard outlines are explicit opt-in; focus and input remain native. */
+(function (w, d) {
+  "use strict";
+  if (!w || !d || !d.documentElement || !d.createElement || w.NcqFocus) return;
+  var root = d.documentElement, config = (w.NCQ || {}).NCQ_VIEWPORT || {};
+  var visible = config.keyboardFocus === true;
+  var style = d.createElement("style"), rule = "html[data-ncq-keyboard-focus=hidden] :focus{outline:none!important}";
+  style.id = "ncq-focus-style";
+  // A named important layer also wins over an app's ID-specific important outline.
+  // The unlayered fallback covers older WebViews without cascade-layer support.
+  style.textContent = rule + "@layer ncq-keyboard-focus{" + rule + "}";
+  (d.head || root).appendChild(style);
+  function apply() { root.setAttribute("data-ncq-keyboard-focus", visible ? "visible" : "hidden"); }
+  w.NcqFocus = {
+    configure: function (options) {
+      if (options && typeof options.keyboardFocus === "boolean") { visible = options.keyboardFocus; apply(); }
+      return { keyboardFocus: visible };
+    },
+    status: function () { return { keyboardFocus: visible }; }
+  };
+  apply();
+})(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);
 
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
@@ -104,13 +127,15 @@ Object.assign(window, window.NCQ);
   w.NcqViewport = {
     configure:function (options) {
       if (options && typeof options.pageScroll === "boolean") { pageScroll = options.pageScroll; gesture = null; apply(); }
-      return { pageScroll:pageScroll };
+      if (options && typeof options.keyboardFocus === "boolean") w.NcqFocus.configure(options);
+      return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus };
     },
-    status:function () { return { pageScroll:pageScroll }; }
+    status:function () { return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus }; }
   };
   apply();
 })(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);
 
+if(window.NcqFocus && typeof window.NcqFocus.configure === 'function' && window.NCQ.NCQ_VIEWPORT){window.NcqFocus.configure(window.NCQ.NCQ_VIEWPORT);}
 if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && window.NCQ.NCQ_VIEWPORT){window.NcqViewport.configure(window.NCQ.NCQ_VIEWPORT);}
 
 /* NcqDisplay — 기기 화면 설정 한 곳 (엔크로키 공용 모듈). ES5로 써요 (오래된 WebView에서 게임 코드보다 먼저 돌아요).
@@ -269,6 +294,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
         awake: awakeHow,
         awakeHeld: wake ? wake() : null,
         pageScroll: vp ? !!vp.pageScroll : null,
+        keyboardFocus: w.NcqFocus ? w.NcqFocus.status().keyboardFocus : null,
         motion: w.NcqMotion && w.NcqMotion.policy ? String(w.NcqMotion.policy) : null
       };
     }
@@ -1020,7 +1046,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"kwangbattery","pf":"web","mk":"web","tr":"share","vn":"1.3.0","vc":0,"cm":"ddf649e","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"kwangbattery","pf":"web","mk":"web","tr":"share","vn":"1.4.0","vc":0,"cm":"2344039","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

@@ -1,3 +1,26 @@
+/* NcqFocus — visual keyboard outlines are explicit opt-in; focus and input remain native. */
+(function (w, d) {
+  "use strict";
+  if (!w || !d || !d.documentElement || !d.createElement || w.NcqFocus) return;
+  var root = d.documentElement, config = (w.NCQ || {}).NCQ_VIEWPORT || {};
+  var visible = config.keyboardFocus === true;
+  var style = d.createElement("style"), rule = "html[data-ncq-keyboard-focus=hidden] :focus{outline:none!important}";
+  style.id = "ncq-focus-style";
+  // A named important layer also wins over an app's ID-specific important outline.
+  // The unlayered fallback covers older WebViews without cascade-layer support.
+  style.textContent = rule + "@layer ncq-keyboard-focus{" + rule + "}";
+  (d.head || root).appendChild(style);
+  function apply() { root.setAttribute("data-ncq-keyboard-focus", visible ? "visible" : "hidden"); }
+  w.NcqFocus = {
+    configure: function (options) {
+      if (options && typeof options.keyboardFocus === "boolean") { visible = options.keyboardFocus; apply(); }
+      return { keyboardFocus: visible };
+    },
+    status: function () { return { keyboardFocus: visible }; }
+  };
+  apply();
+})(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);
+
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
   "use strict";
@@ -65,9 +88,10 @@
   w.NcqViewport = {
     configure:function (options) {
       if (options && typeof options.pageScroll === "boolean") { pageScroll = options.pageScroll; gesture = null; apply(); }
-      return { pageScroll:pageScroll };
+      if (options && typeof options.keyboardFocus === "boolean") w.NcqFocus.configure(options);
+      return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus };
     },
-    status:function () { return { pageScroll:pageScroll }; }
+    status:function () { return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus }; }
   };
   apply();
 })(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);

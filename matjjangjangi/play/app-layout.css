@@ -44,3 +44,9 @@ body.hanok-ui:has(#app-frame) dialog:is(#missions,#daily-puzzle)>form{max-height
 #hanok-lobby-stage .header-tools{margin-inline-start:auto}
 .hanok-ui.in-match .match{--board-area-width:100%;--board-area-height:max(0px, var(--app-frame-height) - var(--board-controls-height))}
 .hanok-ui.in-match .board-slot{width:100%;min-width:0;margin-inline:0}
+/* Shared NcqAuth connection row: the approved 58px row / 26px brand icon live in the module. */
+#options-auth {
+  --ncq-auth-bg: #f9f2df;
+  --ncq-auth-border: #c6c3a1;
+  --ncq-auth-ink: #244d36;
+}

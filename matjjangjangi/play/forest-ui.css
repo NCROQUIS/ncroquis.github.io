@@ -249,8 +249,8 @@ body.forest-ui {
   display: flex; align-items: center; justify-content: center; gap: 7px;
   width: 100%; min-width: 0; height: 44px; min-height: 44px; padding: 0 10px;
   border: 0; border-radius: 999px; background: none; box-shadow: none;
-  color: #2b2104; font-size: clamp(14px, 4vw, 18px); font-weight: 700; line-height: 1.15;
-  text-shadow: 0 1px 1px #fff5b6;
+  color: #ffe6a1; font-size: clamp(14px, 4vw, 18px); font-weight: 700; line-height: 1.15;
+  text-shadow: 0 2px 2px #3b0602;
 }
 .forest-ui.in-review.post-match-review #join-tournament .ranking-primary-surface {
   position: absolute; inset: 0; display: block; pointer-events: none;
@@ -260,7 +260,7 @@ body.forest-ui {
 .forest-ui.in-review.post-match-review #join-tournament .tournament-coin-cost { flex: none; font-size: inherit; color: inherit; }
 .forest-ui.in-review.post-match-review #join-tournament .shop-coin { width: 16px; height: 16px; }
 .forest-ui.in-review.post-match-review #join-tournament:not(:disabled):hover { filter: brightness(1.06); }
-.forest-ui.in-review.post-match-review #join-tournament:disabled { opacity: 1; filter: grayscale(.7) brightness(.92); color: #695a35; }
+.forest-ui.in-review.post-match-review #join-tournament:disabled { opacity: 1; filter: grayscale(.7) brightness(.92); }
 .forest-ui.in-review.post-match-review #join-tournament:focus-visible { outline-color: #e4bc53; }
 .lobby-art-stone:nth-last-child(2) { animation: lobby-stone-drop 5s ease-out infinite; }
 .lobby-art-stone:last-child { animation: lobby-stone-drop 5s .6s ease-out infinite; }

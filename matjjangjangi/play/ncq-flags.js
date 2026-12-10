@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.31.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.matjjangjangi", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "test", "formats": {"BANNER": "BANNER", "COINS": "REWARDED", "MATCH_END": "INTERSTITIAL", "PUZZLE_HINT": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/matjjangjangi", "board": "https://ncroquis.github.io/matjjangjangi/feedback/"}, "NCQ_SHARE": {"url": "https://ncroquis.github.io/matjjangjangi/share/", "title": "맞짱 장기"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "matjjangjangi", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1600": {"id": "coin_1600", "type": "consumable", "coins": 1600}, "COIN_200": {"id": "coin_200", "type": "consumable", "coins": 200}, "COIN_700": {"id": "coin_700", "type": "consumable", "coins": 700}, "REMOVE_ADS": {"id": "remove_ads", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "b2fd4f84ea068b08c1c20f599ee33c1b0c337c71", "NCQ_VIEWPORT": {"pageScroll": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.2.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.matjjangjangi", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "COINS": "REWARDED", "MATCH_END": "INTERSTITIAL", "PUZZLE_HINT": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/matjjangjangi", "board": "https://ncroquis.github.io/matjjangjangi/feedback/"}, "NCQ_SHARE": {"url": "https://ncroquis.github.io/matjjangjangi/share/", "title": "맞짱 장기"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "matjjangjangi", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1600": {"id": "coin_1600", "type": "consumable", "coins": 1600}, "COIN_200": {"id": "coin_200", "type": "consumable", "coins": 200}, "COIN_700": {"id": "coin_700", "type": "consumable", "coins": 700}, "REMOVE_ADS": {"id": "remove_ads", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "b8f12178ecfed0c0cea0435be410e0845e4942f7", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -45,6 +45,29 @@ Object.assign(window, window.NCQ);
   }
   w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
 }());
+
+/* NcqFocus — visual keyboard outlines are explicit opt-in; focus and input remain native. */
+(function (w, d) {
+  "use strict";
+  if (!w || !d || !d.documentElement || !d.createElement || w.NcqFocus) return;
+  var root = d.documentElement, config = (w.NCQ || {}).NCQ_VIEWPORT || {};
+  var visible = config.keyboardFocus === true;
+  var style = d.createElement("style"), rule = "html[data-ncq-keyboard-focus=hidden] :focus{outline:none!important}";
+  style.id = "ncq-focus-style";
+  // A named important layer also wins over an app's ID-specific important outline.
+  // The unlayered fallback covers older WebViews without cascade-layer support.
+  style.textContent = rule + "@layer ncq-keyboard-focus{" + rule + "}";
+  (d.head || root).appendChild(style);
+  function apply() { root.setAttribute("data-ncq-keyboard-focus", visible ? "visible" : "hidden"); }
+  w.NcqFocus = {
+    configure: function (options) {
+      if (options && typeof options.keyboardFocus === "boolean") { visible = options.keyboardFocus; apply(); }
+      return { keyboardFocus: visible };
+    },
+    status: function () { return { keyboardFocus: visible }; }
+  };
+  apply();
+})(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);
 
 /* NcqViewport — fixed game page, native inner scrolling and editable controls. ES2017. */
 (function (w, d) {
@@ -113,13 +136,15 @@ Object.assign(window, window.NCQ);
   w.NcqViewport = {
     configure:function (options) {
       if (options && typeof options.pageScroll === "boolean") { pageScroll = options.pageScroll; gesture = null; apply(); }
-      return { pageScroll:pageScroll };
+      if (options && typeof options.keyboardFocus === "boolean") w.NcqFocus.configure(options);
+      return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus };
     },
-    status:function () { return { pageScroll:pageScroll }; }
+    status:function () { return { pageScroll:pageScroll, keyboardFocus:w.NcqFocus.status().keyboardFocus }; }
   };
   apply();
 })(typeof window !== "undefined" ? window : null, typeof document !== "undefined" ? document : null);
 
+if(window.NcqFocus && typeof window.NcqFocus.configure === 'function' && window.NCQ.NCQ_VIEWPORT){window.NcqFocus.configure(window.NCQ.NCQ_VIEWPORT);}
 if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && window.NCQ.NCQ_VIEWPORT){window.NcqViewport.configure(window.NCQ.NCQ_VIEWPORT);}
 
 /* NcqDisplay — 기기 화면 설정 한 곳 (엔크로키 공용 모듈). ES5로 써요 (오래된 WebView에서 게임 코드보다 먼저 돌아요).
@@ -208,9 +233,52 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     wake = held;
     poke();
   }
+  function orientationNotice(direction) {
+    var notice;
+    function update() {
+      if (!d.body) return;
+      var wrong = direction === "portrait" ? w.innerWidth > w.innerHeight : w.innerWidth < w.innerHeight;
+      if (!wrong) {
+        if (notice && notice.open) notice.close();
+        if (notice && !notice.showModal) {
+          root.removeAttribute("data-ncq-rotate");
+          notice.hidden = true;
+        }
+        return;
+      }
+      if (!notice) {
+        notice = d.createElement("dialog");
+        if (!notice.showModal) {
+          notice = d.createElement("div");
+          notice.setAttribute("role", "alert");
+          firstStyle("ncq-orientation-legacy", "html[data-ncq-rotate] body > :not(#ncq-orientation-notice){visibility:hidden!important}html[data-ncq-rotate] #ncq-orientation-notice{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:1em;background:#171a18;color:white;text-align:center;font:1rem/1.5 system-ui}");
+        }
+        notice.id = "ncq-orientation-notice";
+        var korean = /^(ko)(-|$)/i.test(root.lang || w.navigator.language || "ko");
+        notice.textContent = direction === "portrait"
+          ? (korean ? "세로로 돌리거나 창을 세로로 조절해 주세요." : "Rotate your device or resize the window to portrait.")
+          : (korean ? "가로로 돌리거나 창을 가로로 조절해 주세요." : "Rotate your device or resize the window to landscape.");
+        notice.setAttribute("aria-label", notice.textContent);
+        notice.addEventListener("cancel", function (event) { event.preventDefault(); });
+        firstStyle("ncq-orientation-style", "#ncq-orientation-notice[open]{position:fixed;inset:0;margin:auto;padding:1em 1.4em;max-width:85vw;border:0;border-radius:.5em;background:#202421;color:white;text-align:center;font:1rem/1.5 system-ui}#ncq-orientation-notice::backdrop{background:#171a18}");
+        d.body.appendChild(notice);
+      }
+      if (!notice.open && notice.showModal) notice.showModal();
+      if (!notice.showModal) {
+        notice.hidden = false;
+        root.setAttribute("data-ncq-rotate", "");
+      }
+    }
+    w.addEventListener("resize", update);
+    w.addEventListener("pageshow", update);
+    if (!d.body) d.addEventListener("DOMContentLoaded", update);
+    else update();
+  }
   function step(fn) { try { fn(); } catch (e) { /* 하나가 안 돼도 게임과 나머지는 그대로 */ } }
 
   if (d) {
+    if (!w.NCQ_LAYOUT_PREVIEW && (cfg.orientation === "portrait" || cfg.orientation === "landscape"))
+      step(function () { orientationNotice(cfg.orientation); });
     if (!zoomOpen) {
       // 게임의 viewport 태그가 이 스크립트 뒤에 있으면(<head> 맨 앞에서 불렀을 때) 다 읽은 뒤에 맞춰요 (태그를 둘로 만들지 않게)
       if (d.querySelector('meta[name="viewport"]') || d.readyState !== "loading") step(lockViewport);
@@ -235,6 +303,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
         awake: awakeHow,
         awakeHeld: wake ? wake() : null,
         pageScroll: vp ? !!vp.pageScroll : null,
+        keyboardFocus: w.NcqFocus ? w.NcqFocus.status().keyboardFocus : null,
         motion: w.NcqMotion && w.NcqMotion.policy ? String(w.NcqMotion.policy) : null
       };
     }
@@ -986,7 +1055,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"matjjangjangi","pf":"web","mk":"web","tr":"share","vn":"0.31.0","vc":0,"cm":"b2fd4f8","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"matjjangjangi","pf":"web","mk":"web","tr":"share","vn":"1.2.0","vc":0,"cm":"b8f1217","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

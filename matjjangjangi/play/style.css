@@ -1064,7 +1064,7 @@ html:has(body.in-match) { overflow-x: clip; }
 .spectating .match-status { position: relative; min-height: 44px; padding-inline: 44px; }
 .match[data-taraguchi] .match-status { height: var(--opening-status-height); }
 #watch-back { position: absolute; inset-inline-start: 0; width: 40px; height: 40px; }
-.spectating :is(#match-player-photo, #review > :not(.review-controls)) { display: none; }
+.spectating #review > :not(.review-controls) { display: none; }
 .spectating :is(.match-profile-trigger, #place):disabled { opacity: 1; }
 
 .match-player {

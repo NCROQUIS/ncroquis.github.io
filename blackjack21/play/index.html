@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
+<head><script src="ncq-build-info.js?b=2d7f389532c64c48"></script>
+<script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
 <script src="ncq/safe.js"></script>
-<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-iap.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
+<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script><script src="ncq-rank.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>블랙잭 테이블 프로토타입</title>
+<title>Blackjack 21</title>
 <link href="css/fonts.css" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
 <script src="ncq/display.js"></script>
+<script src="ncq/sound.js"></script>
 <script src="ncq/save.js"></script>
+<script src="ncq/build.js"></script>
 </head>
 <body>
 <div id="app">
@@ -109,10 +112,7 @@
         <dl class="stats" id="statList"></dl>
         <div class="setrow last"><span id="resetAsk" data-i18n="reset"></span>
           <span class="pair"><button type="button" class="btn ghost small" id="btnReset" data-i18n="reset"></button><button type="button" class="btn danger small" id="btnResetYes" data-i18n="yes" hidden></button><button type="button" class="btn ghost small" id="btnResetNo" data-i18n="no" hidden></button></span></div>
-        <div class="cheat" id="cheatBox" hidden>
-          <h3 data-i18n="cheatTitle"></h3>
-          <div class="cheatrow"><button type="button" class="btn ghost small" data-cheat="chips" data-n="100000"></button><button type="button" class="btn ghost small" data-cheat="chips" data-n="10000000"></button></div>
-        </div>
+        
         <div class="menuacts" id="tableActs">
           <button type="button" class="btn ghost wide" id="btnShuffle" data-i18n="newShoe"></button>
           <button type="button" class="btn deal wide" id="btnLobby" data-i18n="back"></button>
@@ -276,11 +276,25 @@
       <div class="adbox"><b data-i18n="adLabel"></b><span data-i18n="adNote"></span><i id="adCount">3</i></div>
     </div>
 
-    <div id="loading"><div class="lbox"><i class="spin"></i><span data-i18n="loading"></span></div></div>
+    <!-- Title: the lounge in 3D behind, the game's name, one button to come in -->
+    <div id="title" class="splash" hidden>
+      <div class="tsp"></div>
+      <div class="brand"><div class="bcards"><i class="bcard bk"><b>A</b><em>&#9824;</em><s>&#9824;</s></i><i class="bcard rd"><b>K</b><em>&#9829;</em><s>&#9829;</s></i><i class="bchip"></i></div><h1><span>BLACKJACK</span><strong>21</strong></h1></div>
+      <p class="tsub" data-i18n="titleSub"></p>
+      <button type="button" class="btn deal tstart" id="btnStart" disabled data-ncq-main data-i18n="tapStart"></button>
+      <p class="sver app-version" data-ncq-version>dev</p>
+    </div>
+    <!-- Loading: name, a filling bar, what is being set up -->
+    <div id="loading" class="splash" data-ncq-no-main>
+      <div class="lbg"></div>
+      <div class="brand"><div class="bcards"><i class="bcard bk"><b>A</b><em>&#9824;</em><s>&#9824;</s></i><i class="bcard rd"><b>K</b><em>&#9829;</em><s>&#9829;</s></i><i class="bchip"></i></div><h1><span>BLACKJACK</span><strong>21</strong></h1></div>
+      <div class="lbox"><div class="lbar" role="progressbar" aria-labelledby="loadingLabel" aria-valuenow="0"><i id="loadFill"></i></div><span id="loadingLabel" data-i18n="loading"></span></div>
+      <p class="sver app-version" data-ncq-version>dev</p>
+    </div>
   </main>
 </div>
 
-<script src="vendor/three.min.js"></script>
+<script src="ncq/vendor/three.min.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/util.js"></script>
 <script src="js/i18n.js"></script>
@@ -288,6 +302,9 @@
 <script src="js/art.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/pieces.js"></script>
+<script src="ncq/rank.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/rank.js"></script>
 <script src="js/meta.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/vip.js"></script>

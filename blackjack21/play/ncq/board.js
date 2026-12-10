@@ -4210,7 +4210,7 @@ function watchRoom({
     throw new TypeError("NcqBoard subscriptions require a room UUID and a room/watch mode");
   }
   let current = initialState, wanted, closed = false, connected = false, writing = false;
-  let client, channel, loading, dirty = false, needsSnapshot = true, generation = 0, heartbeat, retry;
+  let client, channel, loading, renewing, dirty = false, needsSnapshot = true, generation = 0, heartbeat, retry;
   let resolveReady, reconnectAttempts = 0;
   const ready = new Promise((resolve) => {
     resolveReady = resolve;
@@ -4282,6 +4282,24 @@ function watchRoom({
       retry = environment.setTimeout(connect, Math.min(3e4, delay * (1 + random() * 0.2)));
     }
   }
+  function renewPresence(session) {
+    if (closed || !connected || session !== generation || renewing) return;
+    const pending = Promise.resolve().then(() => {
+      if (!closed && connected && session === generation) return presence();
+    });
+    renewing = pending;
+    void pending.catch((error) => {
+      if (!closed && session === generation) {
+        connected = false;
+        environment.clearInterval(heartbeat);
+        status("reconnecting");
+        onError(error);
+        scheduleReconnect();
+      }
+    }).finally(() => {
+      if (renewing === pending) renewing = null;
+    });
+  }
   async function connect() {
     const session = ++generation;
     disconnect();
@@ -4311,16 +4329,7 @@ function watchRoom({
           environment.clearTimeout(retry);
           void sync();
           environment.clearInterval(heartbeat);
-          if (presence) heartbeat = environment.setInterval(() => {
-            if (!closed && connected) void presence().catch((error) => {
-              if (!closed && session === generation) {
-                connected = false;
-                status("reconnecting");
-                onError(error);
-                scheduleReconnect();
-              }
-            });
-          }, 5e3);
+          if (presence) heartbeat = environment.setInterval(() => renewPresence(session), 5e3);
         } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(next)) {
           connected = false;
           environment.clearInterval(heartbeat);
@@ -4371,8 +4380,8 @@ function watchRoom({
 }
 
 // board.js
-function boardError(code, status = 0) {
-  return Object.assign(new Error(code), { code, status });
+function boardError(code, status = 0, extra) {
+  return Object.assign(new Error(code), { code, status }, extra);
 }
 function create({ apiUrl, getToken, region, profiles }) {
   const url = new URL(apiUrl);
@@ -4400,14 +4409,20 @@ function create({ apiUrl, getToken, region, profiles }) {
       }
       return mirrorProfile(account, avatar);
     }
-    if (mirroredProfile?.player === account.player && mirroredProfile.version >= account.profileVersion && mirroredProfile.name === account.nickname && avatar === void 0) return;
-    if (mirroredProfile?.player === account.player && mirroredProfile.version > account.profileVersion) return;
+    const managedAvatar = avatar === void 0 && account.avatarManaged === true;
     const icon = avatar !== void 0 ? avatar : avatars.get(account.player);
-    const input = { nickname: account.nickname || "", ...typeof icon === "string" && icon ? { avatar: icon } : {} };
+    const photo = managedAvatar && typeof account.avatarUrl === "string" && account.avatarUrl.length <= 400 && /^https:\/\/[^\s@#]+$/.test(account.avatarUrl) ? account.avatarUrl : null;
+    if (mirroredProfile?.player === account.player && mirroredProfile.version >= account.profileVersion && mirroredProfile.name === account.nickname && mirroredProfile.avatar === icon && mirroredProfile.photo === photo && avatar === void 0) return;
+    if (mirroredProfile?.player === account.player && mirroredProfile.version > account.profileVersion) return;
+    const input = {
+      nickname: account.nickname || "",
+      ...typeof icon === "string" && icon ? { avatar: icon } : {},
+      ...managedAvatar ? { avatarUrl: photo } : {}
+    };
     profileWrite = request("/name", input, 3, account.player).then(async (result) => {
       if ((await source.ready()).player !== account.player) throw boardError("identity_changed", 409);
-      mirroredProfile = { player: account.player, version: account.profileVersion, name: account.nickname };
-      if (avatar !== void 0) avatars.set(account.player, avatar ?? null);
+      mirroredProfile = { player: account.player, version: account.profileVersion, name: account.nickname, avatar: icon, photo };
+      if (avatar !== void 0) avatars.set(account.player, icon ?? null);
       return result;
     });
     try {
@@ -4430,6 +4445,8 @@ function create({ apiUrl, getToken, region, profiles }) {
     return {
       ...stats,
       ...name,
+      avatar: avatars.has(account.player) ? avatars.get(account.player) : stats.avatar ?? null,
+      ...account.avatarManaged ? { avatarUrl: account.avatarUrl ?? null } : {},
       nickname: account.nicknameOverride,
       accountNickname: account.nickname,
       defaultNickname: account.defaultNickname,
@@ -4537,7 +4554,13 @@ function create({ apiUrl, getToken, region, profiles }) {
       signal: AbortSignal.timeout(timeout)
     });
     const data = await response.json();
-    if (!response.ok) throw boardError(data.error ?? data.code ?? "network", response.status);
+    if (!response.ok) {
+      throw boardError(
+        data.error ?? data.code ?? "network",
+        response.status,
+        typeof data.retryAfterMs === "number" ? { retryAfterMs: data.retryAfterMs } : void 0
+      );
+    }
     return data;
   }
   async function request(path, input, cooldown = 3, expectedPlayer) {
@@ -4576,6 +4599,15 @@ function create({ apiUrl, getToken, region, profiles }) {
     );
   }
   const room = (code, op) => "/rooms/" + encodeURIComponent(code) + "/" + op;
+  const gameRoom = (code) => /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code);
+  const friend = (code, op) => "/friend-rooms/" + (String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "-") + (op ? "/" + op : "");
+  const profileUpdates = profileSource();
+  profileUpdates?.onChange?.((account) => {
+    if (account?.profileManaged && account.avatarManaged) {
+      void (account.profileInitialized ? mirrorProfile(account) : ownProfile()).catch(() => {
+      });
+    }
+  });
   return Object.freeze({
     lobby: (cooldown = 3) => read(
       "/lobby",
@@ -4589,6 +4621,13 @@ function create({ apiUrl, getToken, region, profiles }) {
       seconds(cooldown),
       () => send("/spectate/" + encodeURIComponent(code), void 0, void 0, 3500)
     ),
+    // What this game server offers: { runtime, friendRooms?, rematchPriority?, ... }. Public, kept for a minute.
+    status: (cooldown = 60) => read(
+      "/status",
+      void 0,
+      seconds(cooldown),
+      () => send("/status", void 0, void 0, 3500)
+    ),
     match: (input = {}) => request("/matchmaking", { skipFinished: true, replaceIncompatible: true, ...input }),
     cancel: (ticket) => request("/matchmaking/cancel", { ticket }),
     state: (code, cooldown = -1) => request(room(code, "state"), void 0, cooldown),
@@ -4600,9 +4639,13 @@ function create({ apiUrl, getToken, region, profiles }) {
       load: options.load ?? (() => request(room(code, "state"), void 0, -1)),
       presence: options.presence === false ? void 0 : options.presence ?? (() => request(room(code, "presence"), {}))
     }),
-    join: (code) => request(room(code, "join"), {}),
+    // Friend rooms (runtime 11): createRoom → { code, room, game: null }, the friend calls join(code),
+    // the host asks friendRoom(code) until game arrives. From there game.code works like a matched game.
+    createRoom: (input = {}) => request("/friend-rooms", { ...input }),
+    friendRoom: (code, cooldown = -1) => request(friend(code), void 0, cooldown),
+    join: (code) => request(gameRoom(code) ? room(code, "join") : friend(code, "join"), {}),
     move: (code, input) => request(room(code, "move"), input),
-    leave: (code) => request(room(code, "leave"), {}),
+    leave: (code) => request(gameRoom(code) ? room(code, "leave") : friend(code, "leave"), {}),
     rematch: (code, input) => request(room(code, "rematch"), input),
     profile: ownProfile,
     records: (cooldown = 3) => request("/records", void 0, cooldown),
@@ -4618,7 +4661,7 @@ function create({ apiUrl, getToken, region, profiles }) {
     clearCache
   });
 }
-var NcqBoard = Object.freeze({ version: 3, create });
+var NcqBoard = Object.freeze({ version: 4, create });
 if (typeof window !== "undefined") window.NcqBoard = NcqBoard;
 export {
   NcqBoard

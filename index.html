@@ -29,6 +29,7 @@
   --store-googleplay: #8fd3a6;
   --store-toss: #9cc6f2;
   --store-appstore: #c9b6ee;
+  --store-kakaopay: #f5c36b;
   --store-web: #f7e3a1;
   color-scheme: light;
 }
@@ -82,7 +83,7 @@ body {
 .tally {
   margin: 56px 0 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 14px;
 }
 
@@ -112,6 +113,7 @@ body {
 .tile-googleplay .strip { background: var(--store-googleplay); }
 .tile-toss .strip { background: var(--store-toss); }
 .tile-appstore .strip { background: var(--store-appstore); }
+.tile-kakaopay .strip { background: var(--store-kakaopay); }
 .tile-web .strip { background: var(--tape-dev); }
 .tile-before .strip { background: transparent; border: 2px dashed var(--on-mat-soft); }
 .tile .num {
@@ -122,7 +124,7 @@ body {
 }
 .tile-all .num { font-size: 64px; }
 .tile .label { font-size: 16px; font-weight: 600; line-height: 1.3; }
-.tile .sub { font-size: 14px; color: var(--on-mat-soft); line-height: 1.3; }
+.tile .sub { font-size: 14px; color: var(--on-mat-soft); line-height: 1.3; word-break: keep-all; }
 .tile[aria-current="true"] {
   background: var(--paper);
   border-color: var(--paper);
@@ -148,6 +150,7 @@ body {
 .mark-googleplay { background: var(--store-googleplay); }
 .mark-toss { background: var(--store-toss); }
 .mark-appstore { background: var(--store-appstore); }
+.mark-kakaopay { background: var(--store-kakaopay); }
 .mark-web { background: var(--store-web); }
 
 .board {
@@ -259,7 +262,7 @@ body {
 .quick-play:hover { background: #34433c; }
 
 /* 피드백 게시판 링크 (카드·소개 페이지) */
-/* 구글플레이 스토어 버튼 (스토어 페이지가 열리는 앱만) */
+/* 출시한 스토어 바로가기 버튼 (구글플레이·App Store·토스·카카오페이, hub.py store_links) */
 .quick-store,
 .store {
   position: relative;
@@ -407,6 +410,8 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
     <a class="tile tile-all" href="#all" data-filter="all" aria-current="true"><span class="strip" aria-hidden="true"></span><span class="num">52</span><span class="label">전체</span><span class="sub">만들고 있는 게임·앱</span></a>
     <a class="tile tile-googleplay" href="#googleplay" data-filter="googleplay"><span class="strip" aria-hidden="true"></span><span class="num">34</span><span class="label">구글플레이</span><span class="sub">출시</span></a>
     <a class="tile tile-toss" href="#toss" data-filter="toss"><span class="strip" aria-hidden="true"></span><span class="num">17</span><span class="label">토스</span><span class="sub">출시</span></a>
+    <a class="tile tile-appstore" href="#appstore" data-filter="appstore"><span class="strip" aria-hidden="true"></span><span class="num">0</span><span class="label">App Store</span><span class="sub">출시</span></a>
+    <a class="tile tile-kakaopay" href="#kakaopay" data-filter="kakaopay"><span class="strip" aria-hidden="true"></span><span class="num">0</span><span class="label">카카오페이</span><span class="sub">출시</span></a>
     <a class="tile tile-web" href="#web" data-filter="web"><span class="strip" aria-hidden="true"></span><span class="num">47</span><span class="label">웹</span><span class="sub">바로 플레이</span></a>
     <a class="tile tile-before" href="#before" data-filter="before"><span class="strip" aria-hidden="true"></span><span class="num">18</span><span class="label">출시 전</span><span class="sub">아직 만드는 중</span></a>
   </nav>
@@ -450,7 +455,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="ludoclash/icon.png?v=596c32555acd" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="ludoclash/">루도 클래시</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">클래식 3D 보드에서 친구와 겨루는 4인 온라인 루도</p>
-      <p class="quick"><a class="quick-play" href="ludoclash/play/" aria-label="루도 클래시 바로 플레이">바로 플레이</a> <span class="ver">v0.1.7</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.ludoclash" rel="noopener" aria-label="루도 클래시 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="ludoclash/feedback/" aria-label="루도 클래시 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="ludoclash/play/" aria-label="루도 클래시 바로 플레이">바로 플레이</a> <span class="ver">v0.1.7</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.ludoclash" rel="noopener" aria-label="루도 클래시 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="ludoclash/feedback/" aria-label="루도 클래시 피드백 게시판">피드백</a></p>
       <p class="note">ludoclash, 2026.11.30 시작 · <time class="updated" datetime="2026-12-03">2026.12.3 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -471,7 +476,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="chessroom/icon.png?v=ba4b443c4654" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="chessroom/">체스룸</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">원목 3D 체스판에서 AI·퍼즐·온라인 랭킹 대국을 즐기는 모바일 체스</p>
-      <p class="quick"><a class="quick-play" href="chessroom/play/" aria-label="체스룸 바로 플레이">바로 플레이</a> <span class="ver">v1.5.7</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.chessroom" rel="noopener" aria-label="체스룸 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="chessroom/feedback/" aria-label="체스룸 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="chessroom/play/" aria-label="체스룸 바로 플레이">바로 플레이</a> <span class="ver">v1.5.7</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.chessroom" rel="noopener" aria-label="체스룸 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="chessroom/feedback/" aria-label="체스룸 피드백 게시판">피드백</a></p>
       <p class="note">chessroom, 2026.11.27 시작 · <time class="updated" datetime="2026-12-09">2026.12.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -482,7 +487,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="qbi-piggy-smash/icon.png?v=9ee217f03551" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="qbi-piggy-smash/">큐비 돼지 털기</a></h2><p class="cat">캐주얼</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span></p>
       <p class="summary">망치로 돼지 저금통을 털어 BOSS에게 진 빚을 갚는 큐비의 로그라이트 액션</p>
-      <p class="quick"><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.qbipiggysmash" rel="noopener" aria-label="큐비 돼지 털기 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="qbi-piggy-smash/feedback/" aria-label="큐비 돼지 털기 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.qbipiggysmash" rel="noopener" aria-label="큐비 돼지 털기 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="qbi-piggy-smash/feedback/" aria-label="큐비 돼지 털기 피드백 게시판">피드백</a></p>
       <p class="note">qbi-piggy-smash, 2026.11.26 시작</p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -493,7 +498,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="domino-master/icon.png?v=f0941206c5ca" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="domino-master/">도미노 마스터</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">AI와 1:1로 즐기는 클래식 드로우 도미노</p>
-      <p class="quick"><a class="quick-play" href="domino-master/play/" aria-label="도미노 마스터 바로 플레이">바로 플레이</a> <span class="ver">v0.1.6</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.dominomaster" rel="noopener" aria-label="도미노 마스터 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="domino-master/feedback/" aria-label="도미노 마스터 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="domino-master/play/" aria-label="도미노 마스터 바로 플레이">바로 플레이</a> <span class="ver">v0.1.6</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.dominomaster" rel="noopener" aria-label="도미노 마스터 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="domino-master/feedback/" aria-label="도미노 마스터 피드백 게시판">피드백</a></p>
       <p class="note">domino-master, 2026.11.24 시작 · <time class="updated" datetime="2026-12-02">2026.12.2 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/Heo-SD" rel="noopener" aria-label="개발자 GitHub Heo-SD">@Heo-SD</a></p>
     </article>
@@ -504,7 +509,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="boardmates/icon.png?v=8d7fc3e9fee0" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="boardmates/">보드메이츠</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">친구와 1:1로 바로 붙는 온라인 보드게임 모음</p>
-      <p class="quick"><a class="quick-play" href="boardmates/play/" aria-label="보드메이츠 바로 플레이">바로 플레이</a> <span class="ver">v1.3.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.boardmates" rel="noopener" aria-label="보드메이츠 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="boardmates/feedback/" aria-label="보드메이츠 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="boardmates/play/" aria-label="보드메이츠 바로 플레이">바로 플레이</a> <span class="ver">v1.3.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.boardmates" rel="noopener" aria-label="보드메이츠 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="boardmates/feedback/" aria-label="보드메이츠 피드백 게시판">피드백</a></p>
       <p class="note">boardmates, 2026.11.23 시작 · <time class="updated" datetime="2026-12-02">2026.12.2 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/wakeup5" rel="noopener" aria-label="개발자 GitHub wakeup5">@wakeup5</a></p>
     </article>
@@ -581,7 +586,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="carout/icon.png?v=0542bcd585cc" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="carout/">카 아웃</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">꽉 막힌 주차장에서 차를 빼서 같은 색 손님을 태워 보내는 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="carout/play/" aria-label="카 아웃 바로 플레이">바로 플레이</a> <span class="ver">v0.1.5</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.carout" rel="noopener" aria-label="카 아웃 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="carout/feedback/" aria-label="카 아웃 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="carout/play/" aria-label="카 아웃 바로 플레이">바로 플레이</a> <span class="ver">v0.1.5</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.carout" rel="noopener" aria-label="카 아웃 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="carout/feedback/" aria-label="카 아웃 피드백 게시판">피드백</a></p>
       <p class="note">carout, 2026.11.16 시작 · <time class="updated" datetime="2026-12-02">2026.12.2 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/junyoung-ncroquis" rel="noopener" aria-label="개발자 GitHub junyoung-ncroquis">@junyoung-ncroquis</a></p>
     </article>
@@ -592,7 +597,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="happy-life-tiles/icon.png?v=d3577164118a" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="happy-life-tiles/">해피 라이프 타일</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">운동·식단·힐링 타일 3개를 모아 건강한 하루를 채우는 트리플 타일 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="happy-life-tiles/play/" aria-label="해피 라이프 타일 바로 플레이">바로 플레이</a> <span class="ver">v0.1.14</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.happylifetiles" rel="noopener" aria-label="해피 라이프 타일 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="happy-life-tiles/feedback/" aria-label="해피 라이프 타일 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="happy-life-tiles/play/" aria-label="해피 라이프 타일 바로 플레이">바로 플레이</a> <span class="ver">v0.1.14</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.happylifetiles" rel="noopener" aria-label="해피 라이프 타일 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="happy-life-tiles/feedback/" aria-label="해피 라이프 타일 피드백 게시판">피드백</a></p>
       <p class="note">happy-life-tiles, 2026.11.13 시작 · <time class="updated" datetime="2026-12-02">2026.12.2 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/Heo-SD" rel="noopener" aria-label="개발자 GitHub Heo-SD">@Heo-SD</a></p>
     </article>
@@ -603,7 +608,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="dokuduck/icon.png?v=77046a5ae7ad" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="dokuduck/">도쿠덕</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">색마다, 줄마다 오리 한 마리! 멍한 흰 오리 도쿠를 찾는 논리 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="dokuduck/play/" aria-label="도쿠덕 바로 플레이">바로 플레이</a> <span class="ver">v1.4.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.dokuduck" rel="noopener" aria-label="도쿠덕 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="dokuduck/feedback/" aria-label="도쿠덕 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="dokuduck/play/" aria-label="도쿠덕 바로 플레이">바로 플레이</a> <span class="ver">v1.4.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.dokuduck" rel="noopener" aria-label="도쿠덕 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="dokuduck/feedback/" aria-label="도쿠덕 피드백 게시판">피드백</a></p>
       <p class="note">dokuduck, 2026.11.13 시작 · <time class="updated" datetime="2026-12-02">2026.12.2 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -614,7 +619,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="matjjangjangi/icon.png?v=f2c78a7bb31f" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="matjjangjangi/">맞짱 장기</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">익숙한 맞짱의 감성으로 즐기는 한 수 승부, 맞짱 장기</p>
-      <p class="quick"><a class="quick-play" href="matjjangjangi/play/" aria-label="맞짱 장기 바로 플레이">바로 플레이</a> <span class="ver">v0.31.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangjangi" rel="noopener" aria-label="맞짱 장기 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangjangi/feedback/" aria-label="맞짱 장기 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="matjjangjangi/play/" aria-label="맞짱 장기 바로 플레이">바로 플레이</a> <span class="ver">v0.31.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangjangi" rel="noopener" aria-label="맞짱 장기 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangjangi/feedback/" aria-label="맞짱 장기 피드백 게시판">피드백</a></p>
       <p class="note">matjjangjangi, 2026.11.12 시작 · <time class="updated" datetime="2026-12-05">2026.12.5 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -625,7 +630,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="gangtaegong/icon.png?v=38bcc612c487" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="gangtaegong/">강태공: 낚시의 전설</a></h2><p class="cat">캐주얼</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">버튼 하나로 줄의 팽팽함을 다뤄 대물을 낚아 올리는 손맛 낚시 게임</p>
-      <p class="quick"><a class="quick-play" href="gangtaegong/play/" aria-label="강태공: 낚시의 전설 바로 플레이">바로 플레이</a> <span class="ver">v0.13.4</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.gangtaegong" rel="noopener" aria-label="강태공: 낚시의 전설 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="gangtaegong/feedback/" aria-label="강태공: 낚시의 전설 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="gangtaegong/play/" aria-label="강태공: 낚시의 전설 바로 플레이">바로 플레이</a> <span class="ver">v0.13.4</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.gangtaegong" rel="noopener" aria-label="강태공: 낚시의 전설 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="gangtaegong/feedback/" aria-label="강태공: 낚시의 전설 피드백 게시판">피드백</a></p>
       <p class="note">gangtaegong, 2026.11.12 시작 · <time class="updated" datetime="2026-12-01">2026.12.1 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/wakeup5" rel="noopener" aria-label="개발자 GitHub wakeup5">@wakeup5</a></p>
     </article>
@@ -636,7 +641,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="brickrogue/icon.png?v=e3317812b051" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="brickrogue/">벽돌깨기 - 로그라이크</a></h2><p class="cat">아케이드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">공을 조준해 쏘고, 카드를 골라 매 판 다른 빌드로 보스까지 버티는 네온 벽돌깨기</p>
-      <p class="quick"><a class="quick-play" href="brickrogue/play/" aria-label="벽돌깨기 - 로그라이크 바로 플레이">바로 플레이</a> <span class="ver">v1.4.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.brickrogue" rel="noopener" aria-label="벽돌깨기 - 로그라이크 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="brickrogue/feedback/" aria-label="벽돌깨기 - 로그라이크 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="brickrogue/play/" aria-label="벽돌깨기 - 로그라이크 바로 플레이">바로 플레이</a> <span class="ver">v1.4.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.brickrogue" rel="noopener" aria-label="벽돌깨기 - 로그라이크 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="brickrogue/feedback/" aria-label="벽돌깨기 - 로그라이크 피드백 게시판">피드백</a></p>
       <p class="note">brickrogue, 2026.11.12 시작 · <time class="updated" datetime="2026-11-30">2026.11.30 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -658,7 +663,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="matjjangbaduk/icon.png?v=911fcde78705" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="matjjangbaduk/">맞짱 바둑</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">9줄에서 가볍게 맞붙는 빠른 바둑 대국</p>
-      <p class="quick"><a class="quick-play" href="matjjangbaduk/play/" aria-label="맞짱 바둑 바로 플레이">바로 플레이</a> <span class="ver">v1.12.2</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangbaduk" rel="noopener" aria-label="맞짱 바둑 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangbaduk/feedback/" aria-label="맞짱 바둑 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="matjjangbaduk/play/" aria-label="맞짱 바둑 바로 플레이">바로 플레이</a> <span class="ver">v1.12.2</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangbaduk" rel="noopener" aria-label="맞짱 바둑 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangbaduk/feedback/" aria-label="맞짱 바둑 피드백 게시판">피드백</a></p>
       <p class="note">matjjangbaduk, 2026.11.11 시작 · <time class="updated" datetime="2026-12-09">2026.12.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -679,7 +684,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="solitaire/icon.png?v=7b2a8f44f000" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="solitaire/">클래식 솔리테어</a></h2><p class="cat">카드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">누구나 아는 그 카드 게임, 깔끔한 클래식 솔리테어</p>
-      <p class="quick"><a class="quick-play" href="solitaire/play/" aria-label="클래식 솔리테어 바로 플레이">바로 플레이</a> <span class="ver">v0.2.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.solitaire" rel="noopener" aria-label="클래식 솔리테어 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="solitaire/feedback/" aria-label="클래식 솔리테어 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="solitaire/play/" aria-label="클래식 솔리테어 바로 플레이">바로 플레이</a> <span class="ver">v0.2.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.solitaire" rel="noopener" aria-label="클래식 솔리테어 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="solitaire/feedback/" aria-label="클래식 솔리테어 피드백 게시판">피드백</a></p>
       <p class="note">solitaire, 2026.11.10 시작 · <time class="updated" datetime="2026-11-12">2026.11.12 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/Heo-SD" rel="noopener" aria-label="개발자 GitHub Heo-SD">@Heo-SD</a></p>
     </article>
@@ -690,7 +695,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="kkochi/icon.png?v=c4baf73e54d2" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="kkochi/">맵찔이의 꼬치 먹방</a></h2><p class="cat">캐주얼</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">매운 건 후! 불고 나머지는 냠! 햄스터 꼬치 먹방 반응 게임</p>
-      <p class="quick"><a class="quick-play" href="kkochi/play/" aria-label="맵찔이의 꼬치 먹방 바로 플레이">바로 플레이</a> <span class="ver">v1.1.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.kkochi" rel="noopener" aria-label="맵찔이의 꼬치 먹방 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="kkochi/feedback/" aria-label="맵찔이의 꼬치 먹방 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="kkochi/play/" aria-label="맵찔이의 꼬치 먹방 바로 플레이">바로 플레이</a> <span class="ver">v1.1.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.kkochi" rel="noopener" aria-label="맵찔이의 꼬치 먹방 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="kkochi/feedback/" aria-label="맵찔이의 꼬치 먹방 피드백 게시판">피드백</a></p>
       <p class="note">kkochi, 2026.11.10 시작 · <time class="updated" datetime="2026-11-24">2026.11.24 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -701,7 +706,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="pourly/icon.png?v=fe67c037dd15" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="pourly/">쪼르륵</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">붓고 정리하며 머리를 식히는 컬러 워터 소트 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="pourly/play/" aria-label="쪼르륵 바로 플레이">바로 플레이</a> <span class="ver">v1.1.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.pourly" rel="noopener" aria-label="쪼르륵 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pourly/feedback/" aria-label="쪼르륵 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="pourly/play/" aria-label="쪼르륵 바로 플레이">바로 플레이</a> <span class="ver">v1.1.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.pourly" rel="noopener" aria-label="쪼르륵 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pourly/feedback/" aria-label="쪼르륵 피드백 게시판">피드백</a></p>
       <p class="note">pourly, 2026.11.9 시작 · <time class="updated" datetime="2026-11-16">2026.11.16 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/junyoung-ncroquis" rel="noopener" aria-label="개발자 GitHub junyoung-ncroquis">@junyoung-ncroquis</a></p>
     </article>
@@ -712,7 +717,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="mergy-juice/icon.png?v=6a4b9a8e12c9" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="mergy-juice/">주시 머지</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">주스를 던지고 합쳐 11단계 컬렉션을 채우는 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="mergy-juice/play/" aria-label="주시 머지 바로 플레이">바로 플레이</a> <span class="ver">v0.3.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.mergyjuice" rel="noopener" aria-label="주시 머지 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="mergy-juice/feedback/" aria-label="주시 머지 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="mergy-juice/play/" aria-label="주시 머지 바로 플레이">바로 플레이</a> <span class="ver">v0.3.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.mergyjuice" rel="noopener" aria-label="주시 머지 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="mergy-juice/feedback/" aria-label="주시 머지 피드백 게시판">피드백</a></p>
       <p class="note">mergy-juice, 2026.11.9 시작 · <time class="updated" datetime="2026-11-12">2026.11.12 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/Heo-SD" rel="noopener" aria-label="개발자 GitHub Heo-SD">@Heo-SD</a></p>
     </article>
@@ -723,7 +728,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="billiards-pvp/icon.png?v=cf9a6c1c5744" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="billiards-pvp/">당구 : PVP 3구 4구 포켓볼</a></h2><p class="cat">스포츠</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">세로 화면으로 즐기는 실사 3D 당구. 3구, 4구, 포켓볼 온라인 대전</p>
-      <p class="quick"><a class="quick-play" href="billiards-pvp/play/" aria-label="당구 : PVP 3구 4구 포켓볼 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.billiardspvp" rel="noopener" aria-label="당구 : PVP 3구 4구 포켓볼 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="billiards-pvp/feedback/" aria-label="당구 : PVP 3구 4구 포켓볼 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="billiards-pvp/play/" aria-label="당구 : PVP 3구 4구 포켓볼 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.billiardspvp" rel="noopener" aria-label="당구 : PVP 3구 4구 포켓볼 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="billiards-pvp/feedback/" aria-label="당구 : PVP 3구 4구 포켓볼 피드백 게시판">피드백</a></p>
       <p class="note">billiards-pvp, 2026.11.9 시작 · <time class="updated" datetime="2026-11-24">2026.11.24 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -734,7 +739,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="matjjangomok/icon.png?v=bbd8bbd50fcf" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="matjjangomok/">맞짱 오목</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">친구와 방 링크로 바로 만나는 실시간 1대1 오목</p>
-      <p class="quick"><a class="quick-play" href="matjjangomok/play/" aria-label="맞짱 오목 바로 플레이">바로 플레이</a> <span class="ver">v1.23.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangomok" rel="noopener" aria-label="맞짱 오목 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangomok/feedback/" aria-label="맞짱 오목 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="matjjangomok/play/" aria-label="맞짱 오목 바로 플레이">바로 플레이</a> <span class="ver">v1.23.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.matjjangomok" rel="noopener" aria-label="맞짱 오목 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="matjjangomok/feedback/" aria-label="맞짱 오목 피드백 게시판">피드백</a></p>
       <p class="note">matjjangomok, 2026.11.7 시작 · <time class="updated" datetime="2026-12-05">2026.12.5 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -767,7 +772,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="pixelsurvivors/icon.png?v=0299a2780df4" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="pixelsurvivors/">픽셀 서바이버즈</a></h2><p class="cat">액션</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">몰려오는 적을 버티며 성장하는 픽셀 아트 서바이벌 액션 게임</p>
-      <p class="quick"><a class="quick-play" href="pixelsurvivors/play/" aria-label="픽셀 서바이버즈 바로 플레이">바로 플레이</a> <span class="ver">v0.3.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.pixelsurvivors" rel="noopener" aria-label="픽셀 서바이버즈 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pixelsurvivors/feedback/" aria-label="픽셀 서바이버즈 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="pixelsurvivors/play/" aria-label="픽셀 서바이버즈 바로 플레이">바로 플레이</a> <span class="ver">v0.3.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.pixelsurvivors" rel="noopener" aria-label="픽셀 서바이버즈 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pixelsurvivors/feedback/" aria-label="픽셀 서바이버즈 피드백 게시판">피드백</a></p>
       <p class="note">pixelsurvivors, 2026.11.5 시작 · <time class="updated" datetime="2026-11-11">2026.11.11 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/wakeup5" rel="noopener" aria-label="개발자 GitHub wakeup5">@wakeup5</a></p>
     </article>
@@ -778,7 +783,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="jellyblock/icon.png?v=02eba34def7d" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="jellyblock/">Jellyblock - Puzzle Blast</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">젤리처럼 출렁이는 조각을 놓아 줄을 지우는 말랑한 블록 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="jellyblock/play/" aria-label="Jellyblock - Puzzle Blast 바로 플레이">바로 플레이</a> <span class="ver">v1.0.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.jellyblock" rel="noopener" aria-label="Jellyblock - Puzzle Blast 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="jellyblock/feedback/" aria-label="Jellyblock - Puzzle Blast 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="jellyblock/play/" aria-label="Jellyblock - Puzzle Blast 바로 플레이">바로 플레이</a> <span class="ver">v1.0.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.jellyblock" rel="noopener" aria-label="Jellyblock - Puzzle Blast 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="jellyblock/feedback/" aria-label="Jellyblock - Puzzle Blast 피드백 게시판">피드백</a></p>
       <p class="note">jellyblock, 2026.11.5 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -789,7 +794,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="jelly2048/icon.png?v=40ad5970e1c9" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="jelly2048/">2048 : Jelly</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">말랑한 젤리 타일을 스와이프로 합치는 3D 감성 2048 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="jelly2048/play/" aria-label="2048 : Jelly 바로 플레이">바로 플레이</a> <span class="ver">v1.0.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.jelly2048" rel="noopener" aria-label="2048 : Jelly 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="jelly2048/feedback/" aria-label="2048 : Jelly 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="jelly2048/play/" aria-label="2048 : Jelly 바로 플레이">바로 플레이</a> <span class="ver">v1.0.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.jelly2048" rel="noopener" aria-label="2048 : Jelly 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="jelly2048/feedback/" aria-label="2048 : Jelly 피드백 게시판">피드백</a></p>
       <p class="note">jelly2048, 2026.11.5 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -811,7 +816,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="boardmadang/icon.png?v=5d12018dc07b" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="boardmadang/">보드마당</a></h2><p class="cat">보드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">장기·오목·리버시 등 여러 보드게임을 한곳에서 즐기는 웹 보드게임 모음</p>
-      <p class="quick"><a class="quick-play" href="boardmadang/play/" aria-label="보드마당 바로 플레이">바로 플레이</a> <span class="ver">v0.4.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.boardmadang" rel="noopener" aria-label="보드마당 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="boardmadang/feedback/" aria-label="보드마당 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="boardmadang/play/" aria-label="보드마당 바로 플레이">바로 플레이</a> <span class="ver">v0.4.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.boardmadang" rel="noopener" aria-label="보드마당 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="boardmadang/feedback/" aria-label="보드마당 피드백 게시판">피드백</a></p>
       <p class="note">boardmadang, 2026.11.5 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/wakeup5" rel="noopener" aria-label="개발자 GitHub wakeup5">@wakeup5</a></p>
     </article>
@@ -822,7 +827,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="duel2048/icon.png?v=96dc3a5cd39f" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="duel2048/">2048 Duel</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">친구와 같은 블록 순서로 한 판씩 두고 점수를 겨루는 2048 대결 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="duel2048/play/" aria-label="2048 Duel 바로 플레이">바로 플레이</a> <span class="ver">v0.3.4</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.duel2048" rel="noopener" aria-label="2048 Duel 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="duel2048/feedback/" aria-label="2048 Duel 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="duel2048/play/" aria-label="2048 Duel 바로 플레이">바로 플레이</a> <span class="ver">v0.3.4</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.duel2048" rel="noopener" aria-label="2048 Duel 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="duel2048/feedback/" aria-label="2048 Duel 피드백 게시판">피드백</a></p>
       <p class="note">duel2048, 2026.11.4 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -844,7 +849,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="daily-doku/icon.png?v=dc96e6ace4ed" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="daily-doku/">데일리도쿠</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">매일 전국이 같은 문제를 푸는 스도쿠, 결과 카드로 친구와 겨뤄요</p>
-      <p class="quick"><a class="quick-play" href="daily-doku/play/" aria-label="데일리도쿠 바로 플레이">바로 플레이</a> <span class="ver">v0.5.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.dailydoku" rel="noopener" aria-label="데일리도쿠 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="daily-doku/feedback/" aria-label="데일리도쿠 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="daily-doku/play/" aria-label="데일리도쿠 바로 플레이">바로 플레이</a> <span class="ver">v0.5.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.dailydoku" rel="noopener" aria-label="데일리도쿠 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="daily-doku/feedback/" aria-label="데일리도쿠 피드백 게시판">피드백</a></p>
       <p class="note">daily-doku, 2026.11.4 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -855,7 +860,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="word-pop/icon.png?v=91d351e4638d" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="word-pop/">워드팝</a></h2><p class="cat">단어</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">글자를 이어 영어 단어를 찾는 영단어 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="word-pop/play/" aria-label="워드팝 바로 플레이">바로 플레이</a> <span class="ver">v1.4.2</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.wordpop" rel="noopener" aria-label="워드팝 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="word-pop/feedback/" aria-label="워드팝 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="word-pop/play/" aria-label="워드팝 바로 플레이">바로 플레이</a> <span class="ver">v1.4.2</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.wordpop" rel="noopener" aria-label="워드팝 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="word-pop/feedback/" aria-label="워드팝 피드백 게시판">피드백</a></p>
       <p class="note">word-pop, 2026.11.2 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -866,7 +871,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="splash-man/icon.png?v=bd2349a5d426" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="splash-man/">스플래쉬 맨</a></h2><p class="cat">액션</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">바람을 읽고 물풍선을 던지는 옥상 위 1:1 물싸움</p>
-      <p class="quick"><a class="quick-play" href="splash-man/play/" aria-label="스플래쉬 맨 바로 플레이">바로 플레이</a> <span class="ver">v1.7.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.splashfighter" rel="noopener" aria-label="스플래쉬 맨 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="splash-man/feedback/" aria-label="스플래쉬 맨 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="splash-man/play/" aria-label="스플래쉬 맨 바로 플레이">바로 플레이</a> <span class="ver">v1.7.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.splashfighter" rel="noopener" aria-label="스플래쉬 맨 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="splash-man/feedback/" aria-label="스플래쉬 맨 피드백 게시판">피드백</a></p>
       <p class="note">splash-man, 2026.11.2 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -877,7 +882,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="qbi-hit-list/icon.png?v=c2cc2aa402d7" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="qbi-hit-list/">어쌔씬 큐비</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">한 칸씩 숨어들어 경비를 해치우는 잠입 퍼즐</p>
-      <p class="quick"><a class="quick-play" href="qbi-hit-list/play/" aria-label="어쌔씬 큐비 바로 플레이">바로 플레이</a> <span class="ver">v1.14.2</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.assassinqbi" rel="noopener" aria-label="어쌔씬 큐비 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="qbi-hit-list/feedback/" aria-label="어쌔씬 큐비 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="qbi-hit-list/play/" aria-label="어쌔씬 큐비 바로 플레이">바로 플레이</a> <span class="ver">v1.14.2</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.assassinqbi" rel="noopener" aria-label="어쌔씬 큐비 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="qbi-hit-list/feedback/" aria-label="어쌔씬 큐비 피드백 게시판">피드백</a></p>
       <p class="note">qbi-hit-list, 2026.11.2 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -888,7 +893,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="hole-cup/icon.png?v=e1a42989d31b" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="hole-cup/">홀컵 원정대</a></h2><p class="cat">스포츠</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">세계를 도는 한 손 미니골프, 나라마다 보스 홀까지</p>
-      <p class="quick"><a class="quick-play" href="hole-cup/play/" aria-label="홀컵 원정대 바로 플레이">바로 플레이</a> <span class="ver">v1.4.2</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.holecup" rel="noopener" aria-label="홀컵 원정대 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="hole-cup/feedback/" aria-label="홀컵 원정대 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="hole-cup/play/" aria-label="홀컵 원정대 바로 플레이">바로 플레이</a> <span class="ver">v1.4.2</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.holecup" rel="noopener" aria-label="홀컵 원정대 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="hole-cup/feedback/" aria-label="홀컵 원정대 피드백 게시판">피드백</a></p>
       <p class="note">hole-cup, 2026.11.2 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/ncroquis-dev" rel="noopener" aria-label="개발자 GitHub ncroquis-dev">@ncroquis-dev</a></p>
     </article>
@@ -899,7 +904,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="neon-brick/icon.png?v=5815b439d9ee" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="neon-brick/">네온 브릭</a></h2><p class="cat">아케이드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">공을 튕겨 네온 벽돌을 깨고, 별 셋에 도전하는 스테이지형 벽돌깨기</p>
-      <p class="quick"><a class="quick-play" href="neon-brick/play/" aria-label="네온 브릭 바로 플레이">바로 플레이</a> <span class="ver">v0.4.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.neonbrick" rel="noopener" aria-label="네온 브릭 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="neon-brick/feedback/" aria-label="네온 브릭 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="neon-brick/play/" aria-label="네온 브릭 바로 플레이">바로 플레이</a> <span class="ver">v0.4.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.neonbrick" rel="noopener" aria-label="네온 브릭 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="neon-brick/feedback/" aria-label="네온 브릭 피드백 게시판">피드백</a></p>
       <p class="note">neon-brick, 2026.11.1 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -910,7 +915,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="nalssinyang/icon.png?v=8f76dc18e498" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="nalssinyang/">날씨냥</a></h2><p class="cat">날씨</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">농담하는 고양이와 함께 보는 심플한 날씨앱</p>
-      <p class="quick"><a class="quick-play" href="nalssinyang/play/" aria-label="날씨냥 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.nalssinyang" rel="noopener" aria-label="날씨냥 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="nalssinyang/feedback/" aria-label="날씨냥 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="nalssinyang/play/" aria-label="날씨냥 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.nalssinyang" rel="noopener" aria-label="날씨냥 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="nalssinyang/feedback/" aria-label="날씨냥 피드백 게시판">피드백</a></p>
       <p class="note">nalssinyang, 2026.11.1 시작 · <time class="updated" datetime="2026-11-19">2026.11.19 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -921,7 +926,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="voca-cards/icon.png?v=901e6a346bbf" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="voca-cards/">영단어 카드</a></h2><p class="cat">교육</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">카드를 카테고리별로 모으며 일상 영단어를 익히는 학습 앱</p>
-      <p class="quick"><a class="quick-play" href="voca-cards/play/" aria-label="영단어 카드 바로 플레이">바로 플레이</a> <span class="ver">v1.1.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.vocacards" rel="noopener" aria-label="영단어 카드 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="voca-cards/feedback/" aria-label="영단어 카드 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="voca-cards/play/" aria-label="영단어 카드 바로 플레이">바로 플레이</a> <span class="ver">v1.1.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.vocacards" rel="noopener" aria-label="영단어 카드 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="voca-cards/feedback/" aria-label="영단어 카드 피드백 게시판">피드백</a></p>
       <p class="note">voca-cards, 2026.10.31 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -943,7 +948,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="station-zero/icon.png?v=98559079b6a3" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="station-zero/">스테이션 제로</a></h2><p class="cat">전략</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-web">웹</span></p>
       <p class="summary">매판 정거장을 새로 지어 스웜을 막는 로그라이크 행성 방어</p>
-      <p class="quick"><a class="quick-play" href="station-zero/play/" aria-label="스테이션 제로 바로 플레이">바로 플레이</a> <span class="ver">v1.4.3</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.stationzero" rel="noopener" aria-label="스테이션 제로 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="station-zero/feedback/" aria-label="스테이션 제로 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="station-zero/play/" aria-label="스테이션 제로 바로 플레이">바로 플레이</a> <span class="ver">v1.4.3</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.stationzero" rel="noopener" aria-label="스테이션 제로 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="station-zero/feedback/" aria-label="스테이션 제로 피드백 게시판">피드백</a></p>
       <p class="note">station-zero, 2026.10.31 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -954,7 +959,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="ssokssok-arrow/icon.png?v=5fee981b0ba4" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="ssokssok-arrow/">쏙쏙 화살</a></h2><p class="cat">퍼즐</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">막힌 화살을 순서대로 쏙쏙 빼내는 퍼즐, 친구 기록과 겨루는 로켓 레이스</p>
-      <p class="quick"><a class="quick-play" href="ssokssok-arrow/play/" aria-label="쏙쏙 화살 바로 플레이">바로 플레이</a> <span class="ver">v1.5.0</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.ssokssokarrow" rel="noopener" aria-label="쏙쏙 화살 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="ssokssok-arrow/feedback/" aria-label="쏙쏙 화살 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="ssokssok-arrow/play/" aria-label="쏙쏙 화살 바로 플레이">바로 플레이</a> <span class="ver">v1.5.0</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.ssokssokarrow" rel="noopener" aria-label="쏙쏙 화살 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="ssokssok-arrow/feedback/" aria-label="쏙쏙 화살 피드백 게시판">피드백</a></p>
       <p class="note">ssokssok-arrow, 2026.10.31 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -965,7 +970,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <div class="head"><img class="app-icon" src="pocket-solitaire/icon.png?v=8608819fe0cc" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="title"><h2><a href="pocket-solitaire/">포켓 솔리테어</a></h2><p class="cat">카드</p></div></div>
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span><span class="mark mark-toss">토스</span><span class="mark mark-web">웹</span></p>
       <p class="summary">언제 어디서나 가볍게 즐기는 정통 클론다이크 솔리테어</p>
-      <p class="quick"><a class="quick-play" href="pocket-solitaire/play/" aria-label="포켓 솔리테어 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store" href="https://play.google.com/store/apps/details?id=com.ncroquis.pocketsolitaire" rel="noopener" aria-label="포켓 솔리테어 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pocket-solitaire/feedback/" aria-label="포켓 솔리테어 피드백 게시판">피드백</a></p>
+      <p class="quick"><a class="quick-play" href="pocket-solitaire/play/" aria-label="포켓 솔리테어 바로 플레이">바로 플레이</a> <span class="ver">v1.3.1</span><a class="quick-store quick-store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.pocketsolitaire" rel="noopener" aria-label="포켓 솔리테어 구글플레이에서 받기">구글플레이</a><a class="quick-board" href="pocket-solitaire/feedback/" aria-label="포켓 솔리테어 피드백 게시판">피드백</a></p>
       <p class="note">pocket-solitaire, 2026.10.31 시작 · <time class="updated" datetime="2026-11-09">2026.11.9 업데이트</time></p>
       <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>
     </article>
@@ -992,7 +997,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
   var shown = document.querySelector(".shown");
   var empty = document.querySelector(".empty.filtered");
   if (!tiles.length || !shown) { return; }
-  var leads = { all: "모두 ", googleplay: "구글플레이에 출시한 ", toss: "토스에 출시한 ", appstore: "App Store에 출시한 ",
+  var leads = { all: "모두 ", googleplay: "구글플레이에 출시한 ", toss: "토스에 출시한 ", appstore: "App Store에 출시한 ", kakaopay: "카카오페이에 출시한 ",
     web: "웹에서 바로 해 볼 수 있는 ", before: "아직 출시 전인 " };
   function known(key) {
     for (var i = 0; i < tiles.length; i++) {

@@ -29,6 +29,7 @@
   --store-googleplay: #8fd3a6;
   --store-toss: #9cc6f2;
   --store-appstore: #c9b6ee;
+  --store-kakaopay: #f5c36b;
   --store-web: #f7e3a1;
   color-scheme: light;
 }
@@ -82,7 +83,7 @@ body {
 .tally {
   margin: 56px 0 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 14px;
 }
 
@@ -112,6 +113,7 @@ body {
 .tile-googleplay .strip { background: var(--store-googleplay); }
 .tile-toss .strip { background: var(--store-toss); }
 .tile-appstore .strip { background: var(--store-appstore); }
+.tile-kakaopay .strip { background: var(--store-kakaopay); }
 .tile-web .strip { background: var(--tape-dev); }
 .tile-before .strip { background: transparent; border: 2px dashed var(--on-mat-soft); }
 .tile .num {
@@ -122,7 +124,7 @@ body {
 }
 .tile-all .num { font-size: 64px; }
 .tile .label { font-size: 16px; font-weight: 600; line-height: 1.3; }
-.tile .sub { font-size: 14px; color: var(--on-mat-soft); line-height: 1.3; }
+.tile .sub { font-size: 14px; color: var(--on-mat-soft); line-height: 1.3; word-break: keep-all; }
 .tile[aria-current="true"] {
   background: var(--paper);
   border-color: var(--paper);
@@ -148,6 +150,7 @@ body {
 .mark-googleplay { background: var(--store-googleplay); }
 .mark-toss { background: var(--store-toss); }
 .mark-appstore { background: var(--store-appstore); }
+.mark-kakaopay { background: var(--store-kakaopay); }
 .mark-web { background: var(--store-web); }
 
 .board {
@@ -259,7 +262,7 @@ body {
 .quick-play:hover { background: #34433c; }
 
 /* 피드백 게시판 링크 (카드·소개 페이지) */
-/* 구글플레이 스토어 버튼 (스토어 페이지가 열리는 앱만) */
+/* 출시한 스토어 바로가기 버튼 (구글플레이·App Store·토스·카카오페이, hub.py store_links) */
 .quick-store,
 .store {
   position: relative;
@@ -405,7 +408,7 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
       <p class="marks" aria-label="나와 있는 곳"><span class="mark mark-googleplay">구글플레이</span></p>
     <p class="lead">망치로 돼지 저금통을 털어 BOSS에게 진 빚을 갚는 큐비의 로그라이트 액션</p>
     <p class="pitch">쿠키 때문에 BOSS의 저금통을 깨 버린 큐비! 하루 60초 동안 동네 저금통을 털어 청구서를 갚아요. 못 갚으면 파산하지만, 모은 망치와 친구들은 남아 다음 생애엔 더 멀리 갈 수 있어요.</p>
-    <p class="actions"><a class="store" href="https://play.google.com/store/apps/details?id=com.ncroquis.qbipiggysmash" rel="noopener" aria-label="큐비 돼지 털기 구글플레이에서 받기">구글플레이</a></p>
+    <p class="actions"><a class="store store-googleplay" href="https://play.google.com/store/apps/details?id=com.ncroquis.qbipiggysmash" rel="noopener" aria-label="큐비 돼지 털기 구글플레이에서 받기">구글플레이</a></p>
     <p class="board-link"><a href="feedback/">피드백 남기기 · 다른 사람 의견 보기</a></p>
     <p class="note">qbi-piggy-smash, 2026.11.26 시작</p>
     <p class="by">만든 사람 <a class="dev" href="https://github.com/kazestory7-lab" rel="noopener" aria-label="개발자 GitHub kazestory7-lab">@kazestory7-lab</a></p>

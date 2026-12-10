@@ -1,0 +1,6 @@
+{
+  "provider": "supabase",
+  "environment": "prod",
+  "ruleset": "yut-v1",
+  "apiUrl": "https://qqbajkltkhvhlwrxpgfn.supabase.co/functions/v1/yut-master"
+}

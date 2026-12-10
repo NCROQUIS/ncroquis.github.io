@@ -1,0 +1,11 @@
+{
+  "ruleset": "yut-v1",
+  "mode": "rules",
+  "players": 2,
+  "queues": ["duel", "teams"],
+  "queue_players": { "duel": 2, "teams": 4 },
+  "turn_seconds": 30,
+  "rules_version": "yut-v1",
+  "bots": false,
+  "friend_rooms": true
+}

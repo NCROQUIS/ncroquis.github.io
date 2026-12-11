@@ -1,5 +1,23 @@
 [
   {
+    "codename": "mini-war-craft",
+    "name": "미니 워 크래프트",
+    "summary": "모험과 마을 배치 사이에서 영웅의 역할을 선택하는 수집형 RPG",
+    "pitch": "영웅 한 명으로 모험을 시작해 동료를 구하고 지역의 안개를 걷어내세요. 같은 영웅을 전투 파티와 마을 시설에 배치하며 모험과 마을의 성장을 함께 이끌어갑니다.",
+    "status": "개발 중",
+    "created": "2026-12-11",
+    "updated": "2026-12-11",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "new-gostop",
     "name": "뉴 고스톱",
     "summary": "맞고로 돈을 따서 동네 건물을 사 모으는 부동산 맞고",

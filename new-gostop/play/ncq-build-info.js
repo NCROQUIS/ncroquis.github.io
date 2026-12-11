@@ -34,7 +34,7 @@
   w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
 }());
 
-window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"04de5035a79c990157d199a1b1f844769c2dd6ab","dirty":false,"version":"4.1.0","platform":"web","built_at":"2026-12-11T03:47:27+00:00"});
+window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"08f9cad625414160cf8fb8f560f73f9a1e96f880","dirty":false,"version":"4.2.0","platform":"web","built_at":"2026-12-11T05:20:43+00:00"});
 // NcqBuild — immutable build source identity, shared version labels and copy.
 // ES2017, no network, storage, authentication or game-state changes.
 (function () {

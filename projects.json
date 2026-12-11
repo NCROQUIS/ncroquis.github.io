@@ -46,9 +46,9 @@
     "version": "1.8.0",
     "developer": "ncroquis-dev",
     "category": "퍼즐",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.kwangbattery",
     "icon": "37281cdbc9f0",
-    "stores": "",
+    "stores": "googleplay",
     "apple": "",
     "toss_app": "",
     "kakaopay": ""

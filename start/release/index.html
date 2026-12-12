@@ -659,6 +659,14 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
   /* 기울임은 :nth-child 규칙이 더 구체적이라 !important로 끈다 */
   .idea, .steps > li, .say li, .cmd-note, .guide-tabs a { transform: none !important; }
 }
+
+
+/* 시작하기: 개발자 참여 요청 칸 (.name-box 모양을 같이 써요) */
+.join-box label { margin-top: 12px; }
+.join-box label:first-child { margin-top: 0; }
+.join-box .join-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.join-box button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.join-box button:disabled { opacity: 0.6; cursor: default; }
 </style>
 </head>
 <body>
@@ -793,6 +801,36 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
     try {
       if (name) { window.localStorage.setItem(KEY, name); } else { window.localStorage.removeItem(KEY); }
     } catch (e) { /* 저장소를 못 쓰면 이번에만 */ }
+  });
+})();
+
+
+// 시작하기의 '개발자 참여 요청': 적은 값을 킥오프 서버에 보내요 (로그인 없음, 담당자가 승인해야 초대돼요)
+(function () {
+  var form = document.getElementById("join-form");
+  if (!form) { return; }
+  var status = document.getElementById("join-status");
+  var button = form.querySelector("button");
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var body = {};
+    ["email", "github", "name", "note", "website"].forEach(function (key) { body[key] = form.elements[key].value.trim(); });
+    button.disabled = true;
+    status.textContent = "보내는 중이에요";
+    fetch(form.getAttribute("data-url"), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return {ok: r.ok && d.ok, d: d}; }); })
+      .then(function (r) {
+        button.disabled = false;
+        if (r.ok) {
+          form.reset();
+          status.textContent = "요청을 보냈어요. 담당자가 확인하면 적은 구글 계정으로 초대 메일이 가요.";
+        } else {
+          status.textContent = (r.d.error || "보내지 못했어요.") + (r.d.hint ? " " + r.d.hint : "");
+        }
+      }, function () {
+        button.disabled = false;
+        status.textContent = "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.";
+      });
   });
 })();
 </script>

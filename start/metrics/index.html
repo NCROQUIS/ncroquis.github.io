@@ -660,6 +660,14 @@ footer { margin-top: 72px; color: var(--on-mat-soft); font-size: 14px; }
   .idea, .steps > li, .say li, .cmd-note, .guide-tabs a { transform: none !important; }
 }
 
+
+/* 시작하기: 개발자 참여 요청 칸 (.name-box 모양을 같이 써요) */
+.join-box label { margin-top: 12px; }
+.join-box label:first-child { margin-top: 0; }
+.join-box .join-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.join-box button { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.join-box button:disabled { opacity: 0.6; cursor: default; }
+
 /* 지표의 기록 위치·이유와 분석 흐름을 함께 보는 공개 가이드. */
 .metrics-guide { max-width: 1280px; padding: 22px 24px 30px; }
 .metrics-guide .guide-tabs { margin-top: 14px; gap: 8px; }

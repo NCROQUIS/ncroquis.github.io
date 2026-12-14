@@ -145,10 +145,19 @@
     } catch (e) { /* 지표 때문에 광고가 멈추면 안 돼요 */ }
   }
 
-  /** 오류를 짧게 (광고 네트워크의 오류 코드나 글) */
-  function why(e) {
-    var v = e && (e.code != null && e.code !== "" ? e.code : (e.message || e.errorMessage));
-    return String(v || e || "").slice(0, 40);
+  /** 오류를 짧게 (광고 네트워크의 오류 코드나 글). 객체만 오거나 한 겹 싸여 와도 '[object Object]'로 적지 않아요 */
+  function why(e, depth) {
+    if (e == null || e === "") return "";
+    if (typeof e !== "object") return String(e).slice(0, 40);
+    var keys = ["code", "errorCode", "message", "errorMessage", "type", "name"];
+    for (var i = 0; i < keys.length; i++) {
+      var v = e[keys[i]];
+      if ((typeof v === "string" && v !== "" && v !== "Error") || (typeof v === "number" && isFinite(v))) {
+        return String(v).slice(0, 40);
+      }
+    }
+    if (e.error && typeof e.error === "object" && !depth) return why(e.error, 1) || "unknown";
+    return "unknown";
   }
 
   /** 게임이 전면·보상형 광고를 보여 달라고 한 결과 (켠 지면만 적어요: 광고를 쓰지 않는 빌드의 호출은 남기지 않게) */

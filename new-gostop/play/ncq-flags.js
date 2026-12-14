@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.4.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"THEME_COLOR": {"id": "theme_color", "type": "non_consumable"}, "THEME_MINHWA": {"id": "theme_minhwa", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "431cd4c93979b12f68e19d1a16118d3e8b0aae70", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.5.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"THEME_COLOR": {"id": "theme_color", "type": "non_consumable"}, "THEME_MINHWA": {"id": "theme_minhwa", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "bd7cbb8eb3de804d4af9f9ed46279cbfde31f253", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -445,11 +445,11 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
 
 
 /* 엔크로키 지표 모듈 (ncq_build.py가 ncq-flags.js 뒤에 붙여요. 직접 고치지 마세요)
-   ncq-metrics 11 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
+   ncq-metrics 12 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
    4: 저장 모듈의 save_tamper, 5: 게임 오류 app_error, 6: 토스 포인트 지급 promo_reward, 7: 진행 단계 NcqMetrics.step,
    8: 초기 반복 동선 NcqMetrics.flow — 20판·300건·14일, 9: 비정상 종료 app_exit·웹뷰 되살림 app_recover,
    10: 판 속성 levelStart·levelEnd의 map·layout·rules, 실험 배정 NcqMetrics.experiment — 더하기만 했어요: 속성 없이 부르는
-       예전 호출과 예전 이벤트는 그대로예요. 11: 실행·복구 사건 연결, 서버 수신 뒤 네이티브 ACK, 종료 원인 진단)
+       예전 호출과 예전 이벤트는 그대로예요. 11: 실행·복구 사건 연결, 서버 수신 뒤 네이티브 ACK, 종료 원인 진단. 12: 설치별 첫 유입 경로)
 
    아래 이벤트는 게임 코드가 할 일 없이 저절로 모아 킥오프 서버로 보내요.
      first_open     이 기기에서 처음 실행 (설치 ID를 만들 때)
@@ -485,7 +485,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   "use strict";
   if (!cfg || !cfg.url || !cfg.cn || typeof window === "undefined" || typeof document === "undefined") return;
 
-  var SDK = 11;
+  var SDK = 12;
   var SESSION_GAP = 30 * 60 * 1000;      // 이만큼 쉬면 새 세션
   var BEAT = 15 * 1000;                  // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
   var ENGAGE_EVERY = 5 * 60 * 1000;      // 오래 켜 둬도 이만큼마다 플레이 시간을 보낸다
@@ -659,11 +659,56 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
 
   // ------------------------------------------------------------ 세션과 플레이 시간
+  // 기존 설치의 업데이트·재방문 링크를 신규 유입으로 소급하지 않는다.
+  var sourceRecord = loadJson("firstSource");
+  var firstSource = !firstOpen && sourceRecord && sourceRecord.iid === iid ? sourceRecord.labels : null;
+  function captureSource() {
+    function remember(query, fallback) {
+      var fields = new URLSearchParams(query || "");
+      var source = tag(fields.get("utm_source")) || fallback;
+      if (source && source !== "unknown") {
+        firstSource = {source: source};
+        ["medium", "campaign"].forEach(function (key) {
+          var value = tag(fields.get("utm_" + key));
+          if (value) firstSource[key] = value;
+        });
+        save("firstSource", JSON.stringify({iid: iid, labels: firstSource}));
+        track("first_source", firstSource);
+      }
+      save("sourcePending", "");
+    }
+    if (ctx.mk === "web" && firstOpen) {
+      var fallback = "";
+      try {
+        // 같은 출처의 공개 플레이 프레임이면 바깥 페이지로 들어온 경로를 본다.
+        var page = window.parent && window.parent.location.origin === window.location.origin ? window.parent.document : document;
+        var host = new URL(page.referrer).hostname.toLowerCase();
+        if (host !== window.location.hostname) {
+          ["naver.com", "kakao.com", "google.com", "youtube.com"].some(function (domain) {
+            if (host !== domain && !host.endsWith("." + domain)) return false;
+            fallback = domain.split(".")[0];
+            return true;
+          });
+        }
+      } catch (e) { /* 직접 방문·다른 출처의 프레임 */ }
+      remember(window.location.search, fallback);
+    } else if (ctx.mk === "googleplay" && !firstSource && (firstOpen || load("sourcePending") === iid)) {
+      save("sourcePending", iid);
+      var plugins = window.Capacitor && window.Capacitor.Plugins;
+      var native = plugins && plugins.NcqInviteNative;
+      if (native && native.getInstallReferrer) {
+        native.getInstallReferrer().then(function (result) {
+          if (result && result.available !== false) remember(result.referrer, "");
+        }).catch(function () { /* 다음 실행에서 다시 확인 */ });
+      }
+    }
+  }
+
   function startSession(t) {
     var n = session && session.n ? session.n + 1 : 1;
     session = {id: rand(12), start: t, last: t, n: n};
     save("sess", JSON.stringify(session));
-    track("session_start", {n: n});
+    track("session_start", firstSource ? {n: n, acquisition: firstSource} : {n: n});
   }
   function touch(t) {
     if (!session) return;
@@ -1142,6 +1187,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   try {
     var t0 = now();
     if (firstOpen) track("first_open", null);
+    try { captureSource(); } catch (e) { /* 유입 정보가 없어도 세션은 기록한다 */ }
     var verKey = [ctx.vc, ctx.vn, ctx.cm].join("|"), lastVer = load("ver");
     if (lastVer && lastVer !== verKey && !firstOpen) {
       var parts = lastVer.split("|");
@@ -1171,7 +1217,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), 2000);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.4.0","vc":0,"cm":"431cd4c","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.5.0","vc":0,"cm":"bd7cbb8","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

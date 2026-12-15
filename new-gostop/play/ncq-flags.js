@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.5.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"THEME_COLOR": {"id": "theme_color", "type": "non_consumable"}, "THEME_MINHWA": {"id": "theme_minhwa", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "bd7cbb8eb3de804d4af9f9ed46279cbfde31f253", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.6.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "9c9830715917189b7a1f17765e23796d4510e104", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -485,14 +485,36 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   "use strict";
   if (!cfg || !cfg.url || !cfg.cn || typeof window === "undefined" || typeof document === "undefined") return;
 
-  var SDK = 12;
-  var SESSION_GAP = 30 * 60 * 1000;      // 이만큼 쉬면 새 세션
-  var BEAT = 15 * 1000;                  // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
-  var ENGAGE_EVERY = 5 * 60 * 1000;      // 오래 켜 둬도 이만큼마다 플레이 시간을 보낸다
-  var FLUSH_EVERY = 10 * 1000;
-  var INFLIGHT_TIMEOUT = 60 * 1000;      // 이만큼 지나도 답이 없으면 다시 보낼 수 있다
-  var BATCH = 50;
-  var MAX_QUEUE = 300;
+  // @@ncq-metrics-spec 시작 — server/metrics/spec.json에서 만들어요. 여기를 고치지 말고 명세를 고친 뒤 python -m server.metrics.spec
+  var SDK = 12;                                 // 지표 모듈 판 (이벤트의 sdk). 모듈이 하는 일이 바뀌면 명세에서 올려요
+  var SESSION_GAP = 1800000;                    // 이만큼(30분) 쉬면 새 세션
+  var BEAT = 15000;                             // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
+  var ENGAGE_EVERY = 300000;                    // 오래 켜 둬도 이만큼(5분)마다 플레이 시간을 보낸다
+  var ENGAGE_MIN = 1000;                        // 이보다 짧은 플레이 시간은 보내지 않는다
+  var FLUSH_EVERY = 10000;                      // 이만큼(10초)마다 보내기
+  var FIRST_FLUSH = 2000;                       // 시작하고 첫 보내기
+  var INFLIGHT_TIMEOUT = 60000;                 // 이만큼 지나도 답이 없으면 다시 보낼 수 있다
+  var BATCH = 50;                               // 한 번에 보내는 이벤트 수
+  var MAX_QUEUE = 300;                          // 기기에 모아 두는 이벤트 수
+  var FLUSH_AT = 20;                            // 이만큼 쌓이면 바로 보낸다
+  var RETRY_FIRST = 15000;                      // 다시 보내기 간격: 15초에서 두 배씩
+  var RETRY_MAX = 600000;                       // 다시 보내기 간격 최대 10분
+  var MAX_ROUNDS = 20;                          // 끝을 알리지 않은 판을 이만큼만 기억한다
+  var MAX_ROUND_MS = 14400000;                  // 판 시간 상한 4시간 (서버의 플레이 시간 상한과 같다)
+  var ROUND_NAME_MAX = 60;                      // 판 이름 글자 수
+  var STEP_NAME_MAX = 40;                       // 진행 단계 이름 글자 수
+  var STEP_MAX = 200;                           // 설치 하나가 보내는 진행 단계 수
+  var INSTALL_ID_LEN = 22;                      // 설치 ID 글자 수 (코드네임별 무작위)
+  var SESSION_ID_LEN = 12;                      // 세션 ID 글자 수
+  var EVENT_ID_LEN = 16;                        // 이벤트 ID 글자 수
+  var ROUND_ID_LEN = 12;                        // 판 ID 글자 수
+  var DROP_STATUS = [400, 403, 413];            // 2xx와 이 답은 다시 보내도 안 되는 묶음이라 큐에서 지워요 (429·5xx·연결 실패는 남겨 두고 다시)
+  var INSTALL_RE = /^[A-Za-z0-9_-]{16,40}$/;    // 설치 ID (서버 collect.INSTALL_RE)
+  var NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;       // 동선 상태·모드 이름 (서버 collect.NAME_RE)
+  var TAG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;     // 판 속성·실험 이름과 값 (서버 collect.TAG_RE)
+  var LEVEL_KEYS = ["map", "layout", "rules"];  // 판 속성으로 받는 키 (서버 collect.LEVEL_TAGS)
+  var ID_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";  // 무작위 ID 글자
+  // @@ncq-metrics-spec 끝
   var PREFIX = "ncq:" + cfg.cn + ":";    // 공개 페이지는 여러 게임이 같은 주소라 코드네임별로 따로 둔다
 
   var mem = {};
@@ -508,7 +530,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     try { return JSON.parse(load(key) || "null"); } catch (e) { return null; }
   }
   function rand(n) {
-    var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", out = "", i, bytes = null;
+    var abc = ID_ABC, out = "", i, bytes = null;
     try {
       bytes = new Uint8Array(n);
       (window.crypto || window.msCrypto).getRandomValues(bytes);
@@ -537,8 +559,8 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   var ctxKey = [ctx.pf, ctx.mk, ctx.tr, ctx.vn, ctx.vc, ctx.cm, ctx.ft.join(",")].join("|");
   var device = {tz: timezone(), lg: navigator.language || "", os: osName(), sdk: SDK};
   var iid = load("iid");
-  var firstOpen = !iid || !/^[A-Za-z0-9_-]{16,40}$/.test(iid);
-  if (firstOpen) { iid = rand(22); save("iid", iid); }
+  var firstOpen = !iid || !INSTALL_RE.test(iid);
+  if (firstOpen) { iid = rand(INSTALL_ID_LEN); save("iid", iid); }
   var seq = parseInt(load("seq") || "0", 10) || 0;
   var queue = loadJson("q");
   if (!queue || typeof queue !== "object" || !queue.e || !queue.c) queue = {c: {}, e: []};
@@ -563,12 +585,12 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     }
     seq += 1;
     save("seq", String(seq));
-    var ev = {i: stamp && stamp.id || rand(16), n: name, t: stamp ? stamp.time : now(), s: stamp ? stamp.session : session ? session.id : undefined, q: seq, k: ctxKey};
+    var ev = {i: stamp && stamp.id || rand(EVENT_ID_LEN), n: name, t: stamp ? stamp.time : now(), s: stamp ? stamp.session : session ? session.id : undefined, q: seq, k: ctxKey};
     if (props) ev.p = props;
     queue.e.push(ev);
     if (queue.e.length > MAX_QUEUE) queue.e.splice(0, queue.e.length - MAX_QUEUE);
     persistQueue();
-    if (queue.e.length >= 20) flush(false);
+    if (queue.e.length >= FLUSH_AT) flush(false);
   }
 
   // ------------------------------------------------------------ 보내기
@@ -611,7 +633,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       finished = true;
       for (var j in b.ids) if (inflight[j] === t) delete inflight[j];
       // 400·403·413은 다시 보내도 안 되는 묶음이라 버린다. 429·5xx·연결 실패는 남겨 두고 나중에 다시.
-      var settled = (status >= 200 && status < 300) || status === 400 || status === 403 || status === 413;
+      var settled = (status >= 200 && status < 300) || DROP_STATUS.indexOf(status) >= 0;
       if (status >= 200 && status < 300) acknowledgeNative(b);
       if (settled) drop(b.ids);
       done(settled);
@@ -653,7 +675,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
         if (queue.e.length) window.setTimeout(safe(function () { flush(false); }), 1000);
       } else {
         failures += 1;
-        retryAt = now() + Math.min(10 * 60 * 1000, 15000 * Math.pow(2, failures - 1));
+        retryAt = now() + Math.min(RETRY_MAX, RETRY_FIRST * Math.pow(2, failures - 1));
       }
     });
   }
@@ -706,7 +728,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
 
   function startSession(t) {
     var n = session && session.n ? session.n + 1 : 1;
-    session = {id: rand(12), start: t, last: t, n: n};
+    session = {id: rand(SESSION_ID_LEN), start: t, last: t, n: n};
     save("sess", JSON.stringify(session));
     track("session_start", firstSource ? {n: n, acquisition: firstSource} : {n: n});
   }
@@ -723,7 +745,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   function engage(t) {
     settle(t);
-    if (pendingMs >= 1000) track("engagement", {ms: Math.round(pendingMs)});
+    if (pendingMs >= ENGAGE_MIN) track("engagement", {ms: Math.round(pendingMs)});
     pendingMs = 0;
     lastEngage = t;
   }
@@ -780,18 +802,15 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
 
   // ------------------------------------------------------------ 판 (게임이 부르는 함수)
-  var MAX_ROUNDS = 20;                 // 끝을 알리지 않은 판을 이만큼만 기억한다
-  var MAX_ROUND_MS = 4 * 3600 * 1000;  // 판 시간 상한 (서버의 플레이 시간 상한과 같다)
   function roundName(v) {
     if (typeof v === "number" && isFinite(v)) v = String(v);
     if (typeof v !== "string") return "";
-    return v.replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+|\s+$/g, "").slice(0, 60);
+    return v.replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+|\s+$/g, "").slice(0, ROUND_NAME_MAX);
   }
   // 판 속성·실험 이름과 값: 영문 소문자·숫자·하이픈 40자까지 (첫 글자는 영문·숫자). 0 이상의 정수는 글자로 바꿔 받는다 (규칙 판 3 → "3")
-  var LEVEL_KEYS = ["map", "layout", "rules"];  // 판 속성으로 받는 키 (서버 collect.py의 LEVEL_TAGS와 같게)
   function tag(v) {
     if (typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v) v = String(v);
-    return typeof v === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(v) ? v : "";
+    return typeof v === "string" && TAG_RE.test(v) ? v : "";
   }
   function levelTags(from, into) {  // from(게임이 준 옵션)에서 정해 둔 키만 골라 into에 담는다. 이미 있는 키는 그대로 둔다
     if (!from || typeof from !== "object") return into;
@@ -811,7 +830,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       keys.sort(function (a, b) { return rounds[a].t - rounds[b].t; });
       delete rounds[keys[0]];
     }
-    var rd = {r: rand(12), t: t, away: 0, hid: isHidden() ? t : null, p: levelTags(more, levelTags(options, {}))};
+    var rd = {r: rand(ROUND_ID_LEN), t: t, away: 0, hid: isHidden() ? t : null, p: levelTags(more, levelTags(options, {}))};
     rounds[name] = rd;  // 끝내지 않고 같은 판을 다시 시작하면 앞 판은 그만둔 판이에요
     var started = {level_name: name, round: rd.r};
     for (k in rd.p) started[k] = rd.p[k];
@@ -849,11 +868,10 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   // ------------------------------------------------------------ 진행 단계 (게임이 부르는 함수, 이탈 지점)
   // 설치마다 단계 이름당 처음 한 번만 보낸다 (같은 단계를 몇 번 불러도 돼요). 서버는 첫 실행부터 어느 단계까지 왔는지 세요
-  var STEP_MAX = 200;  // 초기 5일 약 100개 관측 설계와 이후 확장 (기존 최초 도달 기록은 그대로 유지)
   var stepsSent = loadJson("steps");
   if (!stepsSent || typeof stepsSent !== "object") stepsSent = {};
   function step(name) {
-    name = roundName(name).slice(0, 40);
+    name = roundName(name).slice(0, STEP_NAME_MAX);
     if (!name || Object.prototype.hasOwnProperty.call(stepsSent, name)) return;
     var n = 0, k;
     for (k in stepsSent) n += 1;
@@ -929,9 +947,9 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     } else run();
   }
   function flow(name, options) {
-    if (typeof name !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(name)) return;
+    if (typeof name !== "string" || !NAME_RE.test(name)) return;
     var mode = options && options.mode || "app";
-    if (typeof mode !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(mode)) return;
+    if (typeof mode !== "string" || !NAME_RE.test(mode)) return;
     var at = now();
     diagnosticState.state = name; diagnosticState.mode = mode; nativeContext(false);
     if (!session || at - session.last > SESSION_GAP) startSession(at);
@@ -1215,9 +1233,9 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     }));
     window.setInterval(safe(beat), BEAT);
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
-    window.setTimeout(safe(function () { flush(false); }), 2000);
+    window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.5.0","vc":0,"cm":"bd7cbb8","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.6.0","vc":0,"cm":"9c98307","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

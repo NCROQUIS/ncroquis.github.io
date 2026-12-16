@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head><script src="ncq-build-info.js?b=451ae21aeae7ea54"></script>
+<script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
+<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
+<meta name="ncq-own-title" content="true">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>라인 탱글</title>
+<script src="ncq/safe.js"></script><script src="ncq/display.js"></script><script src="ncq/build.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#25242b;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif}body,main,#load{display:grid;place-items:center}body{height:100dvh;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:var(--ncq-top,0px) var(--ncq-right,0px) var(--ncq-bottom,0px) var(--ncq-left,0px)}main{grid-template:minmax(0,1fr)/minmax(0,1fr);position:relative;height:100%;width:min(100%,68vh);width:min(100%,68dvh);background:#fbf9ef;overflow:hidden}
+canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{position:absolute;inset:0;color:#70472d;align-content:center;background:#fbf9ef;gap:16px;text-align:center;padding:24px}#load[hidden]{display:none}b{font-size:1.6rem}progress{width:190px;accent-color:#ec7b60}small{line-height:1.7}
+</style></head>
+<body><main id="game-frame" data-ncq-no-main><canvas id="game" tabindex="0" aria-label="라인 탱글"></canvas>
+<div id="load" role="status"><b>라인 탱글</b><progress value="0" max="1"></progress><small>퍼즐을 준비하고 있어요</small><small data-ncq-version>v0.1.1</small></div></main>
+<script>window.lineSurveyAction = function(mode) {
+  var _a, _b, _c, _d;
+  if (mode === 3) return ((_b = (_a = window.NcqFeedback) == null ? void 0 : _a.isOpen) == null ? void 0 : _b.call(_a)) ? 1 : 0;
+  if (!((_d = (_c = window.NcqFeedback) == null ? void 0 : _c.canSurvey) == null ? void 0 : _d.call(_c))) return 0;
+  if (mode === 1) {
+    window.NcqFeedback.openSurvey({});
+  } else if (mode === 2) {
+    window.NcqFeedback.promptSurvey({ eligible: true, safe: true, parent: document.getElementById("game-frame") });
+  }
+  return 1;
+};
+const screenCanvas = document.getElementById("game"), mask = document.getElementById("load");
+function failed(e) {
+  console.error(e);
+  mask.querySelector("small").textContent = "게임을 불러오지 못했습니다. 새로고침해 주세요.";
+  mask.querySelector("progress").hidden = true;
+}
+</script>
+<script src="player/Line.loader.js?v=0.1.1" onerror="failed(event)"></script>
+<script>if (typeof createUnityInstance === "function") createUnityInstance(screenCanvas, {
+  dataUrl: "player/Line.data.unityweb",
+  frameworkUrl: "player/Line.framework.js.unityweb",
+  codeUrl: "player/Line.wasm.unityweb",
+  streamingAssetsUrl: "StreamingAssets",
+  companyName: "NCROQUIS",
+  productName: "Line Tangle",
+  productVersion: "0.1.1",
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+}, (p) => mask.querySelector("progress").value = p).then((instance) => {
+  mask.hidden = true;
+  screenCanvas.focus();
+}).catch(failed);
+</script></body></html>
+

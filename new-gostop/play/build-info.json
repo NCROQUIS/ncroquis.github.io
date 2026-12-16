@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "source_sha": "73c6cf33f3a3a0a0758e2fc7715d03247fddd2ff",
+  "source_sha": "94e15e45c704891d07e2bf977976eb3360468993",
   "dirty": false,
-  "version": "4.10.0",
+  "version": "4.11.0",
   "platform": "web",
-  "built_at": "2026-12-16T08:30:58+00:00"
+  "built_at": "2026-12-16T10:16:22+00:00"
 }

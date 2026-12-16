@@ -9,8 +9,8 @@
   --red: #EE5A52;
   --muted: #8A7C74;
   --line: rgba(58, 46, 42, .16);
-  --f-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-  --f-note: "Gaegu", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-display: "Jua", "Doku UI Latin", "Doku UI CJK", "Doku UI Thai", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-note: "Gaegu", "Jua", "Doku UI Latin", "Doku UI CJK", "Doku UI Thai", sans-serif;
   --wob: 22px 30px 24px 32px / 30px 22px 32px 24px;
   --wob2: 18px 26px 20px 28px / 26px 20px 28px 18px;
   color-scheme: light;
@@ -350,7 +350,7 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .modal.settings-modal { padding: calc(var(--ncq-top, 0px) + 12px) calc(var(--ncq-right, 0px) + 12px) calc(var(--ncq-bottom, 0px) + 20px) calc(var(--ncq-left, 0px) + 12px); }
 .settings-sheet > * { flex-shrink: 0; }
 .settings-sheet > .settings-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
-.settings-sheet > .col { gap: 8px; }
+.settings-sheet > .col, .settings-sheet .settings-actions { gap: 8px; }
 [data-ncq-account] { padding: 10px 4px 4px; }
 .ncq-account-label { font-size: 15px; }
 .ncq-account-row input { padding: 8px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font: 13px monospace; }
@@ -425,12 +425,12 @@ img { max-width: 100%; -webkit-user-drag: none; }
 /* 눈 깜빡 … 꿈빡꿈빡 */
 @keyframes blinkeye { 0%, 45.5%, 48.5%, 88.7%, 91.7%, 93.3%, 96.3%, 100% { scale: 1 1; } 47%, 90.2%, 94.8% { scale: 1 .1; } }
 /* 튜토리얼 손가락 시범 */
-@keyframes tap2 { 0%, 55%, 100% { transform: rotate(14deg) translateY(4%); } 12%, 36% { transform: rotate(0) scale(.93); } 24% { transform: rotate(12deg) translateY(3%); } }
-@keyframes tap1 { 0%, 50%, 100% { transform: rotate(14deg) translateY(4%); } 22% { transform: rotate(0) scale(.93); } }
+/* 접촉은 180ms·450ms: 간격 270ms로 실제 두 번 누르기 판정(350ms) 안에 들어와요. */
+@keyframes finger2 { 0%, 22%, 48%, 100% { transform: rotate(0) scaleY(1); } 12%, 30% { transform: rotate(16deg) scaleY(.6); } }
+@keyframes finger1 { 0%, 12%, 42%, 100% { transform: rotate(0) scaleY(1); } 22% { transform: rotate(16deg) scaleY(.6); } }
 @keyframes lbl1 { 0%, 19% { opacity: 0; transform: scale(.4) translateY(30%); } 24% { opacity: 1; transform: scale(1.25) translateY(0); } 32% { transform: scale(1); } 60% { opacity: 1; transform: scale(1) translateY(-10%); } 72%, 100% { opacity: 0; transform: scale(1) translateY(-25%); } }
-@keyframes lbl2a { 0%, 10% { opacity: 0; transform: scale(.4) translateY(30%); } 14% { opacity: 1; transform: scale(1.25) translateY(0); } 20% { transform: scale(1); } 62% { opacity: 1; transform: translateY(-10%); } 72%, 100% { opacity: 0; transform: translateY(-25%); } }
-@keyframes lbl2b { 0%, 34% { opacity: 0; transform: scale(.4) translateY(30%); } 38% { opacity: 1; transform: scale(1.25) translateY(0); } 44% { transform: scale(1); } 62% { opacity: 1; transform: translateY(-10%); } 72%, 100% { opacity: 0; transform: translateY(-25%); } }
-@keyframes ring2 { 0%, 11% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 30% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } 35% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 36% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 54%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+@keyframes lbldouble { 0%, 8% { opacity: 0; transform: scale(.8); } 12%, 30% { opacity: 1; transform: scale(1.08); } 22%, 42%, 62% { opacity: 1; transform: scale(1); } 76%, 100% { opacity: 0; transform: scale(1) translateY(-15%); } }
+@keyframes ring2 { 0%, 11% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 28% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } 29% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 48%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
 @keyframes ring1 { 0%, 21% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 22% { transform: translate(-50%, -50%) scale(.3); opacity: .9; } 50%, 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
 @keyframes rubwig { 0%, 100% { transform: rotate(-5deg) scale(.95); } 50% { transform: rotate(5deg) scale(.95); } }
 
@@ -462,17 +462,19 @@ img { max-width: 100%; -webkit-user-drag: none; }
 .mk.duck.settle { animation: settle .3s ease-out; }
 .fx .hand { position: absolute; z-index: 3; transform: translate(-42%, -6%); transition: left .28s ease-in-out, top .28s ease-in-out, opacity .2s; pointer-events: none; }
 .fx .hand svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 46% 95%; filter: drop-shadow(0 4px 0 rgba(58, 46, 42, .22)); }
-.fx .hand.tap2 svg { animation: tap2 1.5s ease-in-out infinite; }
-.fx .hand.tap1 svg { animation: tap1 1.2s ease-in-out infinite; }
-/* 튜토리얼 손가락 옆 글자 (TAP·TAP TAP·DRAG): 누를 때마다 톡 */
+.fx .hand.tap1, .fx .hand.tap2 { transform: translate(-52.2%, -24.76%); } /* 굽힌 손끝이 목표 칸 중심에 닿는 고정 위치 */
+.fx .hand.tap1 svg, .fx .hand.tap2 svg { animation: none; transform: none; } /* 손바닥·손목은 고정 */
+.fx .hand .hand-finger { transform-box: view-box; transform-origin: 42px 58px; }
+.fx .hand.tap2 .hand-finger { animation: finger2 1.5s ease-in-out infinite; }
+.fx .hand.tap1 .hand-finger { animation: finger1 1.2s ease-in-out infinite; }
+/* 튜토리얼 손가락 옆 글자 (TAP·DOUBLE TAP·DRAG): 동작 이름 전체가 누를 때마다 톡 */
 .taplbl { position: absolute; z-index: 4; transform: translate(0, -50%); font-family: var(--f-display); font-weight: 400; line-height: 1; white-space: nowrap; color: var(--orange); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; letter-spacing: .02em; pointer-events: none; }
 .taplbl.left { transform: translate(-100%, -50%); }
 .taplbl.rub { transform: none; color: #fff; }
 .taplbl span { display: inline-block; opacity: 0; }
 .taplbl.rub span { opacity: 1; }
 .taplbl.tap1 span { animation: lbl1 1.2s ease-out infinite; }
-.taplbl.tap2 span:first-child { animation: lbl2a 1.5s ease-out infinite; }
-.taplbl.tap2 span:last-child { animation: lbl2b 1.5s ease-out infinite; }
+.taplbl.tap2 span { transform-origin: 50% 50%; animation: lbldouble 1.5s ease-out infinite; }
 .fx .dragpath { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .fx .dragpath polyline { fill: none; stroke: rgba(255, 152, 56, .75); stroke-linecap: round; stroke-linejoin: round; }
 .fx .tapring { position: absolute; aspect-ratio: 1; border: 5px solid var(--orange); border-radius: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; pointer-events: none; }
@@ -497,10 +499,24 @@ img { max-width: 100%; -webkit-user-drag: none; }
 
 /* 언어 (NcqLang): 여는 첫 순간 다른 언어가 비치지 않게, 언어가 정해지기 전에는 글자를 숨겨요 */
 html:not([lang]) [data-i18n], html:not([lang]) [data-i18n-html] { visibility: hidden; }
-.opt.lang { flex-wrap: wrap; row-gap: 6px; }
-.opt.lang .seg { display: flex; gap: 6px; flex: none; }
-.segb { font: inherit; font-size: 16px; padding: 4px 12px; border: 3px solid var(--ink); border-radius: 14px 12px 15px 11px; background: var(--paper); color: var(--ink); }
-.segb.on { background: var(--duck); }
+.opt.lang { flex-direction: column; align-items: stretch; gap: 8px; }
+.lang-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; min-height: 48px; font: inherit; font-size: 18px; line-height: 1.3; text-align: left; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 14px 12px 15px 11px; background: var(--paper); color: var(--ink); }
+.lang-select::after { content: ''; flex: none; border: 5px solid transparent; border-bottom: 0; border-top-color: currentColor; }
+.language-sheet { height: min(100%, 600px); }
+.language-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; padding: 3px; overscroll-behavior: contain; }
+.language-option { position: relative; min-width: 0; min-height: 48px; padding: 9px 8px; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; border: 2.5px solid var(--ink); border-radius: 14px 12px 15px 11px; background: var(--paper); }
+.language-option.on { background: var(--duck); }
+.language-option.on::after { content: ''; position: absolute; top: 5px; right: 7px; width: 6px; height: 10px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+/* 새 언어는 악센트·문자 체계를 같은 로컬 글꼴로 표시해 글자별 크기 차이를 줄여요. */
+html:not(:lang(en)):not(:lang(ko)) { --f-display: "Doku UI Latin", "Doku UI CJK", "Doku UI Thai", sans-serif; --f-note: var(--f-display); }
+html:lang(ja), html:lang(zh) { --f-display: "Doku UI CJK", "Doku UI Latin", "Doku UI Thai", sans-serif; }
+html:lang(th) { --f-display: "Doku UI Thai", "Doku UI Latin", "Doku UI CJK", sans-serif; }
+html:not(:lang(en)):not(:lang(ko)) .guide p { font-size: 20px; line-height: 1.35; word-break: normal; overflow-wrap: anywhere; }
+html:not(:lang(en)):not(:lang(ko)) .sheet h2 { font-size: 25px; overflow-wrap: anywhere; }
+html:not(:lang(en)):not(:lang(ko)) .tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html:not(:lang(en)):not(:lang(ko)) .tool { min-width: 0; }
+html:not(:lang(en)):not(:lang(ko)) .tool em { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
+.opt .l { min-width: 0; overflow-wrap: anywhere; }
 
 /* 친구 초대 (홈 위쪽 버튼, 초대 창, 도쿠힌트 날아가기) */
 .invite-chip { padding: 0 12px 0 8px; font-size: 17px; white-space: nowrap; }

@@ -1,4 +1,7 @@
-/* Jua, Gaegu (SIL OFL) — 글꼴 파일은 assets/fonts 에 있어요 */
+/* Jua, Gaegu, Doku UI (Noto 부분 글꼴, SIL OFL) — assets/fonts, docs/localization.md */
+@font-face { font-family: 'Doku UI Latin'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/doku-ui-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Doku UI CJK'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/doku-ui-cjk.woff2') format('woff2'); }
+@font-face { font-family: 'Doku UI Thai'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/doku-ui-thai.woff2') format('woff2'); }
 @font-face {
   font-family: 'Jua';
   font-style: normal;

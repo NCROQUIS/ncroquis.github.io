@@ -84,7 +84,7 @@
           var was = opened(entry);
           var result = originals[name].apply(element, arguments);
           if (name === "close") { if (!opened(entry)) remove(entry, true, was); }
-          else if (!was && opened(entry)) activate(entry, true);
+          else if (!was && !entry.active && opened(entry)) activate(entry, true);
           return result;
         };
       });
@@ -130,6 +130,7 @@
     entry.handle.close("cancel");
   }
   function back(reason) {
+    if (w.NcqPresentation && w.NcqPresentation.back()) return true;
     var entry = topEntry();
     if (!entry) return false;
     requestClose(entry, reason || "back");
@@ -157,8 +158,8 @@
   function watch(root) {
     root = root || d;
     function discover(node, audible) {
-      if (node.matches && node.matches("dialog")) track(node, undefined, audible);
-      if (node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll("dialog"), function (el) { track(el, undefined, audible); });
+      if (node.matches && node.matches("dialog") && !node.hasAttribute("data-ncq-provider")) track(node, undefined, audible);
+      if (node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll("dialog"), function (el) { if (!el.hasAttribute("data-ncq-provider")) track(el, undefined, audible); });
     }
     discover(root, false); // 이미 있던 창은 조용히 등록해요
     if (watched.has(root) || !w.MutationObserver) return;
@@ -178,6 +179,7 @@
     }).observe(root, {subtree: true, childList: true, attributes: true, attributeFilter: ["open"]});
   }
   d.addEventListener("keydown", function (event) {
+    if (w.NcqPresentation && w.NcqPresentation.busy) return;
     if (event.key !== "Escape" || event.isComposing || !topEntry()) return;
     event.preventDefault(); event.stopImmediatePropagation(); back("escape");
   }, true);

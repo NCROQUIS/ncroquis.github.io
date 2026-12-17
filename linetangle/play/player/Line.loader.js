@@ -22,7 +22,7 @@ function createUnityInstance(t, r, l) {
   }
   l = l || function() {
   };
-  var o, b = { canvas: t, webglContextAttributes: { preserveDrawingBuffer: false, powerPreference: 2 }, wasmFileSize: 28544669, streamingAssetsUrl: "StreamingAssets", downloadProgress: {}, deinitializers: [], intervals: {}, setInterval: function(e2, t2) {
+  var o, b = { canvas: t, webglContextAttributes: { preserveDrawingBuffer: false, powerPreference: 2 }, wasmFileSize: 28591816, streamingAssetsUrl: "StreamingAssets", downloadProgress: {}, deinitializers: [], intervals: {}, setInterval: function(e2, t2) {
     e2 = window.setInterval(e2, t2);
     return this.intervals[e2] = true, e2;
   }, clearInterval: function(e2) {

@@ -10,6 +10,10 @@ function canvasText(key) {
 }
 const menu = document.querySelector("#languages");
 const refresh = () => {
+  document.title = tr("라인 탱글");
+  document.querySelector("#game").setAttribute("aria-label", document.title);
+  const banner = document.querySelector(".test-banner");
+  if (banner) banner.textContent = lang.lang === "en" ? "AD · Test banner" : "AD · 테스트 배너";
   document.querySelector("#load b").textContent = tr("라인 탱글");
   document.querySelector("#load small").textContent = tr("퍼즐을 준비하고 있어요");
 };
@@ -99,7 +103,7 @@ window.LTCommon = {
     return lang.lang === "ko" ? 0 : codes.indexOf(lang.lang) + 1;
   },
   label(k) {
-    if (k === "@name") return lang.lang === "ko" ? "한국어" : lang.lang.toUpperCase();
+    if (k === "@name") return lang.lang === "ko" ? "한국어" : lang.lang === "en" ? "English" : lang.lang.toUpperCase();
     if (lang.has(k)) return canvasText(k);
     const wins = k.match(/^(\d+)연승(!?)$/);
     if (wins) return wins[1] + " " + canvasText("연승") + wins[2];
@@ -136,8 +140,10 @@ window.LTCommon = {
         NcqSound.enabled("bgm", !!(v & 2));
         NcqDevice.vibration(!!(v & 4));
         return 1;
+      case "english":
+        return lang.lang === "en" ? 1 : 0;
       case "hit":
-        NcqDevice.vibrate("medium");
+        NcqDevice.vibrate("light");
         return 1;
       case "win":
         NcqDevice.vibrate("success");

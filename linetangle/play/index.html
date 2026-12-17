@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="ncq-build-info.js?b=fb5b010e28042b5d"></script>
+<head><script src="ncq-build-info.js?b=15e7b9bfaffcfa5b"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
 <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
 <meta name="ncq-own-title" content="true">
@@ -37,8 +37,8 @@ canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{po
 <script src="progress.js?v=4aa43c2e9062" data-rules="balance.json"></script>
 <dialog id="languages"><div></div></dialog>
 <script src="words.js?v=7fd356fd27b7"></script><script type="module" src="ncq/lang.js"></script>
-<script type="module" src="common.js?v=1cb576df3b04"></script>
-<script src="ads.js?v=69f56b182486"></script>
+<script type="module" src="common.js?v=daba1685ae6e"></script>
+<script src="ads.js?v=a880df91b061"></script>
 <script>window.lineSurveyAction = function(mode) {
   var _a, _b, _c, _d;
   if (mode === 3) return ((_b = (_a = window.NcqFeedback) == null ? void 0 : _a.isOpen) == null ? void 0 : _b.call(_a)) ? 1 : 0;
@@ -52,18 +52,19 @@ canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{po
 };
 const screenCanvas = document.getElementById("game"), mask = document.getElementById("load");
 function failed(e) {
+  var _a;
   console.error(e);
-  mask.querySelector("small").textContent = "게임을 불러오지 못했습니다. 새로고침해 주세요.";
+  mask.querySelector("small").textContent = ((_a = window.NcqLang) == null ? void 0 : _a.lang) === "en" || !window.NcqLang && navigator.language.startsWith("en") ? "Could not load the game. Please refresh." : "게임을 불러오지 못했습니다. 새로고침해 주세요.";
   mask.querySelector("progress").hidden = true;
 }
 </script>
-<script src="player/Line.loader.js?v=80576f9f68cb" onerror="failed(event)"></script>
+<script src="player/Line.loader.js?v=c22767505c64" onerror="failed(event)"></script>
 <script>if (typeof createUnityInstance === "function") Promise.all([window.LTReady, new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }))]).then(() => {
   var _a;
   return createUnityInstance(screenCanvas, {
-    dataUrl: "player/Line.data.unityweb?v=c2acd5262ec2",
-    frameworkUrl: "player/Line.framework.js.unityweb?v=63f5522eb8c3",
-    codeUrl: "player/Line.wasm.unityweb?v=a97d1eab055d",
+    dataUrl: "player/Line.data.unityweb?v=ed030bc8b9f9",
+    frameworkUrl: "player/Line.framework.js.unityweb?v=ab364c5345cd",
+    codeUrl: "player/Line.wasm.unityweb?v=3e8a4e1b193d",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "NCROQUIS",
     productName: "Line Tangle",

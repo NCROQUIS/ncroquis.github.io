@@ -2,6 +2,11 @@
   "use strict";
   const local = () => !window.NCQ && !window.Capacitor && !window.NcqAds && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   let busy = false, ready = false;
+  const english = () => {
+    var _a;
+    return ((_a = window.NcqLang) == null ? void 0 : _a.lang) === "en";
+  };
+  const en = { STAGE_END: "Stage end", HINT: "Hint", REVIVE: "Revive", NICKNAME_CHANGE: "Rename" };
   const labels = { STAGE_END: "판 종료", HINT: "힌트", REVIVE: "이어하기", NICKNAME_CHANGE: "닉네임 변경" };
   function can(key) {
     var _a;
@@ -19,7 +24,7 @@
       const dialog = document.createElement("dialog");
       dialog.className = "test-ad";
       const title = document.createElement("strong");
-      title.textContent = labels[key] + " · 테스트 광고";
+      title.textContent = english() ? en[key] + " · Test ad" : labels[key] + " · 테스트 광고";
       dialog.append(title);
       const close = (ok) => {
         document.removeEventListener("visibilitychange", lost);
@@ -38,8 +43,8 @@
         b.onclick = () => close(ok);
         dialog.append(b);
       }
-      if (key !== "STAGE_END") button("시청 완료", true);
-      button("닫기", key === "STAGE_END");
+      if (key !== "STAGE_END") button(english() ? "Finish watching" : "시청 완료", true);
+      button(english() ? "Close" : "닫기", key === "STAGE_END");
       dialog.oncancel = (e) => {
         e.preventDefault();
         onExit();
@@ -96,7 +101,7 @@
     } else if (local() && !new URLSearchParams(location.search).has("ncq-banner")) {
       const banner = document.createElement("div");
       banner.className = "test-banner";
-      banner.textContent = "AD · 테스트 배너";
+      banner.textContent = english() ? "AD · Test banner" : "AD · 테스트 배너";
       document.body.append(banner);
       document.documentElement.style.setProperty("--local-ad", "50px");
     }

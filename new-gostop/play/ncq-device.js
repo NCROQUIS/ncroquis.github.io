@@ -26,10 +26,26 @@
   if (w.NcqDevice && w.NcqDevice.version >= VERSION) return; // 두 번 불러도 한 번만
   var d = w.document;
   var KEY = "ncq:vibration";
-  var GAP = 45; // 이보다 가깝게 온 짧은 진동은 건너뛰어요 (겹치면 '징' 하는 떨림이 돼요)
-  var MAX_MS = 1000; // 한 번에 울리는 가장 긴 시간
-  var MAX_TOTAL = 5000; // 패턴 전체 길이
-  var MAX_STEPS = 20;
+// BEGIN NcqHapticCore
+// Generated from tools/ncq_core/haptic.py by tools/ncq_core/generate.py. Do not edit.
+const NcqHapticCore = (function () {
+  function Policy(gap, brief, single, total, steps) { return { gap, brief, single, total, steps }; }
+  function policy() {
+      return Policy(45, 100, 1000, 5000, 20);
+  }
+  function enabled(preference, foreground) {
+      return (preference && foreground);
+  }
+  function allow(brief, elapsed_ms) {
+      return (!(brief) || (elapsed_ms < 0) || (elapsed_ms >= policy().gap));
+  }
+  function duration(ms) {
+      return Math.max(0.0, Math.min(ms, policy().single));
+  }
+  return { policy, enabled, allow, duration };
+})();
+// END NcqHapticCore
+  var limits = NcqHapticCore.policy();
   // 이름 → [토스 햅틱, 앱 햅틱(Capacitor Haptics: LIGHT·MEDIUM·HEAVY는 impact, SUCCESS·WARNING·ERROR는 notification),
   //          휴대폰 브라우저 진동(ms 또는 [켬, 끔, 켬…])]
   var KINDS = {
@@ -238,18 +254,18 @@
 
   function ms(value) {
     var n = Math.round(Number(value) || 0);
-    return n < 0 ? 0 : (n > MAX_MS ? MAX_MS : n);
+    return NcqHapticCore.duration(n);
   }
 
-  function pattern(list) { // [켬, 끔, 켬…] → 앞에서부터 MAX_STEPS개, 모두 합쳐 MAX_TOTAL까지
+  function pattern(list) {
     var out = [];
     var total = 0;
-    for (var i = 0; i < list.length && out.length < MAX_STEPS; i++) {
-      var v = Math.min(ms(list[i]), MAX_TOTAL - total);
+    for (var i = 0; i < list.length && out.length < limits.steps; i++) {
+      var v = Math.min(ms(list[i]), limits.total - total);
       if (v <= 0 && i % 2 === 0) break;
       out.push(v);
       total += v;
-      if (total >= MAX_TOTAL) break;
+      if (total >= limits.total) break;
     }
     while (out.length && out.length % 2 === 0) out.pop(); // 끝은 '켬'으로
     return out;
@@ -294,7 +310,7 @@
       }
       var adapter = externalHaptic();
       if (adapter && !sync(adapter)) return false;
-      if (!stored() || hidden()) return false;
+      if (!NcqHapticCore.enabled(stored(), !hidden())) return false;
       var toss = adapter ? null : tossHaptic();
       var app = toss ? null : appHaptic();
       var kakao = adapter || toss || app ? null : kakaoHaptic();
@@ -312,9 +328,9 @@
         kind = kindOf(value);
         if (!kind) return false;
       }
-      var short = steps ? steps.length === 1 && steps[0] <= 100 : !NOTICE[kind[1]] && !Array.isArray(kind[2]);
+      var short = steps ? steps.length === 1 && steps[0] <= limits.brief : !NOTICE[kind[1]] && !Array.isArray(kind[2]);
       var t = now();
-      if (short && t - last < GAP) return false;
+      if (!NcqHapticCore.allow(short, t - last)) return false;
       last = t;
       while (timers.length) clearTimeout(timers.pop()); // 새 진동이 울리던 패턴을 바꿔요
       if (adapter) {

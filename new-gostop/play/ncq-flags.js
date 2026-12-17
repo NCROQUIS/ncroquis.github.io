@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.13.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "1976a3a0b10b843f5ba6d93fb8661dadda4b535b", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.15.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "9cf5a1f67ba49f780e05b8ef222a7a94df42fbb1", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -1408,7 +1408,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.13.1","vc":0,"cm":"1976a3a","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.15.0","vc":0,"cm":"9cf5a1f","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

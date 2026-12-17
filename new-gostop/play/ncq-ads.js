@@ -34,15 +34,55 @@
  */
 (function (w, d) {
   "use strict";
+// BEGIN NcqAdsCore
+// Generated from tools/ncq_core/ads.py by tools/ncq_core/generate.py. Do not edit.
+const NcqAdsCore = (function () {
+  function start_default() {
+      return 30000;
+  }
+  function gap_default() {
+      return 60000;
+  }
+  function reward_wait() {
+      return 10000;
+  }
+  function safety() {
+      return 300000;
+  }
+  function fresh(age) {
+      return ((age >= 0) && (age < 3300000));
+  }
+  function retry_delay(fails) {
+      if ((fails <= 1)) {
+          return 30000;
+      }
+      if ((fails === 2)) {
+          return 60000;
+      }
+      if ((fails === 3)) {
+          return 120000;
+      }
+      return 300000;
+  }
+  function too_soon(elapsed, shown, since_close, start, gap) {
+      return ((elapsed < start) || (shown && (since_close < gap)));
+  }
+  function success(rewarded, earned, shown) {
+      if (rewarded) {
+          return earned;
+      }
+      return shown;
+  }
+  return { start_default, gap_default, reward_wait, safety, fresh, retry_delay, too_soon, success };
+})();
+// END NcqAdsCore
   if (w.NcqAds && w.NcqAds.version) return; // 두 번 들어와도 하나만
 
   var VERSION = 10;
-  var GAP = 60000; // 전면 광고 사이 최소 간격 (보상형 광고를 본 뒤에도)
-  var START_GAP = 30000; // 앱을 열고 이 시간 안에는 전면 광고를 띄우지 않아요
-  var WAIT = 10000; // 보상형 광고를 불러오며 기다리는 최대 시간
-  var RETRY = [30000, 60000, 120000, 300000]; // 불러오기 실패 뒤 다시 시도 간격
-  var SAFETY = 300000; // 광고가 닫혔다는 신호가 끝내 안 오면 이 시간 뒤 정리
-  var MAX_AGE = 3300000; // 불러 둔 광고는 1시간쯤 지나면 못 써요 (구글 권장). 55분이 지나면 새로 불러요
+  var GAP = NcqAdsCore.gap_default(); // 전면 광고 사이 최소 간격 (보상형 광고를 본 뒤에도)
+  var START_GAP = NcqAdsCore.start_default(); // 앱을 열고 이 시간 안에는 전면 광고를 띄우지 않아요
+  var WAIT = NcqAdsCore.reward_wait(); // 보상형 광고를 불러오며 기다리는 최대 시간
+  var SAFETY = NcqAdsCore.safety(); // 광고가 닫혔다는 신호가 끝내 안 오면 이 시간 뒤 정리
   var TRACKING_TRIES = 3; // iOS 추적 동의 창: 앱이 활성이 아니라 창 없이 끝났을 때 다시 묻는 횟수
   var CALL_WAIT = 4000; // 배너 명령이 이 시간 안에 대답이 없으면 (플러그인이 이미 떠 있는 배너를 보면 대답하지 않아요)
   var LOAD_WAIT = 30000; // 토스 광고 불러오기가 이 시간 안에 끝나지 않으면 실패로 보고 나중에 다시
@@ -254,7 +294,7 @@
     };
   }
 
-  function retryDelay(fails) { return RETRY[Math.min(Math.max(fails, 1), RETRY.length) - 1]; }
+  function retryDelay(fails) { return NcqAdsCore.retry_delay(fails); }
 
   /** 부른 함수(banner·interstitial·rewarded)가 이 지면의 광고 단위 형식과 맞는지 */
   function fits(k, method) {
@@ -443,7 +483,7 @@
   function fresh(id) {
     var a = full[id];
     if (!a || !a.loaded) return false;
-    if (Date.now() - a.at < MAX_AGE) return true;
+    if (NcqAdsCore.fresh(Date.now() - a.at)) return true;
     a.loaded = false;
     if (a.stop) { a.stop(); a.stop = null; }
     return false;
@@ -504,7 +544,7 @@
         setTimeout(function () { load(k); }, 1000); // 다음 광고를 미리
         resolve(result);
       }
-      safety = setTimeout(function () { finish(kind.reward ? earned : true); }, SAFETY);
+      safety = setTimeout(function () { finish(NcqAdsCore.success(!!kind.reward, earned, true)); }, SAFETY);
       if (env().toss) { // 토스: 보상은 userEarnedReward를 받았을 때만, 닫히면(dismissed) 끝
         var seen = false;
         var armed = 0;
@@ -547,7 +587,7 @@
             onError: function (e) {
               if (!st.shown) failShow(why(e), e);
               else warn("광고를 보여 주지 못했어요 (" + k + ")", e);
-              finish(kind.reward ? earned : false);
+              finish(NcqAdsCore.success(!!kind.reward, earned, false));
             }
           })));
         } catch (e) {
@@ -616,8 +656,8 @@
 
   function tooSoon() {
     var now = Date.now();
-    return now - st.started < timing("start", START_GAP, 0, 600) ||
-      (st.last && now - st.last < timing("gap", GAP, 0, 300));
+    return NcqAdsCore.too_soon(now - st.started, !!st.last, now - st.last,
+      timing("start", START_GAP, 0, 600), timing("gap", GAP, 0, 300));
   }
 
   function interstitial(slot) {

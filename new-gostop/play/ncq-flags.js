@@ -1,5 +1,5 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.13.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "5ce8e1fc9c51c5e16154d8764a47ca5e3a6a670e", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "4.13.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.nphokara.lasvegasgostop", "NCQ_SURVEY": {"schema_version": "1", "game": "new-gostop", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/new-gostop"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/new-gostop", "board": "https://ncroquis.github.io/new-gostop/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "1976a3a0b10b843f5ba6d93fb8661dadda4b535b", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -606,7 +606,88 @@ var NcqMetricsPolicy = (function () {
   function drain_delay() {
       return 1000;
   }
-  return { updated: updated, new_session: new_session, slept: slept, visible: visible, engagement_due: engagement_due, report_engagement: report_engagement, evict_round: evict_round, round_ms: round_ms, clipped: clipped, first_step: first_step, excess: excess, flush_due: flush_due, busy: busy, can_send: can_send, settled: settled, retry_delay: retry_delay, leaving_batches: leaving_batches, drain_delay: drain_delay };
+  function journey_expired(elapsed) {
+      return (elapsed >= (14 * 86400000));
+  }
+  function journey_rounds() {
+      return 20;
+  }
+  function journey_max() {
+      return 300;
+  }
+  function flow_action(duplicate, count) {
+      if (duplicate) {
+          return "skip";
+      }
+      return ((count >= (journey_max() - 1)) ? "event_limit" : "record");
+  }
+  function ad_event(name) {
+      return ((name === "ad_load") || (name === "ad_fail") || (name === "ad_show") || (name === "ad_reward") || (name === "ad_call"));
+  }
+  function purchase_event(name) {
+      return ((name === "purchase_start") || (name === "purchase") || (name === "purchase_cancel") || (name === "purchase_fail") || (name === "purchase_restore"));
+  }
+  function error_limit() {
+      return 10;
+  }
+  function uptime_seconds(elapsed) {
+      return Math.max(0, Math.min(86400, Math.floor(((elapsed + 500) / 1000.0))));
+  }
+  function exit_cause(reason) {
+      if ((reason === 1)) {
+          return "exit_self";
+      }
+      if ((reason === 2)) {
+          return "signal";
+      }
+      if ((reason === 3)) {
+          return "low_memory";
+      }
+      if ((reason === 4)) {
+          return "java_crash";
+      }
+      if ((reason === 5)) {
+          return "native_crash";
+      }
+      if ((reason === 6)) {
+          return "anr";
+      }
+      if ((reason === 7)) {
+          return "initialization";
+      }
+      if ((reason === 8)) {
+          return "permission_changed";
+      }
+      if ((reason === 9)) {
+          return "resource_usage";
+      }
+      if ((reason === 10)) {
+          return "user_or_update";
+      }
+      if ((reason === 11)) {
+          return "user_stopped";
+      }
+      if ((reason === 12)) {
+          return "dependency";
+      }
+      if ((reason === 13)) {
+          return "system_other";
+      }
+      if ((reason === 14)) {
+          return "freezer";
+      }
+      if ((reason === 15)) {
+          return "package_changed";
+      }
+      if ((reason === 16)) {
+          return "package_updated";
+      }
+      if ((reason === 17)) {
+          return "memory_limit";
+      }
+      return "unknown";
+  }
+  return { updated: updated, new_session: new_session, slept: slept, visible: visible, engagement_due: engagement_due, report_engagement: report_engagement, evict_round: evict_round, round_ms: round_ms, clipped: clipped, first_step: first_step, excess: excess, flush_due: flush_due, busy: busy, can_send: can_send, settled: settled, retry_delay: retry_delay, leaving_batches: leaving_batches, drain_delay: drain_delay, journey_expired: journey_expired, journey_rounds: journey_rounds, journey_max: journey_max, flow_action: flow_action, ad_event: ad_event, purchase_event: purchase_event, error_limit: error_limit, uptime_seconds: uptime_seconds, exit_cause: exit_cause };
 })();
 // END NcqMetricsPolicy
   var policy = NcqMetricsPolicy;
@@ -939,7 +1020,7 @@ var NcqMetricsPolicy = (function () {
         if (j.keys.indexOf(key) >= 0) return;
         j.keys.push(key);
       }
-      if (j.rounds >= 20) { journeyStop(j, "round_limit"); return; }
+      if (j.rounds >= policy.journey_rounds()) { journeyStop(j, "round_limit"); return; }
       j.rounds += 1;
       journeySave(j);
     });
@@ -994,7 +1075,7 @@ var NcqMetricsPolicy = (function () {
   }
   // ------------------------------------------------------------ 초기 반복 동선 (설치·게임별 공용 상한)
   // 기존 설치는 SDK 8 도입 이후의 관측임을 별도 표시한다. 판 지표·리텐션 수집은 멈추지 않는다.
-  var JOURNEY_DAYS = 14 * 86400000, JOURNEY_MAX = 300, journeyBoot = now(), lastFlow = null, journeyDisabled = false;
+  var JOURNEY_MAX = policy.journey_max(), journeyBoot = now(), lastFlow = null, journeyDisabled = false;
   function journeySave(j) {
     try {
       // 영속 저장이 안 되는 환경에서는 상세 동선만 끈다. 다시 열 때 예산이 초기화되지 않게.
@@ -1014,7 +1095,7 @@ var NcqMetricsPolicy = (function () {
   function journeyProps(j) {
     var last = lastFlow || j.last || {mode: "app", state: "unknown"};
     return {mode: last.mode, state_name: last.state,
-      sample: 1, sample_index: j.events, sample_round: Math.min(j.rounds, 20),
+      sample: 1, sample_index: j.events, sample_round: Math.min(j.rounds, policy.journey_rounds()),
       sample_started: j.started, sample_cohort: j.cohort};
   }
   function journeyStop(j, reason) {
@@ -1033,7 +1114,7 @@ var NcqMetricsPolicy = (function () {
       if (journeyDisabled) return;
       var j = journeyLoad();
       if (journeyDisabled) return;
-      if (!j.closed && now() - j.started >= JOURNEY_DAYS) journeyStop(j, "day_limit");
+      if (!j.closed && policy.journey_expired(now() - j.started)) journeyStop(j, "day_limit");
       work(j);
     };
     // 지원 브라우저에서는 여러 탭도 같은 설치의 예산을 직렬로 사용한다.
@@ -1054,8 +1135,9 @@ var NcqMetricsPolicy = (function () {
       if (j.closed) return;
       j.active = true;
       lastFlow = state;
-      if (j.last && j.last.state === state.state && j.last.mode === state.mode && j.last.session === state.session) return;
-      if (j.events >= JOURNEY_MAX - 1) { journeyStop(j, "event_limit"); return; }
+      var action = policy.flow_action(!!j.last && j.last.state === state.state && j.last.mode === state.mode && j.last.session === state.session, j.events);
+      if (action === "skip") return;
+      if (action === "event_limit") { journeyStop(j, action); return; }
       j.last = state; j.events += 1;
       var props = journeyProps(j);
       journeySave(j);
@@ -1064,13 +1146,12 @@ var NcqMetricsPolicy = (function () {
   }
   // ------------------------------------------------------------ 광고·결제 (공용 도구 NcqAds·NcqIap가 부르는 함수)
   // 이름은 정해 둔 것만 받고, 값은 짧은 글·숫자·참거짓만 남긴다 (게임 코드가 부르는 함수가 아니에요)
-  var TOOL_EVENTS = {ad_load: 1, ad_fail: 1, ad_show: 1, ad_reward: 1, ad_call: 1, purchase_start: 1, purchase: 1,
-                     purchase_cancel: 1, purchase_fail: 1, purchase_restore: 1, save_tamper: 1,
+  var TOOL_EVENTS = {save_tamper: 1,
                      survey_prompt_shown: 1, survey_open: 1, survey_dismiss: 1, survey_submit_attempt: 1, survey_submit_confirmed: 1,
                      review_eligible: 1, review_request_attempt: 1, review_request_result: 1, review_manual_store_open: 1,
                      promo_reward: 1};
   function toolEvent(name, props) {
-    if (typeof name !== "string" || !Object.prototype.hasOwnProperty.call(TOOL_EVENTS, name)) return;
+    if (typeof name !== "string" || (!policy.ad_event(name) && !policy.purchase_event(name) && !Object.prototype.hasOwnProperty.call(TOOL_EVENTS, name))) return;
     if (name.indexOf("ad_") === 0) { diagnosticState.ad = name; nativeContext(false); }
     var out = {}, n = 0;
     if (props && typeof props === "object") {
@@ -1087,7 +1168,7 @@ var NcqMetricsPolicy = (function () {
   }
   // ------------------------------------------------------------ 게임 오류 (업데이트 뒤 깨진 버전을 찾으려고)
   // 개인정보가 섞이지 않게 주소·이메일·긴 숫자를 지우고, 한 번 열 때 같은 오류는 한 번·모두 ERR_MAX개까지만 보낸다
-  var ERR_MAX = 10, errCount = 0, errSeen = {};
+  var ERR_MAX = policy.error_limit(), errCount = 0, errSeen = {};
   function cleanText(s, n) {
     return String(s || "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s)'"]+/gi, "<url>")
       .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<email>").replace(/\d{4,}/g, "#")
@@ -1155,7 +1236,7 @@ var NcqMetricsPolicy = (function () {
       var native = diagnosticRuns[e.r];
       if (native && (native.normal_end || native.live === true || native.visible === false || native.recovered)) continue;
       if (recoveredFg > 0) { recoveredFg -= 1; continue; }  // 앱이 웹뷰를 되살린 실행 (app_recover로 셌어요)
-      var props = {up: Math.max(0, Math.min(86400, Math.round((e.l - (e.s || e.l)) / 1000)))};
+      var props = {up: policy.uptime_seconds(e.l - (e.s || e.l))};
       props.dv = 1; props.rid = e.r; props.ns = nativeState;
       if (e.cm) props.pcm = e.cm;
       if (typeof e.vn === "string" && e.vn) props.pvn = e.vn.slice(0, 40);
@@ -1204,10 +1285,7 @@ var NcqMetricsPolicy = (function () {
     if (row.normal_end || row.live === true) return "normal";
     if (row.kind === "renderer") return row.crashed ? "renderer_crash" : "renderer_killed";
     if (row.kind === "legacy_renderer") return "legacy_recovery";
-    var causes = {1: "exit_self", 2: "signal", 3: "low_memory", 4: "java_crash", 5: "native_crash", 6: "anr",
-      7: "initialization", 8: "permission_changed", 9: "resource_usage", 10: "user_or_update", 11: "user_stopped",
-      12: "dependency", 13: "system_other", 14: "freezer", 15: "package_changed", 16: "package_updated", 17: "memory_limit"};
-    return row.os_status === "available" ? causes[row.reason] || "unknown" : "unknown";
+    return row.os_status === "available" ? policy.exit_cause(row.reason) : "unknown";
   }
   function diagnosticProps(row) {
     var p = {dv: 1, cause: diagnosticCause(row), ns: nativeState};
@@ -1330,7 +1408,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.13.0","vc":0,"cm":"5ce8e1f","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"new-gostop","pf":"web","mk":"web","tr":"share","vn":"4.13.1","vc":0,"cm":"1976a3a","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

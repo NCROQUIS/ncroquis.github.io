@@ -1,13 +1,27 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="ncq-build-info.js?b=cb2271b1c930d7a1"></script>
+<head><script src="ncq-build-info.js?b=fb5b010e28042b5d"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
-<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
+<meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
 <meta name="ncq-own-title" content="true">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="gold.png">
 <title>라인 탱글</title>
-<script src="ncq/safe.js"></script><script src="ncq/display.js"></script><script src="ncq/build.js"></script>
+<script src="ncq/safe.js"></script>
+<script src="ncq/runtime.js"></script>
+<script src="ncq/display.js"></script>
+<script src="ncq/viewport.js"></script>
+<script src="ncq/motion.js"></script>
+<script src="ncq/build.js"></script>
+<script src="ncq/save.js"></script>
+<script src="ncq/sound.js"></script>
+<script src="ncq/device.js"></script>
+<script src="ncq/popup.js"></script>
+<script src="ncq/settings.js"></script>
+<script src="ncq/toast.js"></script>
+<script src="ncq/account.js"></script>
+<script src="ncq/collect.js"></script>
+<script src="ncq/review.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#25242b;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif}body,main,#load{display:grid;place-items:center}body{height:100dvh;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:var(--ncq-top,0px) var(--ncq-right,0px) calc(var(--ncq-bottom,0px) + var(--local-ad,0px)) var(--ncq-left,0px)}main{grid-template:minmax(0,1fr)/minmax(0,1fr);position:relative;height:100%;width:min(100%,68vh);width:min(100%,68dvh);background:#fbf9ef;overflow:hidden}
 canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{position:absolute;inset:0;color:#70472d;align-content:center;background:#fbf9ef;gap:16px;text-align:center;padding:24px}#load[hidden]{display:none}b{font-size:1.6rem}progress{width:190px;accent-color:#ec7b60}small{line-height:1.7}
@@ -15,10 +29,16 @@ canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{po
 .test-ad{color:#204c3b;background:#fffdf4;border:0;border-radius:24px;padding:28px;text-align:center;width:min(310px,90vw)}
 .test-ad::backdrop{background:#12251dc4}.test-ad strong{display:block;font-size:19px;margin-bottom:20px}.test-ad button{font:inherit;font-weight:bold;border:0;border-radius:16px;background:#198469;color:white;padding:14px 20px;margin:4px;cursor:pointer}
 .test-ad button+button{background:#dce9dd;color:#234c3c}
+#languages{color:#204c3b;max-height:78dvh;width:min(92%,390px);border:0;border-radius:24px;padding:18px;background:#fffcf3;text-align:center}#languages::backdrop{background:#10281db3}
+#languages div{display:grid;grid-template-columns:1fr 1fr;gap:7px}#languages button{font:600 15px system-ui;color:inherit;border-radius:16px;border:0;background:#e4f3da;min-height:44px}#languages button.active,#languages button:last-child{background:#249975;color:white}
 </style></head>
 <body><main id="game-frame" data-ncq-no-main><canvas id="game" tabindex="0" aria-label="라인 탱글"></canvas>
 <div id="load" role="status"><b>라인 탱글</b><progress value="0" max="1"></progress><small>퍼즐을 준비하고 있어요</small><small data-ncq-version></small></div></main>
-<script src="ads.js?v=ba6dcf01512e"></script>
+<script src="progress.js?v=4aa43c2e9062" data-rules="balance.json"></script>
+<dialog id="languages"><div></div></dialog>
+<script src="words.js?v=7fd356fd27b7"></script><script type="module" src="ncq/lang.js"></script>
+<script type="module" src="common.js?v=1cb576df3b04"></script>
+<script src="ads.js?v=69f56b182486"></script>
 <script>window.lineSurveyAction = function(mode) {
   var _a, _b, _c, _d;
   if (mode === 3) return ((_b = (_a = window.NcqFeedback) == null ? void 0 : _a.isOpen) == null ? void 0 : _b.call(_a)) ? 1 : 0;
@@ -37,18 +57,20 @@ function failed(e) {
   mask.querySelector("progress").hidden = true;
 }
 </script>
-<script src="player/Line.loader.js?v=58df92e29620" onerror="failed(event)"></script>
-<script>var _a;
-if (typeof createUnityInstance === "function") createUnityInstance(screenCanvas, {
-  dataUrl: "player/Line.data.unityweb?v=7d9b044eb24e",
-  frameworkUrl: "player/Line.framework.js.unityweb?v=2429b3acc140",
-  codeUrl: "player/Line.wasm.unityweb?v=59128c69c264",
-  streamingAssetsUrl: "StreamingAssets",
-  companyName: "NCROQUIS",
-  productName: "Line Tangle",
-  productVersion: ((_a = window.NcqBuild) == null ? void 0 : _a.info().version) || "dev",
-  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-}, (p) => mask.querySelector("progress").value = p).then((instance) => {
+<script src="player/Line.loader.js?v=80576f9f68cb" onerror="failed(event)"></script>
+<script>if (typeof createUnityInstance === "function") Promise.all([window.LTReady, new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }))]).then(() => {
+  var _a;
+  return createUnityInstance(screenCanvas, {
+    dataUrl: "player/Line.data.unityweb?v=c2acd5262ec2",
+    frameworkUrl: "player/Line.framework.js.unityweb?v=63f5522eb8c3",
+    codeUrl: "player/Line.wasm.unityweb?v=a97d1eab055d",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "NCROQUIS",
+    productName: "Line Tangle",
+    productVersion: ((_a = window.NcqBuild) == null ? void 0 : _a.info().version) || "dev",
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+  }, (p) => mask.querySelector("progress").value = p);
+}).then((instance) => {
   mask.hidden = true;
   screenCanvas.focus();
 }).catch(failed);

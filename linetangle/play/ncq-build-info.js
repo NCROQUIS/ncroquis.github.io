@@ -34,7 +34,7 @@
   w.NcqRuntime = Object.freeze({version: 1, uuid: uuid});
 }());
 
-window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"78260898381bb839dbc18c39a453cff34335f894","dirty":false,"version":"0.2.0","platform":"web","built_at":"2026-12-16T10:11:33+00:00"});
+window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"7e235890b774ae8d4bc27743aa595785c359e74f","dirty":false,"version":"0.3.0","platform":"web","built_at":"2026-12-17T04:32:58+00:00"});
 // NcqBuild — immutable build source identity, shared version labels and copy.
 // ES2017, no network, storage, authentication or game-state changes.
 (function () {
@@ -43,7 +43,34 @@ window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"78260898381bb839
   if (!w || (w.NcqBuild && w.NcqBuild.version >= 1)) return;
   var d = w.document;
   var source = w.NCQ_BUILD_INFO || {};
-  var commit = /^[0-9a-f]{40}([0-9a-f]{24})?$/i.test(source.source_sha || "") ? source.source_sha.toLowerCase() : "";
+// BEGIN NcqBuildCore
+// Generated from tools/ncq_core/build.py by tools/ncq_core/generate.py. Do not edit.
+const NcqBuildCore = (function () {
+  function commit(value) {
+      if (!(((value.length === 40) || (value.length === 64)))) {
+          return "";
+      }
+      for (const digit of value) {
+          if (!("0123456789abcdefABCDEF".includes(digit))) {
+              return "";
+          }
+      }
+      return value.toLowerCase();
+  }
+  function short_sha(sha) {
+      return ((sha.length >= 12) ? sha.slice(0, 12) : "");
+  }
+  function label(version, sha, dirty) {
+      let prefix = ((version === "") ? "dev" : ("v" + version));
+      return (((prefix + " \u00b7 ") + ((sha === "") ? "unknown" : short_sha(sha))) + (dirty ? " *" : ""));
+  }
+  function details(version, sha, dirty, platform, built_at) {
+      return ((((((((label(version, sha, dirty) + "\ncommit: ") + ((sha === "") ? "unknown" : sha)) + "\nplatform: ") + platform) + "\nbuilt: ") + built_at) + "\nmodified: ") + (dirty ? "true" : "false"));
+  }
+  return { commit, short_sha, label, details };
+})();
+// END NcqBuildCore
+  var commit = NcqBuildCore.commit(String(source.source_sha || ""));
   var observed = false;
   var pending = false;
   var selector = "[data-ncq-version],#app-version,.app-version";
@@ -51,18 +78,17 @@ window.NCQ_BUILD_INFO = Object.freeze({"schema":1,"source_sha":"78260898381bb839
   function info() {
     var n = w.NCQ || {};
     return Object.freeze({version: String(n.NCQ_VERSION || source.version || ""),
-      source_sha: commit, short_sha: commit.slice(0, 12), dirty: source.dirty === true,
+      source_sha: commit, short_sha: NcqBuildCore.short_sha(commit), dirty: source.dirty === true,
       platform: String(n.NCQ_PLATFORM || source.platform || ""),
       built_at: String(source.built_at || ""), schema: 1});
   }
   function label() {
     var b = info();
-    return (b.version ? "v" + b.version : "dev") + " · " + (b.short_sha || "unknown") + (b.dirty ? " *" : "");
+    return NcqBuildCore.label(b.version, b.source_sha, b.dirty);
   }
   function text() {
     var b = info();
-    return label() + "\ncommit: " + (b.source_sha || "unknown") + "\nplatform: " + b.platform +
-      "\nbuilt: " + b.built_at + "\nmodified: " + b.dirty;
+    return NcqBuildCore.details(b.version, b.source_sha, b.dirty, b.platform, b.built_at);
   }
   function copy() {
     var value = text();

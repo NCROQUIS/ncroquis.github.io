@@ -1,0 +1,160 @@
+const lang = window.NcqLang;
+lang.init({ id: "linetangle", texts: window.LTWords });
+const codes = lang.list().map((x) => x.code);
+const tr = (k) => lang.has(k) ? lang.t(k) : k;
+function canvasText(key) {
+  const text = tr(key);
+  if (lang.lang === "ko") return text;
+  const latin = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/Đ/g, "D").replace(/đ/g, "d").replace(/ß/g, "ss").replace(/¡/g, "");
+  return /^[\x20-\x7E]+$/.test(latin) ? latin : window.LTWords.en[key] || key;
+}
+const menu = document.querySelector("#languages");
+const refresh = () => {
+  document.querySelector("#load b").textContent = tr("라인 탱글");
+  document.querySelector("#load small").textContent = tr("퍼즐을 준비하고 있어요");
+};
+lang.onChange(refresh);
+refresh();
+NcqViewport.configure({ pageScroll: false });
+NcqPopup.watch(document);
+NcqPopup.sound("pop");
+NcqReview.init({ id: "linetangle", achievements: ["stage_15"] });
+NcqSave.init({ id: "linetangle", data: { prefs: {} } });
+let prefs = NcqSave.get("prefs") || {};
+NcqSave.onChange((data) => {
+  prefs = data.prefs || {};
+});
+let gameView = 0, pending = false, voice = null, lastTrack = false, brush, buffer, gain, muted = false;
+const audio = (name) => "audio/" + name + ".wav";
+const effects = "AwardCount AwardStar1 AwardStar2 AwardStar3 BrushAttack GoldenGlass ResultFanfare Sound_GameFail Sound_GetCoin Sound_Hit Sound_Resurrection StageChime WetPop1 WetPop2 WetPop3 WetPop4 sound_clickbutton ComboNice ComboGood ComboWow ComboGreat ComboSuper ComboAwesome ComboAmazing ComboFantastic ComboIncredible ComboUnbelievable".split(" ");
+NcqSound.load(effects.map(audio));
+fetch(audio("BrushGlide")).then((r) => r.arrayBuffer()).then((b) => NcqSound.context().decodeAudioData(b)).then((b) => buffer = b).catch(() => {
+});
+function glide(v, pitch) {
+  if (!v || muted) {
+    if (brush) {
+      brush.stop();
+      brush.disconnect();
+      gain.disconnect();
+      brush = null;
+    }
+    return 1;
+  }
+  if (!buffer) return 0;
+  const ctx = NcqSound.context();
+  if (!brush) {
+    brush = ctx.createBufferSource();
+    brush.buffer = buffer;
+    brush.loop = true;
+    gain = ctx.createGain();
+    gain.gain.value = 0;
+    brush.connect(gain);
+    gain.connect(NcqSound.output("sfx"));
+    brush.start();
+  }
+  brush.playbackRate.value = pitch;
+  gain.gain.setTargetAtTime(v, ctx.currentTime, 8e-3);
+  return 1;
+}
+function languages() {
+  if (!NcqSettings.open()) return;
+  const list = menu.querySelector("div");
+  list.replaceChildren();
+  for (const item of NcqSettings.languages()) {
+    const button = document.createElement("button");
+    button.textContent = item.back ? "×" : item.name;
+    if (item.current) button.className = "active";
+    button.onclick = () => {
+      if (item.code) NcqSettings.select(item.code);
+      menu.close();
+    };
+    list.append(button);
+  }
+  NcqPopup.open(menu);
+}
+menu.addEventListener("close", () => {
+  NcqSettings.close();
+  document.getElementById("game").focus();
+});
+window.ncqBack = () => {
+  var _a, _b;
+  if (NcqPopup.back()) return true;
+  if ((_b = (_a = window.NcqFeedback) == null ? void 0 : _a.isOpen) == null ? void 0 : _b.call(_a)) return true;
+  if (gameView === 0) return false;
+  pending = true;
+  return true;
+};
+window.LTCommon = {
+  read(k) {
+    return Object.hasOwn(prefs, k) ? prefs[k] : null;
+  },
+  write(k, v, d) {
+    const raw = d ? "-" : "+" + v;
+    if (prefs[k] === raw) return 1;
+    return NcqSave.update((s) => {
+      s.prefs[k] = raw;
+    }) ? 1 : 0;
+  },
+  language() {
+    return lang.lang === "ko" ? 0 : codes.indexOf(lang.lang) + 1;
+  },
+  label(k) {
+    if (k === "@name") return lang.lang === "ko" ? "한국어" : lang.lang.toUpperCase();
+    if (lang.has(k)) return canvasText(k);
+    const wins = k.match(/^(\d+)연승(!?)$/);
+    if (wins) return wins[1] + " " + canvasText("연승") + wins[2];
+    const days = k.match(/^출석 (\d+)일$/);
+    if (days) return canvasText("출석") + " " + days[1];
+    return k;
+  },
+  call(op, v, t) {
+    var _a;
+    if (op.startsWith("fx/")) {
+      const name = op.slice(3);
+      const h = NcqSound.sfx(audio(name), { volume: v, gap: 0 });
+      if (name.startsWith("Combo")) voice = h;
+      return 1;
+    }
+    switch (op) {
+      case "view":
+        gameView = v;
+        return menu.open ? 1 : 0;
+      case "back": {
+        const take = pending;
+        pending = false;
+        return take ? 1 : 0;
+      }
+      case "languages":
+        languages();
+        return 1;
+      case "saved":
+        NcqToast.show(tr("진행 상황을 저장했어요"), 1.4);
+        return 1;
+      case "settings":
+        muted = !(v & 1);
+        NcqSound.enabled("sfx", !muted);
+        NcqSound.enabled("bgm", !!(v & 2));
+        NcqDevice.vibration(!!(v & 4));
+        return 1;
+      case "hit":
+        NcqDevice.vibrate("medium");
+        return 1;
+      case "win":
+        NcqDevice.vibrate("success");
+        return 1;
+      case "stopVoice":
+        (_a = voice == null ? void 0 : voice.stop) == null ? void 0 : _a.call(voice);
+        voice = null;
+        return 1;
+      case "glide":
+        return glide(v, t);
+      case "music":
+        if (lastTrack !== !!v) {
+          lastTrack = !!v;
+          NcqSound.bgm(v ? "audio/SpringTheme.mp3" : null, { volume: 0.255 });
+        }
+        return 1;
+    }
+    return 0;
+  }
+};

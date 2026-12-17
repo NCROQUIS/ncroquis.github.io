@@ -45,6 +45,7 @@
         onExit();
       };
       document.body.append(dialog);
+      window.NcqPopup.register(dialog);
       dialog.showModal();
       document.addEventListener("visibilitychange", lost);
       window.addEventListener("pagehide", onExit);
@@ -54,6 +55,8 @@
     var _a;
     if (busy || !can(key)) return false;
     busy = true;
+    window.NcqCollect.stop();
+    window.NcqSound.pause("ltAd");
     try {
       const NcqAds = window.NcqAds;
       if (!NcqAds) return local() && await testAd(key);
@@ -78,6 +81,7 @@
     } catch {
       return false;
     } finally {
+      window.NcqSound.resume("ltAd");
       busy = false;
       (_a = document.getElementById("game")) == null ? void 0 : _a.focus({ preventScroll: true });
     }
@@ -97,7 +101,11 @@
       document.documentElement.style.setProperty("--local-ad", "50px");
     }
   }
-  if (window.ResizeObserver) new ResizeObserver(() => window.dispatchEvent(new Event("resize"))).observe(document.getElementById("game-frame"));
+  let resizeFrame = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  }).observe(document.getElementById("game-frame"));
   window.addEventListener("load", () => init().catch(() => {
   }), { once: true });
 })();

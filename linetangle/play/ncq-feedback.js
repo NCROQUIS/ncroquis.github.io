@@ -13,9 +13,42 @@
 (function (w) {
   "use strict";
   if (w.NcqFeedback) return;
+// BEGIN NcqFeedbackCore
+// Generated from tools/ncq_core/feedback.py by tools/ncq_core/generate.py. Do not edit.
+const NcqFeedbackCore = (function () {
+  function Policy(minimum, maximum, contact, timeout, source) { return { minimum, maximum, contact, timeout, source }; }
+  function policy() {
+      return Policy(2, 1000, 254, 15, "game");
+  }
+  function categories() {
+      return ["bug", "idea", "praise", "other"];
+  }
+  function valid(kind, text, contact) {
+      let bounds = policy();
+      return (categories().includes(kind) && (text.length >= bounds.minimum) && (text.length <= bounds.maximum) && (contact.length <= bounds.contact));
+  }
+  function platform(name) {
+      return (((name === "android") || (name === "ios") || (name === "toss")) ? name : "web");
+  }
+  function outcome(status, accepted) {
+      if ((status === 429)) {
+          return "limited";
+      }
+      if ((status === 400)) {
+          return "invalid";
+      }
+      if (((status >= 200) && (status < 300) && accepted)) {
+          return "sent";
+      }
+      return "failed";
+  }
+  return { policy, categories, valid, platform, outcome };
+})();
+// END NcqFeedbackCore
+  var core = NcqFeedbackCore, policy = core.policy();
   var NCQ = w.NCQ || {};
   var cfg = NCQ.NCQ_FEEDBACK && typeof NCQ.NCQ_FEEDBACK === "object" ? NCQ.NCQ_FEEDBACK : null;
-  var CATS = ["bug", "idea", "praise", "other"];
+  var CATS = core.categories();
   var TEXT = {
     ko: {
       title: "피드백 보내기", bug: "버그", idea: "제안", praise: "칭찬", other: "기타",
@@ -36,7 +69,7 @@
       board: "See other feedback"
     }
   };
-  var MAX = 1000;
+  var MAX = policy.maximum;
   var state = { open: false, finish: null, root: null };
 
   function lang() {
@@ -63,7 +96,7 @@
   }
   function platform() {
     var p = String(NCQ.NCQ_PLATFORM || "web");
-    return ["web", "android", "ios", "toss"].indexOf(p) >= 0 ? p : "web";
+    return core.platform(p);
   }
 
   function send(input) {
@@ -72,18 +105,26 @@
     var body = {
       category: CATS.indexOf(input.category) >= 0 ? input.category : "other",
       text: String(input.text || "").slice(0, MAX), contact: String(input.contact || "").trim(),
-      source: "game", version: String(NCQ.NCQ_VERSION || ""), platform: platform(), os: osName(),
+      source: policy.source, version: String(NCQ.NCQ_VERSION || ""), platform: platform(), os: osName(),
       lang: lang().slice(0, 20)
     };
     if (!body.text.trim()) return Promise.resolve({ ok: false, error: t("empty") });
+    if (!core.valid(body.category, body.text.trim(), body.contact)) {
+      var ko = /^ko\b/i.test(lang());
+      var message = body.contact.length > policy.contact ?
+        (ko ? "이메일 주소를 확인해 주세요." : "Check the email address.") :
+        (ko ? policy.minimum + "자 이상 적어 주세요." : "Write at least " + policy.minimum + " characters.");
+      return Promise.resolve({ ok: false, error: message });
+    }
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, policy.timeout * 1000) : null;
     return fetch(cfg.url, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       signal: ctrl ? ctrl.signal : undefined, credentials: "omit"
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
-        return r.ok && data.ok ? { ok: true, id: data.id || "" } : { ok: false, error: data.error || t("fail") };
+        return core.outcome(r.status, r.ok && data.ok === true) === "sent" ?
+          { ok: true, id: data.id || "" } : { ok: false, error: data.error || t("fail") };
       });
     }).catch(function () {
       return { ok: false, error: t("fail") };
@@ -167,7 +208,7 @@
         var bodyLabel = el("label", "ncqfb-label", t("body")); bodyLabel.htmlFor = "ncqfb-text";
         var text = el("textarea"); text.id = "ncqfb-text"; text.maxLength = MAX; text.placeholder = t("placeholder");
         var mailLabel = el("label", "ncqfb-label", t("contact")); mailLabel.htmlFor = "ncqfb-mail";
-        var mail = el("input"); mail.id = "ncqfb-mail"; mail.type = "email"; mail.autocomplete = "email"; mail.maxLength = 254;
+        var mail = el("input"); mail.id = "ncqfb-mail"; mail.type = "email"; mail.autocomplete = "email"; mail.maxLength = policy.contact;
         var mailNote = el("p", "ncqfb-small", t("contactNote"));
         var hp = el("input", "ncqfb-hp"); hp.tabIndex = -1; hp.setAttribute("aria-hidden", "true"); hp.autocomplete = "off";
         var note = el("p", "ncqfb-small", t("note"));

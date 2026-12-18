@@ -29,6 +29,23 @@ NcqSave.onChange((data) => {
   prefs = data.prefs || {};
 });
 let gameView = 0, pending = false, voice = null, lastTrack = false, brush, buffer, gain, muted = false;
+const hitMs = 60, pulseGapMs = 45;
+let lastTick = -Infinity, hitUntil = -Infinity, pendingHit = 0;
+function marbleTick() {
+  if (!pendingHit && performance.now() >= hitUntil && NcqDevice.vibrate("light"))
+    lastTick = performance.now();
+}
+function marbleHit() {
+  const now = performance.now();
+  if (pendingHit || now < hitUntil) return;
+  const remaining = lastTick + pulseGapMs - now;
+  if (remaining > 0) {
+    pendingHit = setTimeout(() => {
+      pendingHit = 0;
+      if (gameView === 1 && !menu.open && !document.hidden) marbleHit();
+    }, Math.ceil(remaining));
+  } else if (NcqDevice.vibrate(hitMs)) hitUntil = now + hitMs;
+}
 const audio = (name) => "audio/" + name + ".wav";
 const effects = "AwardCount AwardStar1 AwardStar2 AwardStar3 BrushAttack GoldenGlass ResultFanfare Sound_GameFail Sound_GetCoin Sound_Hit Sound_Resurrection StageChime WetPop1 WetPop2 WetPop3 WetPop4 sound_clickbutton ComboNice ComboGood ComboWow ComboGreat ComboSuper ComboAwesome ComboAmazing ComboFantastic ComboIncredible ComboUnbelievable".split(" ");
 NcqSound.load(effects.map(audio));
@@ -142,8 +159,11 @@ window.LTCommon = {
         return 1;
       case "english":
         return lang.lang === "en" ? 1 : 0;
+      case "marble":
+        marbleTick();
+        return 1;
       case "hit":
-        NcqDevice.vibrate("light");
+        marbleHit();
         return 1;
       case "win":
         NcqDevice.vibrate("success");

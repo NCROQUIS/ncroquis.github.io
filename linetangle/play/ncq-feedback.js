@@ -42,7 +42,16 @@ const NcqFeedbackCore = (function () {
       }
       return "failed";
   }
-  return { policy, categories, valid, platform, outcome };
+  function survey_fields() {
+      return ["fun", "difficulty", "favorite", "pain", "comment", "idea"];
+  }
+  function survey_prompt(eligible, safe, visible, blocked) {
+      return (eligible && safe && visible && !(blocked));
+  }
+  function survey_limit() {
+      return 600;
+  }
+  return { policy, categories, valid, platform, outcome, survey_fields, survey_prompt, survey_limit };
 })();
 // END NcqFeedbackCore
   var core = NcqFeedbackCore, policy = core.policy();
@@ -294,7 +303,7 @@ const NcqFeedbackCore = (function () {
     if (!surveyAvailable() || state.open || typeof document === "undefined" || !document.body) return Promise.resolve(false);
     var key = "ncq:survey:" + survey.environment + ":" + survey.game + ":shown";
     if (auto) {
-      if (options.eligible !== true || options.safe !== true || document.hidden) return Promise.resolve(false);
+      if (!core.survey_prompt(options.eligible === true, options.safe === true, !document.hidden, false)) return Promise.resolve(false);
       var top = w.NcqPopup && w.NcqPopup.top();
       var review = w.NcqReview && w.NcqReview.status();
       if ((top && top !== options.parent) || (review && (review.blocks.length || review.reasons.indexOf("in_progress") >= 0))) return Promise.resolve(false);
@@ -336,7 +345,7 @@ const NcqFeedbackCore = (function () {
           var id = newResponseId(), inputs = {}, questions = {}, progress = {}, consent;
           var sendForm = el("form");
           card.appendChild(sendForm);
-          ["fun","difficulty","favorite","pain","comment","idea"].forEach(function (key) {
+          core.survey_fields().forEach(function (key) {
             var score = key === "fun" || key === "difficulty", choices = tx[key + "_choices"];
             var label = el("label","ncqfb-label",tx[key] + (score ? "" : " (" + tx.optional + ")"));
             questions[key] = tx[key];
@@ -347,7 +356,7 @@ const NcqFeedbackCore = (function () {
               (score ? (key === "fun" ? ["1","2","3","4","5"] : tx.levels) : choices).forEach(function (label, i) {
                 input.add(new Option(label, score ? String(i + 1) : label));
               });
-            } else { input.maxLength = 600; input.rows = 2; }
+            } else { input.maxLength = core.survey_limit(); input.rows = 2; }
             inputs[key] = input; sendForm.appendChild(label); sendForm.appendChild(input);
           });
           (survey.progress || []).forEach(function (k) {

@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.5.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.linetangle", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "HINT": "REWARDED", "NICKNAME_CHANGE": "REWARDED", "REVIVE": "REWARDED", "STAGE_END": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "linetangle", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/linetangle"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/linetangle", "board": "https://ncroquis.github.io/linetangle/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "a41b3cdf64f9717186e1fff4c23072cff0efebc7", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.0.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.linetangle", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "HINT": "REWARDED", "NICKNAME_CHANGE": "REWARDED", "REVIVE": "REWARDED", "STAGE_END": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "linetangle", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/linetangle"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/linetangle", "board": "https://ncroquis.github.io/linetangle/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "12a259aff33beb09e4749f3b232e49a25c2f01ae", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -556,6 +556,30 @@ var NcqDisplayCore = (function () {
 // BEGIN NcqMetricsPolicy
 // Generated from tools/ncq_core/metrics.py by tools/ncq_core/generate.py. Do not edit.
 var NcqMetricsPolicy = (function () {
+  function experiment_allowed(name, variant, seen, count) {
+      return (!(((name === "") || (variant === ""))) && !(seen) && (count < 20));
+  }
+  function source_pending(first, pending, known) {
+      return ((first || pending) && !(known));
+  }
+  function referral_domain(domain) {
+      if ((domain === "naver.com")) {
+          return "naver";
+      }
+      if ((domain === "kakao.com")) {
+          return "kakao";
+      }
+      if ((domain === "google.com")) {
+          return "google";
+      }
+      if ((domain === "youtube.com")) {
+          return "youtube";
+      }
+      return "";
+  }
+  function source_allowed(source) {
+      return !(((source === "") || (source === "unknown")));
+  }
   function updated(first, previous, current) {
       return (!(first) && !(((previous === "") || (previous === current))));
   }
@@ -696,7 +720,7 @@ var NcqMetricsPolicy = (function () {
       }
       return "unknown";
   }
-  return { updated: updated, new_session: new_session, slept: slept, visible: visible, engagement_due: engagement_due, report_engagement: report_engagement, evict_round: evict_round, round_ms: round_ms, clipped: clipped, first_step: first_step, excess: excess, flush_due: flush_due, busy: busy, can_send: can_send, settled: settled, retry_delay: retry_delay, leaving_batches: leaving_batches, drain_delay: drain_delay, journey_expired: journey_expired, journey_rounds: journey_rounds, journey_max: journey_max, flow_action: flow_action, ad_event: ad_event, purchase_event: purchase_event, error_limit: error_limit, uptime_seconds: uptime_seconds, exit_cause: exit_cause };
+  return { experiment_allowed: experiment_allowed, source_pending: source_pending, referral_domain: referral_domain, source_allowed: source_allowed, updated: updated, new_session: new_session, slept: slept, visible: visible, engagement_due: engagement_due, report_engagement: report_engagement, evict_round: evict_round, round_ms: round_ms, clipped: clipped, first_step: first_step, excess: excess, flush_due: flush_due, busy: busy, can_send: can_send, settled: settled, retry_delay: retry_delay, leaving_batches: leaving_batches, drain_delay: drain_delay, journey_expired: journey_expired, journey_rounds: journey_rounds, journey_max: journey_max, flow_action: flow_action, ad_event: ad_event, purchase_event: purchase_event, error_limit: error_limit, uptime_seconds: uptime_seconds, exit_cause: exit_cause };
 })();
 // END NcqMetricsPolicy
   var policy = NcqMetricsPolicy;
@@ -874,7 +898,7 @@ var NcqMetricsPolicy = (function () {
     function remember(query, fallback) {
       var fields = new URLSearchParams(query || "");
       var source = tag(fields.get("utm_source")) || fallback;
-      if (source && source !== "unknown") {
+      if (policy.source_allowed(source)) {
         firstSource = {source: source};
         ["medium", "campaign"].forEach(function (key) {
           var value = tag(fields.get("utm_" + key));
@@ -892,15 +916,11 @@ var NcqMetricsPolicy = (function () {
         var page = window.parent && window.parent.location.origin === window.location.origin ? window.parent.document : document;
         var host = new URL(page.referrer).hostname.toLowerCase();
         if (host !== window.location.hostname) {
-          ["naver.com", "kakao.com", "google.com", "youtube.com"].some(function (domain) {
-            if (host !== domain && !host.endsWith("." + domain)) return false;
-            fallback = domain.split(".")[0];
-            return true;
-          });
+          fallback = policy.referral_domain(host.split(".").slice(-2).join("."));
         }
       } catch (e) { /* 직접 방문·다른 출처의 프레임 */ }
       remember(window.location.search, fallback);
-    } else if (ctx.mk === "googleplay" && !firstSource && (firstOpen || load("sourcePending") === iid)) {
+    } else if (ctx.mk === "googleplay" && policy.source_pending(firstOpen, load("sourcePending") === iid, !!firstSource)) {
       save("sourcePending", iid);
       var plugins = window.Capacitor && window.Capacitor.Plugins;
       var native = plugins && plugins.NcqInviteNative;
@@ -1068,16 +1088,14 @@ var NcqMetricsPolicy = (function () {
   // ------------------------------------------------------------ 실험 배정 (게임이 부르는 함수, 지표 모듈 10)
   // 설치마다 실험 이름당 처음 한 번만 보낸다 (열 때마다 불러도 돼요). 먼저 알린 값이 그 설치의 실험군이고 나중에 다른 값으로
   // 불러도 바꾸지 않는다 (서버도 가장 먼저 온 배정으로 세요). 누구를 어느 군에 넣을지는 게임이 정한다
-  var EXP_MAX = 20;  // 설치 하나가 기억하는 실험 수
   var expsSent = loadJson("exps");
   if (!expsSent || typeof expsSent !== "object") expsSent = {};
   function experiment(name, variant) {
     name = tag(name);
     variant = tag(variant);
-    if (!name || !variant || Object.prototype.hasOwnProperty.call(expsSent, name)) return;
     var n = 0, k;
     for (k in expsSent) n += 1;
-    if (n >= EXP_MAX) return;
+    if (!policy.experiment_allowed(name, variant, Object.prototype.hasOwnProperty.call(expsSent, name), n)) return;
     expsSent[name] = variant;
     save("exps", JSON.stringify(expsSent));
     track("experiment", {exp_name: name, variant: variant});
@@ -1417,7 +1435,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"linetangle","pf":"web","mk":"web","tr":"share","vn":"0.5.0","vc":0,"cm":"a41b3cd","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"linetangle","pf":"web","mk":"web","tr":"share","vn":"1.0.1","vc":0,"cm":"12a259a","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

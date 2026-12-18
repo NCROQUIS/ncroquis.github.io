@@ -42,20 +42,62 @@ const NcqHapticCore = (function () {
   function duration(ms) {
       return Math.max(0.0, Math.min(ms, policy().single));
   }
-  return { policy, enabled, allow, duration };
+  function pulse(name, index) {
+      if ((name === "success")) {
+          if ((index === 0)) {
+              return 18;
+          }
+          return ((index === 1) ? 60 : 28);
+      }
+      if ((name === "warning")) {
+          return (((index === 1) || (index === 3)) ? 40 : 12);
+      }
+      if ((name === "error")) {
+          return ((index === 1) ? 50 : 40);
+      }
+      if ((name === "tap")) {
+          return 12;
+      }
+      if ((name === "light")) {
+          return 8;
+      }
+      if ((name === "medium")) {
+          return 16;
+      }
+      if ((name === "heavy")) {
+          return 28;
+      }
+      return 0;
+  }
+  function count(name) {
+      if ((name === "warning")) {
+          return 5;
+      }
+      if (((name === "success") || (name === "error"))) {
+          return 3;
+      }
+      return ((pulse(name, 0) > 0) ? 1 : 0);
+  }
+  return { policy, enabled, allow, duration, pulse, count };
 })();
 // END NcqHapticCore
   var limits = NcqHapticCore.policy();
   // 이름 → [토스 햅틱, 앱 햅틱(Capacitor Haptics: LIGHT·MEDIUM·HEAVY는 impact, SUCCESS·WARNING·ERROR는 notification),
   //          휴대폰 브라우저 진동(ms 또는 [켬, 끔, 켬…])]
+  function preset(name) {
+    if (NcqHapticCore.count(name) === 1) return NcqHapticCore.pulse(name, 0);
+    var steps = [];
+    for (var i = 0; i < NcqHapticCore.count(name); ++i) steps.push(NcqHapticCore.pulse(name, i));
+    return steps;
+  }
   var KINDS = {
-    tap: ["tap", "LIGHT", 12],
-    light: ["tickWeak", "LIGHT", 8],
-    medium: ["tickMedium", "MEDIUM", 16],
-    heavy: ["basicMedium", "HEAVY", 28],
-    success: ["success", "SUCCESS", [18, 60, 28]],
-    warning: ["wiggle", "WARNING", [12, 40, 12, 40, 12]],
-    error: ["error", "ERROR", [40, 50, 40]],
+    tap: ["tap", "LIGHT", preset("tap")],
+    light: ["tickWeak", "LIGHT", preset("light")],
+    medium: ["tickMedium", "MEDIUM", preset("medium")],
+    heavy: ["basicMedium", "HEAVY", preset("heavy")],
+    success: ["success", "SUCCESS", preset("success")],
+    warning: ["wiggle", "WARNING", preset("warning")],
+    error: ["error", "ERROR", preset("error")],
     // 토스 햅틱 이름 (토스는 그 햅틱, 다른 곳은 가까운 것으로)
     tickWeak: ["tickWeak", "LIGHT", 8],
     tickMedium: ["tickMedium", "MEDIUM", 16],

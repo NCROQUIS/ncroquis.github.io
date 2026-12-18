@@ -1,5 +1,14 @@
 /* 엔크로키 출시 빌드 표시 (ncq_build.py가 만들어요) */
-window.NCQ = Object.freeze({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.5.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.wordpocket", "NCQ_SURVEY": {"schema_version": "1", "game": "wordpocket", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/wordpocket"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/wordpocket", "board": "https://ncroquis.github.io/wordpocket/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "wordpocket", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "1175a424e0434d77d7d9099f4104dc10a743484e", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+window.NCQ = (function (flags) {
+  var c = flags.NCQ_WEB_ADS;
+  var site = location.origin === c.origin;
+  var localTest = c.h5 === "test" && ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  for (var [slot, format] of Object.entries(c.formats)) {
+    var on = format === "BANNER" ? site && !!c.banner_slot : site || localTest;
+    if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
+  }
+  return Object.freeze(flags);
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.6.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.wordpocket", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "JOKER": "REWARDED", "STAGE_CLEAR": "INTERSTITIAL", "WIN_DOUBLE": "REWARDED"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "wordpocket", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/wordpocket"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/wordpocket", "board": "https://ncroquis.github.io/wordpocket/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "wordpocket", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1000": {"id": "coin_1000", "type": "consumable"}, "COIN_10000": {"id": "coin_10000", "type": "consumable"}, "COIN_2500": {"id": "coin_2500", "type": "consumable"}, "COIN_25000": {"id": "coin_25000", "type": "consumable"}, "COIN_500": {"id": "coin_500", "type": "consumable"}, "COIN_50000": {"id": "coin_50000", "type": "consumable"}}, "NCQ_SOURCE_COMMIT": "d5b0d173857ce4ea40972638094afc64c28a05df", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -1426,7 +1435,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"wordpocket","pf":"web","mk":"web","tr":"share","vn":"0.5.1","vc":0,"cm":"1175a42","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"wordpocket","pf":"web","mk":"web","tr":"share","vn":"0.6.0","vc":0,"cm":"d5b0d17","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

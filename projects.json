@@ -1,5 +1,23 @@
 [
   {
+    "codename": "wordpocket",
+    "name": "낱말 주머니",
+    "summary": "그림과 낱말 카드를 같은 주제로 모아 완성하는 캐주얼 솔리테어",
+    "pitch": "사과와 포도, 기타와 피아노처럼 서로 통하는 카드를 찾아보세요. 포개진 카드를 하나씩 열고 같은 주제끼리 모아 낱말 주머니를 채워요.",
+    "status": "개발 중",
+    "created": "2026-12-18",
+    "updated": "2026-12-18",
+    "version": "",
+    "developer": "byochan1994",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "guardcastle",
     "name": "가디언즈 오브 캐슬",
     "summary": "영웅과 궁수를 성장시키며 밀려오는 적들로부터 성을 지키는 디펜스 게임",

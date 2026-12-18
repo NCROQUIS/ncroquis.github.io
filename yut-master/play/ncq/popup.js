@@ -2,6 +2,62 @@
 (function (w, d) {
   "use strict";
   if (!w || !d || w.NcqPopup) return;
+// BEGIN NcqPopupCore
+// Generated from tools/ncq_core/popup.py by tools/ncq_core/generate.py. Do not edit.
+const NcqPopupCore = (function () {
+  function preset(name) {
+      if (((name === "pop") || (name === "wood") || (name === "chime") || (name === "digital"))) {
+          return name;
+      }
+      return "";
+  }
+  function Transition(active, epoch, changed, audible, notify) { return { active, epoch, changed, audible, notify }; }
+  function Frame(alpha, scale, finished) { return { alpha, scale, finished }; }
+  function change(active, epoch, opening, audible, notify) {
+      if ((active === opening)) {
+          return Transition(active, epoch, false, false, false);
+      }
+      return Transition(opening, (epoch + 1), true, audible, (notify && !(opening)));
+  }
+  function detach(stack, item) {
+      if (stack.includes(item)) {
+          stack.splice(stack.indexOf(item), 1);
+          return true;
+      }
+      return false;
+  }
+  function promote(stack, item) {
+      detach(stack, item);
+      stack.push(item);
+      return true;
+  }
+  function top_index(count) {
+      return (count - 1);
+  }
+  function can_back(active, closing, dismissible) {
+      return (active && !(closing) && dismissible);
+  }
+  function current(active, epoch, lease, cancelled) {
+      return (active && !(cancelled) && (epoch === lease));
+  }
+  function sound(default_style, selected, enabled) {
+      if (!(enabled)) {
+          return "";
+      }
+      return preset(((selected === "default") ? default_style : selected));
+  }
+  function duration(opening) {
+      return (opening ? 180.0 : 120.0);
+  }
+  function frame(opening, elapsed_ms, start) {
+      let t = Math.max(0.0, Math.min(1.0, (elapsed_ms / duration(opening))));
+      let alpha = (opening ? (1 - Math.pow((1 - t), 3)) : (start * (1 - (t * t))));
+      return Frame(alpha, (0.91 + (0.09 * alpha)), (t >= 1));
+  }
+  return { preset, change, detach, promote, top_index, can_back, current, sound, duration, frame };
+})();
+// END NcqPopupCore
+  var core = NcqPopupCore;
   var entries = new WeakMap(), stack = [], watched = new WeakSet();
   var serial = 0;
   var defaultSound = false;
@@ -12,7 +68,7 @@
     if (value === undefined) return undefined;
     if (value === true) return "pop";
     if (value === false || value === null) return false;
-    if (["pop", "wood", "chime", "digital"].indexOf(value) >= 0) return value;
+    if (core.preset(value)) return value;
     var key = String(value);
     if (!warned[key]) {
       warned[key] = true;
@@ -25,8 +81,8 @@
     return defaultSound;
   }
   function playSound(entry, action) {
-    var style = entry.options.sound === undefined ? defaultSound : entry.options.sound;
-    if (style === true) style = "pop";
+    var selected = entry.options.sound;
+    var style = core.sound(defaultSound || "", selected === undefined ? "default" : selected, selected !== false);
     if (!style) return;
     try {
       if (w.NcqSound && typeof w.NcqSound.popup === "function") w.NcqSound.popup(action, style);
@@ -37,23 +93,27 @@
     return entry.element.isConnected !== false && (entry.options.isOpen ? entry.options.isOpen() : entry.element.open);
   }
   function invalidate(entry) {
-    entry.epoch++;
-    Object.keys(entry.tasks).forEach(function (key) { entry.tasks[key].abort(); });
+    var previous = entry.tasks;
     entry.tasks = Object.create(null);
+    Object.keys(previous).forEach(function (key) { previous[key].abort(); });
   }
   function remove(entry, notify, audible) {
-    var wasActive = entry.active;
-    entry.active = false;
-    stack = stack.filter(function (item) { return item !== entry; });
+    var next = core.change(!!entry.active, entry.epoch, false, !!audible, notify !== false);
+    if (!next.changed) return;
+    entry.active = next.active;
+    entry.epoch = next.epoch;
+    core.detach(stack, entry);
     invalidate(entry);
-    if (wasActive && audible) playSound(entry, "close");
-    if (notify !== false && wasActive && entry.options.onClose) entry.options.onClose();
+    if (next.audible) playSound(entry, "close");
+    if (next.notify && entry.options.onClose) entry.options.onClose();
   }
   function activate(entry, audible) {
-    remove(entry, false);
-    entry.active = true;
-    stack.push(entry);
-    if (audible) playSound(entry, "open");
+    var next = core.change(!!entry.active, entry.epoch, true, !!audible, false);
+    if (!next.changed) return;
+    entry.active = next.active;
+    entry.epoch = next.epoch;
+    core.promote(stack, entry);
+    if (next.audible) playSound(entry, "open");
   }
   function register(element, options) { return track(element, options, false); }
   // audible: watch가 새로 붙은 창을 이미 열린 채로 찾았을 때 (붙이자마자 연 창) 열림음을 내요.
@@ -114,10 +174,10 @@
   }
   function topEntry() {
     stack.slice().forEach(function (entry) { if (!opened(entry)) remove(entry, true, entry.element.isConnected !== false); });
-    return stack[stack.length - 1];
+    return stack[core.top_index(stack.length)];
   }
   function requestClose(entry, reason) {
-    if (entry.options.canClose && !entry.options.canClose(reason)) return;
+    if (!core.can_back(!!entry.active, false, !entry.options.canClose || !!entry.options.canClose(reason))) return;
     if (entry.options.requestClose) { entry.options.requestClose(reason); return; }
     if (entry.native) {
       // Preserve the game's formation/confirmation cancel guards on back and Escape alike.
@@ -140,12 +200,13 @@
     register(element);
     var entry = entries.get(element);
     if (!opened(entry)) throw new Error("popup_closed");
+    if (!entry.active) activate(entry, true); // An open attribute may precede the observer callback.
     key = key === undefined ? "task-" + (++serial) : String(key);
     if (entry.tasks[key]) entry.tasks[key].abort();
     var epoch = entry.epoch, active = true;
     var controller = w.AbortController ? new w.AbortController() : null;
     function abort() { active = false; if (controller) controller.abort(); }
-    function current() { return active && entry.epoch === epoch && !!opened(entry); }
+    function current() { return core.current(!!entry.active, entry.epoch, epoch, !active) && !!opened(entry); }
     var task = Object.freeze({
       signal: controller ? controller.signal : undefined,
       isCurrent: current,
@@ -189,6 +250,7 @@
   }, true);
   w.NcqPopup = Object.freeze({
     contractVersion: 1, register: register, watch: watch, lease: lease, back: back, sound: sound,
+    frame: function (opening, ms, start) { return core.frame(!!opening, ms, start === undefined ? 1 : start); },
     open: function (element, options) { register(element, options).open(); },
     close: function (element, value) { register(element).close(value); },
     top: function () { var entry = topEntry(); return entry ? entry.element : null; },

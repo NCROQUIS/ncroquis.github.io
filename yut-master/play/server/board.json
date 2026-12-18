@@ -5,7 +5,7 @@
   "queues": ["duel", "teams"],
   "queue_players": { "duel": 2, "teams": 4 },
   "turn_seconds": 30,
-  "rules_version": "yut-v1",
-  "bots": false,
+  "rules_version": "yut-v2",
+  "bots": { "count": 200, "ranking": false },
   "friend_rooms": true
 }

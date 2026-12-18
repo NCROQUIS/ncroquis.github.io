@@ -10,6 +10,33 @@
 (function (w, d) {
   "use strict";
   if (!w || w.NcqDisplay) return;
+// BEGIN NcqDisplayCore
+// Generated from tools/ncq_core/display.py by tools/ncq_core/generate.py. Do not edit.
+var NcqDisplayCore = (function () {
+  function orientation(portrait, landscape) {
+      if ((portrait && landscape)) {
+          return "both";
+      }
+      if (landscape) {
+          return "landscape";
+      }
+      if (portrait) {
+          return "portrait";
+      }
+      return "";
+  }
+  function wide(width, height) {
+      return (width > height);
+  }
+  function rotate_notice(mode, width, height) {
+      return (((mode === "portrait") && wide(width, height)) || ((mode === "landscape") && wide(height, width)));
+  }
+  function keep_awake(enabled, foreground) {
+      return (enabled && foreground);
+  }
+  return { orientation: orientation, wide: wide, rotate_notice: rotate_notice, keep_awake: keep_awake };
+})();
+// END NcqDisplayCore
   var NCQ = w.NCQ || {};
   var cfg = NCQ.NCQ_DISPLAY || {};
   var platform = String(NCQ.NCQ_PLATFORM || "");
@@ -63,7 +90,8 @@
     var lock = null, asking = false, refused = 0;
     var held = function () { return !!lock && lock.released !== true; };
     var grab = function () {
-      if (held() || asking || d.visibilityState === "hidden" || new Date().getTime() - refused < 1000) return;
+      if (held() || asking || !NcqDisplayCore.keep_awake(awakeOn, d.visibilityState !== "hidden") ||
+          new Date().getTime() - refused < 1000) return;
       var p = wl.request("screen");
       if (!p || typeof p.then !== "function") return;
       asking = true;
@@ -88,7 +116,7 @@
     var notice;
     function update() {
       if (!d.body) return;
-      var wrong = direction === "portrait" ? w.innerWidth > w.innerHeight : w.innerWidth < w.innerHeight;
+      var wrong = NcqDisplayCore.rotate_notice(direction, w.innerWidth, w.innerHeight);
       if (!wrong) {
         if (notice && notice.open) notice.close();
         if (notice && !notice.showModal) {
@@ -128,8 +156,9 @@
   function step(fn) { try { fn(); } catch (e) { /* 하나가 안 돼도 게임과 나머지는 그대로 */ } }
 
   if (d) {
-    if (!w.NCQ_LAYOUT_PREVIEW && (cfg.orientation === "portrait" || cfg.orientation === "landscape"))
-      step(function () { orientationNotice(cfg.orientation); });
+    var mode = NcqDisplayCore.orientation(cfg.orientation !== "landscape", cfg.orientation !== "portrait");
+    if (!w.NCQ_LAYOUT_PREVIEW && mode !== "both")
+      step(function () { orientationNotice(mode); });
     if (!zoomOpen) {
       // 게임의 viewport 태그가 이 스크립트 뒤에 있으면(<head> 맨 앞에서 불렀을 때) 다 읽은 뒤에 맞춰요 (태그를 둘로 만들지 않게)
       if (d.querySelector('meta[name="viewport"]') || d.readyState !== "loading") step(lockViewport);

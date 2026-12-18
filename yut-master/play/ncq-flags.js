@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.3.9", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.yutmaster", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"COIN_REWARD": "REWARDED", "DAILY_BONUS": "REWARDED", "GAME_START": "INTERSTITIAL", "WEEKLY_BONUS": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/yut-master", "board": "https://ncroquis.github.io/yut-master/feedback/"}, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "yut-master", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_110": {"id": "coin_110", "type": "consumable"}, "COIN_1200": {"id": "coin_1200", "type": "consumable"}, "COIN_330": {"id": "coin_330", "type": "consumable"}, "COIN_550": {"id": "coin_550", "type": "consumable"}}, "NCQ_SOURCE_COMMIT": "57403e9e34e3fd74962485908f6bd6c47f72c413", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.4.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.yutmaster", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"COIN_REWARD": "REWARDED", "DAILY_BONUS": "REWARDED", "GAME_START": "INTERSTITIAL", "WEEKLY_BONUS": "REWARDED"}}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/yut-master", "board": "https://ncroquis.github.io/yut-master/feedback/"}, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "yut-master", "environment": "prod", "platform": "web", "firebase": {"projectId": "ncq-auth-prod", "apiKey": "AIzaSyDqEPsungpngw_qgoPvZhCGRZah1KpjQTk", "appId": "1:82264449125:web:1f719a207abad22b95e68c"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_110": {"id": "coin_110", "type": "consumable"}, "COIN_1200": {"id": "coin_1200", "type": "consumable"}, "COIN_330": {"id": "coin_330", "type": "consumable"}, "COIN_550": {"id": "coin_550", "type": "consumable"}}, "NCQ_SOURCE_COMMIT": "59b158fb9cb0e8ee98d237b996d9aa20287a5a11", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -159,6 +159,33 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
 (function (w, d) {
   "use strict";
   if (!w || w.NcqDisplay) return;
+// BEGIN NcqDisplayCore
+// Generated from tools/ncq_core/display.py by tools/ncq_core/generate.py. Do not edit.
+var NcqDisplayCore = (function () {
+  function orientation(portrait, landscape) {
+      if ((portrait && landscape)) {
+          return "both";
+      }
+      if (landscape) {
+          return "landscape";
+      }
+      if (portrait) {
+          return "portrait";
+      }
+      return "";
+  }
+  function wide(width, height) {
+      return (width > height);
+  }
+  function rotate_notice(mode, width, height) {
+      return (((mode === "portrait") && wide(width, height)) || ((mode === "landscape") && wide(height, width)));
+  }
+  function keep_awake(enabled, foreground) {
+      return (enabled && foreground);
+  }
+  return { orientation: orientation, wide: wide, rotate_notice: rotate_notice, keep_awake: keep_awake };
+})();
+// END NcqDisplayCore
   var NCQ = w.NCQ || {};
   var cfg = NCQ.NCQ_DISPLAY || {};
   var platform = String(NCQ.NCQ_PLATFORM || "");
@@ -212,7 +239,8 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     var lock = null, asking = false, refused = 0;
     var held = function () { return !!lock && lock.released !== true; };
     var grab = function () {
-      if (held() || asking || d.visibilityState === "hidden" || new Date().getTime() - refused < 1000) return;
+      if (held() || asking || !NcqDisplayCore.keep_awake(awakeOn, d.visibilityState !== "hidden") ||
+          new Date().getTime() - refused < 1000) return;
       var p = wl.request("screen");
       if (!p || typeof p.then !== "function") return;
       asking = true;
@@ -237,7 +265,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     var notice;
     function update() {
       if (!d.body) return;
-      var wrong = direction === "portrait" ? w.innerWidth > w.innerHeight : w.innerWidth < w.innerHeight;
+      var wrong = NcqDisplayCore.rotate_notice(direction, w.innerWidth, w.innerHeight);
       if (!wrong) {
         if (notice && notice.open) notice.close();
         if (notice && !notice.showModal) {
@@ -277,8 +305,9 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   function step(fn) { try { fn(); } catch (e) { /* 하나가 안 돼도 게임과 나머지는 그대로 */ } }
 
   if (d) {
-    if (!w.NCQ_LAYOUT_PREVIEW && (cfg.orientation === "portrait" || cfg.orientation === "landscape"))
-      step(function () { orientationNotice(cfg.orientation); });
+    var mode = NcqDisplayCore.orientation(cfg.orientation !== "landscape", cfg.orientation !== "portrait");
+    if (!w.NCQ_LAYOUT_PREVIEW && mode !== "both")
+      step(function () { orientationNotice(mode); });
     if (!zoomOpen) {
       // 게임의 viewport 태그가 이 스크립트 뒤에 있으면(<head> 맨 앞에서 불렀을 때) 다 읽은 뒤에 맞춰요 (태그를 둘로 만들지 않게)
       if (d.querySelector('meta[name="viewport"]') || d.readyState !== "loading") step(lockViewport);
@@ -454,11 +483,11 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
 
 
 /* 엔크로키 지표 모듈 (ncq_build.py가 ncq-flags.js 뒤에 붙여요. 직접 고치지 마세요)
-   ncq-metrics 10 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
+   ncq-metrics 12 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
    4: 저장 모듈의 save_tamper, 5: 게임 오류 app_error, 6: 토스 포인트 지급 promo_reward, 7: 진행 단계 NcqMetrics.step,
    8: 초기 반복 동선 NcqMetrics.flow — 20판·300건·14일, 9: 비정상 종료 app_exit·웹뷰 되살림 app_recover,
    10: 판 속성 levelStart·levelEnd의 map·layout·rules, 실험 배정 NcqMetrics.experiment — 더하기만 했어요: 속성 없이 부르는
-       예전 호출과 예전 이벤트는 그대로예요)
+       예전 호출과 예전 이벤트는 그대로예요. 11: 실행·복구 사건 연결, 서버 수신 뒤 네이티브 ACK, 종료 원인 진단. 12: 설치별 첫 유입 경로)
 
    아래 이벤트는 게임 코드가 할 일 없이 저절로 모아 킥오프 서버로 보내요.
      first_open     이 기기에서 처음 실행 (설치 ID를 만들 때)
@@ -494,14 +523,207 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   "use strict";
   if (!cfg || !cfg.url || !cfg.cn || typeof window === "undefined" || typeof document === "undefined") return;
 
-  var SDK = 10;
-  var SESSION_GAP = 30 * 60 * 1000;      // 이만큼 쉬면 새 세션
-  var BEAT = 15 * 1000;                  // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
-  var ENGAGE_EVERY = 5 * 60 * 1000;      // 오래 켜 둬도 이만큼마다 플레이 시간을 보낸다
-  var FLUSH_EVERY = 10 * 1000;
-  var INFLIGHT_TIMEOUT = 60 * 1000;      // 이만큼 지나도 답이 없으면 다시 보낼 수 있다
-  var BATCH = 50;
-  var MAX_QUEUE = 300;
+  // @@ncq-metrics-spec 시작 — server/metrics/spec.json에서 만들어요. 여기를 고치지 말고 명세를 고친 뒤 python -m server.metrics.spec
+  var SDK = 12;                                 // 지표 모듈 판 (이벤트의 sdk). 모듈이 하는 일이 바뀌면 명세에서 올려요
+  var SESSION_GAP = 1800000;                    // 이만큼(30분) 쉬면 새 세션
+  var BEAT = 15000;                             // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
+  var ENGAGE_EVERY = 300000;                    // 오래 켜 둬도 이만큼(5분)마다 플레이 시간을 보낸다
+  var ENGAGE_MIN = 1000;                        // 이보다 짧은 플레이 시간은 보내지 않는다
+  var FLUSH_EVERY = 10000;                      // 이만큼(10초)마다 보내기
+  var FIRST_FLUSH = 2000;                       // 시작하고 첫 보내기
+  var INFLIGHT_TIMEOUT = 60000;                 // 이만큼 지나도 답이 없으면 다시 보낼 수 있다
+  var BATCH = 50;                               // 한 번에 보내는 이벤트 수
+  var MAX_QUEUE = 300;                          // 기기에 모아 두는 이벤트 수
+  var FLUSH_AT = 20;                            // 이만큼 쌓이면 바로 보낸다
+  var RETRY_FIRST = 15000;                      // 다시 보내기 간격: 15초에서 두 배씩
+  var RETRY_MAX = 600000;                       // 다시 보내기 간격 최대 10분
+  var MAX_ROUNDS = 20;                          // 끝을 알리지 않은 판을 이만큼만 기억한다
+  var MAX_ROUND_MS = 14400000;                  // 판 시간 상한 4시간 (서버의 플레이 시간 상한과 같다)
+  var ROUND_NAME_MAX = 60;                      // 판 이름 글자 수
+  var STEP_NAME_MAX = 40;                       // 진행 단계 이름 글자 수
+  var STEP_MAX = 200;                           // 설치 하나가 보내는 진행 단계 수
+  var INSTALL_ID_LEN = 22;                      // 설치 ID 글자 수 (코드네임별 무작위)
+  var SESSION_ID_LEN = 12;                      // 세션 ID 글자 수
+  var EVENT_ID_LEN = 16;                        // 이벤트 ID 글자 수
+  var ROUND_ID_LEN = 12;                        // 판 ID 글자 수
+  var DROP_STATUS = [400, 403, 413];            // 2xx와 이 답은 다시 보내도 안 되는 묶음이라 큐에서 지워요 (429·5xx·연결 실패는 남겨 두고 다시)
+  var INSTALL_RE = /^[A-Za-z0-9_-]{16,40}$/;    // 설치 ID (서버 collect.INSTALL_RE)
+  var NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;       // 동선 상태·모드 이름 (서버 collect.NAME_RE)
+  var TAG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;     // 판 속성·실험 이름과 값 (서버 collect.TAG_RE)
+  var LEVEL_KEYS = ["map", "layout", "rules"];  // 판 속성으로 받는 키 (서버 collect.LEVEL_TAGS)
+  var ID_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";  // 무작위 ID 글자
+  // @@ncq-metrics-spec 끝
+// BEGIN NcqMetricsPolicy
+// Generated from tools/ncq_core/metrics.py by tools/ncq_core/generate.py. Do not edit.
+var NcqMetricsPolicy = (function () {
+  function experiment_allowed(name, variant, seen, count) {
+      return (!(((name === "") || (variant === ""))) && !(seen) && (count < 20));
+  }
+  function source_pending(first, pending, known) {
+      return ((first || pending) && !(known));
+  }
+  function referral_domain(domain) {
+      if ((domain === "naver.com")) {
+          return "naver";
+      }
+      if ((domain === "kakao.com")) {
+          return "kakao";
+      }
+      if ((domain === "google.com")) {
+          return "google";
+      }
+      if ((domain === "youtube.com")) {
+          return "youtube";
+      }
+      return "";
+  }
+  function source_allowed(source) {
+      return !(((source === "") || (source === "unknown")));
+  }
+  function updated(first, previous, current) {
+      return (!(first) && !(((previous === "") || (previous === current))));
+  }
+  function new_session(exists, elapsed, gap) {
+      return (!(exists) || (elapsed > gap));
+  }
+  function slept(elapsed, beat) {
+      return (elapsed > (beat * 3));
+  }
+  function visible(elapsed, gap) {
+      return Math.max(0, Math.min(elapsed, gap));
+  }
+  function engagement_due(elapsed, interval) {
+      return (elapsed >= interval);
+  }
+  function report_engagement(pending, minimum) {
+      return (pending >= minimum);
+  }
+  function evict_round(count, restarting, limit) {
+      return (!(restarting) && (count >= limit));
+  }
+  function round_ms(elapsed, away, hidden_ms, limit) {
+      return Math.max(0, Math.min(limit, ((elapsed - away) - Math.max(0, hidden_ms))));
+  }
+  function clipped(value, limit) {
+      return ((value.length > limit) ? value.slice(0, limit) : value);
+  }
+  function first_step(name, seen, count, limit) {
+      return (!((name === "")) && !(seen) && (count < limit));
+  }
+  function excess(size, limit) {
+      return Math.max(0, (size - limit));
+  }
+  function flush_due(size, threshold) {
+      return (size >= threshold);
+  }
+  function busy(active, elapsed, timeout) {
+      return (active && (elapsed < timeout));
+  }
+  function can_send(now, started, retry_at, timeout) {
+      return ((now >= retry_at) && !(busy((started > 0), (now - started), timeout)));
+  }
+  function settled(status, drop_status) {
+      return (((status >= 200) && (status < 300)) || (drop_status.indexOf(status) >= 0));
+  }
+  function retry_delay(failures, first, cap) {
+      var delay = first;
+      while (((failures > 1) && (delay > 0) && (delay < cap))) {
+          delay = Math.min(cap, (delay + delay));
+          failures = (failures - 1);
+      }
+      return Math.min(delay, cap);
+  }
+  function leaving_batches() {
+      return 3;
+  }
+  function drain_delay() {
+      return 1000;
+  }
+  function journey_expired(elapsed) {
+      return (elapsed >= (14 * 86400000));
+  }
+  function journey_rounds() {
+      return 20;
+  }
+  function journey_max() {
+      return 300;
+  }
+  function flow_action(duplicate, count) {
+      if (duplicate) {
+          return "skip";
+      }
+      return ((count >= (journey_max() - 1)) ? "event_limit" : "record");
+  }
+  function ad_event(name) {
+      return ((name === "ad_load") || (name === "ad_fail") || (name === "ad_show") || (name === "ad_reward") || (name === "ad_call"));
+  }
+  function purchase_event(name) {
+      return ((name === "purchase_start") || (name === "purchase") || (name === "purchase_cancel") || (name === "purchase_fail") || (name === "purchase_restore"));
+  }
+  function error_limit() {
+      return 10;
+  }
+  function uptime_seconds(elapsed) {
+      return Math.max(0, Math.min(86400, Math.floor(((elapsed + 500) / 1000.0))));
+  }
+  function exit_cause(reason) {
+      if ((reason === 1)) {
+          return "exit_self";
+      }
+      if ((reason === 2)) {
+          return "signal";
+      }
+      if ((reason === 3)) {
+          return "low_memory";
+      }
+      if ((reason === 4)) {
+          return "java_crash";
+      }
+      if ((reason === 5)) {
+          return "native_crash";
+      }
+      if ((reason === 6)) {
+          return "anr";
+      }
+      if ((reason === 7)) {
+          return "initialization";
+      }
+      if ((reason === 8)) {
+          return "permission_changed";
+      }
+      if ((reason === 9)) {
+          return "resource_usage";
+      }
+      if ((reason === 10)) {
+          return "user_or_update";
+      }
+      if ((reason === 11)) {
+          return "user_stopped";
+      }
+      if ((reason === 12)) {
+          return "dependency";
+      }
+      if ((reason === 13)) {
+          return "system_other";
+      }
+      if ((reason === 14)) {
+          return "freezer";
+      }
+      if ((reason === 15)) {
+          return "package_changed";
+      }
+      if ((reason === 16)) {
+          return "package_updated";
+      }
+      if ((reason === 17)) {
+          return "memory_limit";
+      }
+      return "unknown";
+  }
+  return { experiment_allowed: experiment_allowed, source_pending: source_pending, referral_domain: referral_domain, source_allowed: source_allowed, updated: updated, new_session: new_session, slept: slept, visible: visible, engagement_due: engagement_due, report_engagement: report_engagement, evict_round: evict_round, round_ms: round_ms, clipped: clipped, first_step: first_step, excess: excess, flush_due: flush_due, busy: busy, can_send: can_send, settled: settled, retry_delay: retry_delay, leaving_batches: leaving_batches, drain_delay: drain_delay, journey_expired: journey_expired, journey_rounds: journey_rounds, journey_max: journey_max, flow_action: flow_action, ad_event: ad_event, purchase_event: purchase_event, error_limit: error_limit, uptime_seconds: uptime_seconds, exit_cause: exit_cause };
+})();
+// END NcqMetricsPolicy
+  var policy = NcqMetricsPolicy;
   var PREFIX = "ncq:" + cfg.cn + ":";    // 공개 페이지는 여러 게임이 같은 주소라 코드네임별로 따로 둔다
 
   var mem = {};
@@ -517,7 +739,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     try { return JSON.parse(load(key) || "null"); } catch (e) { return null; }
   }
   function rand(n) {
-    var abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", out = "", i, bytes = null;
+    var abc = ID_ABC, out = "", i, bytes = null;
     try {
       bytes = new Uint8Array(n);
       (window.crypto || window.msCrypto).getRandomValues(bytes);
@@ -546,8 +768,8 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   var ctxKey = [ctx.pf, ctx.mk, ctx.tr, ctx.vn, ctx.vc, ctx.cm, ctx.ft.join(",")].join("|");
   var device = {tz: timezone(), lg: navigator.language || "", os: osName(), sdk: SDK};
   var iid = load("iid");
-  var firstOpen = !iid || !/^[A-Za-z0-9_-]{16,40}$/.test(iid);
-  if (firstOpen) { iid = rand(22); save("iid", iid); }
+  var firstOpen = !iid || !INSTALL_RE.test(iid);
+  if (firstOpen) { iid = rand(INSTALL_ID_LEN); save("iid", iid); }
   var seq = parseInt(load("seq") || "0", 10) || 0;
   var queue = loadJson("q");
   if (!queue || typeof queue !== "object" || !queue.e || !queue.c) queue = {c: {}, e: []};
@@ -567,19 +789,23 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     save("q", JSON.stringify(queue));
   }
   function track(name, props, stamp) {
+    if (stamp && stamp.id) {
+      for (var prior = 0; prior < queue.e.length; prior++) if (queue.e[prior].i === stamp.id) return;
+    }
     seq += 1;
     save("seq", String(seq));
-    var ev = {i: rand(16), n: name, t: stamp ? stamp.time : now(), s: stamp ? stamp.session : session ? session.id : undefined, q: seq, k: ctxKey};
+    var ev = {i: stamp && stamp.id || rand(EVENT_ID_LEN), n: name, t: stamp ? stamp.time : now(), s: stamp ? stamp.session : session ? session.id : undefined, q: seq, k: ctxKey};
     if (props) ev.p = props;
     queue.e.push(ev);
-    if (queue.e.length > MAX_QUEUE) queue.e.splice(0, queue.e.length - MAX_QUEUE);
+    var excess = policy.excess(queue.e.length, MAX_QUEUE);
+    if (excess) queue.e.splice(0, excess);
     persistQueue();
-    if (queue.e.length >= 20) flush(false);
+    if (policy.flush_due(queue.e.length, FLUSH_AT)) flush(false);
   }
 
   // ------------------------------------------------------------ 보내기
   function busy(id, t) {
-    return Object.prototype.hasOwnProperty.call(inflight, id) && t - inflight[id] < INFLIGHT_TIMEOUT;
+    return policy.busy(Object.prototype.hasOwnProperty.call(inflight, id), t - inflight[id], INFLIGHT_TIMEOUT);
   }
   function batch() {  // 보내는 중이 아닌 이벤트 중 같은 빌드 정보(k)인 것을 BATCH개까지
     var t = now(), k = null, picked = [], ids = {}, count = 0;
@@ -617,7 +843,8 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       finished = true;
       for (var j in b.ids) if (inflight[j] === t) delete inflight[j];
       // 400·403·413은 다시 보내도 안 되는 묶음이라 버린다. 429·5xx·연결 실패는 남겨 두고 나중에 다시.
-      var settled = (status >= 200 && status < 300) || status === 400 || status === 403 || status === 413;
+      var settled = policy.settled(status, DROP_STATUS);
+      if (status >= 200 && status < 300) acknowledgeNative(b);
       if (settled) drop(b.ids);
       done(settled);
     };
@@ -628,7 +855,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     } catch (e) { finish(0); }
   }
   function beaconAll() {  // fetch가 없는 옛 브라우저만: 결과를 알 수 없어서 넘긴 것으로 친다
-    for (var tries = 0, b; tries < 3 && (b = batch()); tries++) {
+    for (var tries = 0, b; tries < policy.leaving_batches() && (b = batch()); tries++) {
       var sent = false;
       try {
         sent = !!(navigator.sendBeacon && navigator.sendBeacon(cfg.url, new Blob([b.json], {type: "text/plain"})));
@@ -644,10 +871,10 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       return;
     }
     if (leaving) {  // 화면을 벗어날 때: 보내는 중인 것을 기다리지 않고 나머지를 바로 보낸다
-      for (var n = 0; n < 3 && (b = batch()); n++) post(b, function () {});
+      for (var n = 0; n < policy.leaving_batches() && (b = batch()); n++) post(b, function () {});
       return;
     }
-    if ((sendingAt && now() - sendingAt < INFLIGHT_TIMEOUT) || now() < retryAt || !(b = batch())) return;
+    if (!policy.can_send(now(), sendingAt, retryAt, INFLIGHT_TIMEOUT) || !(b = batch())) return;
     var ticket = ++sendTicket;
     sendingAt = now();
     post(b, function (ok) {
@@ -655,20 +882,61 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       sendingAt = 0;
       if (ok) {
         failures = 0;
-        if (queue.e.length) window.setTimeout(safe(function () { flush(false); }), 1000);
+        if (queue.e.length) window.setTimeout(safe(function () { flush(false); }), policy.drain_delay());
       } else {
         failures += 1;
-        retryAt = now() + Math.min(10 * 60 * 1000, 15000 * Math.pow(2, failures - 1));
+        retryAt = now() + policy.retry_delay(failures, RETRY_FIRST, RETRY_MAX);
       }
     });
   }
 
   // ------------------------------------------------------------ 세션과 플레이 시간
+  // 기존 설치의 업데이트·재방문 링크를 신규 유입으로 소급하지 않는다.
+  var sourceRecord = loadJson("firstSource");
+  var firstSource = !firstOpen && sourceRecord && sourceRecord.iid === iid ? sourceRecord.labels : null;
+  function captureSource() {
+    function remember(query, fallback) {
+      var fields = new URLSearchParams(query || "");
+      var source = tag(fields.get("utm_source")) || fallback;
+      if (policy.source_allowed(source)) {
+        firstSource = {source: source};
+        ["medium", "campaign"].forEach(function (key) {
+          var value = tag(fields.get("utm_" + key));
+          if (value) firstSource[key] = value;
+        });
+        save("firstSource", JSON.stringify({iid: iid, labels: firstSource}));
+        track("first_source", firstSource);
+      }
+      save("sourcePending", "");
+    }
+    if (ctx.mk === "web" && firstOpen) {
+      var fallback = "";
+      try {
+        // 같은 출처의 공개 플레이 프레임이면 바깥 페이지로 들어온 경로를 본다.
+        var page = window.parent && window.parent.location.origin === window.location.origin ? window.parent.document : document;
+        var host = new URL(page.referrer).hostname.toLowerCase();
+        if (host !== window.location.hostname) {
+          fallback = policy.referral_domain(host.split(".").slice(-2).join("."));
+        }
+      } catch (e) { /* 직접 방문·다른 출처의 프레임 */ }
+      remember(window.location.search, fallback);
+    } else if (ctx.mk === "googleplay" && policy.source_pending(firstOpen, load("sourcePending") === iid, !!firstSource)) {
+      save("sourcePending", iid);
+      var plugins = window.Capacitor && window.Capacitor.Plugins;
+      var native = plugins && plugins.NcqInviteNative;
+      if (native && native.getInstallReferrer) {
+        native.getInstallReferrer().then(function (result) {
+          if (result && result.available !== false) remember(result.referrer, "");
+        }).catch(function () { /* 다음 실행에서 다시 확인 */ });
+      }
+    }
+  }
+
   function startSession(t) {
     var n = session && session.n ? session.n + 1 : 1;
-    session = {id: rand(12), start: t, last: t, n: n};
+    session = {id: rand(SESSION_ID_LEN), start: t, last: t, n: n};
     save("sess", JSON.stringify(session));
-    track("session_start", {n: n});
+    track("session_start", firstSource ? {n: n, acquisition: firstSource} : {n: n});
   }
   function touch(t) {
     if (!session) return;
@@ -677,13 +945,13 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   function settle(t) {  // 보고 있던 시간을 쌓아 둔 몫에 더한다
     if (visibleSince !== null) {
-      pendingMs += Math.max(0, Math.min(t - visibleSince, SESSION_GAP));
+      pendingMs += policy.visible(t - visibleSince, SESSION_GAP);
       visibleSince = t;
     }
   }
   function engage(t) {
     settle(t);
-    if (pendingMs >= 1000) track("engagement", {ms: Math.round(pendingMs)});
+    if (policy.report_engagement(pendingMs, ENGAGE_MIN)) track("engagement", {ms: Math.round(pendingMs)});
     pendingMs = 0;
     lastEngage = t;
   }
@@ -708,7 +976,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     var t = now();
     runMark(t, true);
     roundsAway(t, false);
-    if (!session || t - session.last > SESSION_GAP) startSession(t);
+    if (policy.new_session(!!session, session ? t - session.last : 0, SESSION_GAP)) startSession(t);
     else touch(t);
     if (visibleSince === null) visibleSince = t;
     lastBeat = t;
@@ -718,11 +986,11 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   function beat() {
     if (isHidden()) return;
     var t = now();
-    if (t - lastBeat > BEAT * 3) {  // 타이머가 멈췄었다 (화면 알림 없이 앱이 뒤로 갔거나 기기가 잠들었다)
+    if (policy.slept(t - lastBeat, BEAT)) {  // 타이머가 멈췄었다 (화면 알림 없이 앱이 뒤로 갔거나 기기가 잠들었다)
       for (var name in rounds) if (rounds[name].hid === null) rounds[name].away += t - lastBeat;
-      if (visibleSince !== null) pendingMs += Math.max(0, Math.min(lastBeat - visibleSince, SESSION_GAP));
+      if (visibleSince !== null) pendingMs += policy.visible(lastBeat - visibleSince, SESSION_GAP);
       visibleSince = t;
-      if (session && t - session.last > SESSION_GAP) {
+      if (session && policy.new_session(true, t - session.last, SESSION_GAP)) {
         engage(t);
         startSession(t);
       }
@@ -732,7 +1000,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     lastBeat = t;
     touch(t);
     runMark(t, true);
-    if (t - lastEngage >= ENGAGE_EVERY) engage(t);
+    if (policy.engagement_due(t - lastEngage, ENGAGE_EVERY)) engage(t);
   }
   function isHidden() { return document.visibilityState ? document.visibilityState === "hidden" : !!document.hidden; }
   function safe(fn) {  // 이벤트·타이머 안에서 난 오류도 게임으로 번지지 않게
@@ -740,18 +1008,15 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
 
   // ------------------------------------------------------------ 판 (게임이 부르는 함수)
-  var MAX_ROUNDS = 20;                 // 끝을 알리지 않은 판을 이만큼만 기억한다
-  var MAX_ROUND_MS = 4 * 3600 * 1000;  // 판 시간 상한 (서버의 플레이 시간 상한과 같다)
   function roundName(v) {
     if (typeof v === "number" && isFinite(v)) v = String(v);
     if (typeof v !== "string") return "";
-    return v.replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+|\s+$/g, "").slice(0, 60);
+    return policy.clipped(v.replace(/[\u0000-\u001f\u007f]/g, "").replace(/^\s+|\s+$/g, ""), ROUND_NAME_MAX);
   }
   // 판 속성·실험 이름과 값: 영문 소문자·숫자·하이픈 40자까지 (첫 글자는 영문·숫자). 0 이상의 정수는 글자로 바꿔 받는다 (규칙 판 3 → "3")
-  var LEVEL_KEYS = ["map", "layout", "rules"];  // 판 속성으로 받는 키 (서버 collect.py의 LEVEL_TAGS와 같게)
   function tag(v) {
     if (typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v) v = String(v);
-    return typeof v === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(v) ? v : "";
+    return typeof v === "string" && TAG_RE.test(v) ? v : "";
   }
   function levelTags(from, into) {  // from(게임이 준 옵션)에서 정해 둔 키만 골라 into에 담는다. 이미 있는 키는 그대로 둔다
     if (!from || typeof from !== "object") return into;
@@ -764,13 +1029,14 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   function levelStart(name, options, more) {  // more: 판 속성을 levelEnd처럼 세 번째 자리에 적어도 받아요
     name = roundName(name);
     if (!name) return;
+    diagnosticState.level = name; nativeContext(false);
     var t = now(), keys = [], k;
     for (k in rounds) keys.push(k);
-    if (keys.length >= MAX_ROUNDS && !rounds[name]) {  // 가장 오래된 판은 잊는다 (서버는 그만둔 판으로 세요)
+    if (policy.evict_round(keys.length, !!rounds[name], MAX_ROUNDS)) {  // 가장 오래된 판은 잊는다 (서버는 그만둔 판으로 세요)
       keys.sort(function (a, b) { return rounds[a].t - rounds[b].t; });
       delete rounds[keys[0]];
     }
-    var rd = {r: rand(12), t: t, away: 0, hid: isHidden() ? t : null, p: levelTags(more, levelTags(options, {}))};
+    var rd = {r: rand(ROUND_ID_LEN), t: t, away: 0, hid: isHidden() ? t : null, p: levelTags(more, levelTags(options, {}))};
     rounds[name] = rd;  // 끝내지 않고 같은 판을 다시 시작하면 앞 판은 그만둔 판이에요
     var started = {level_name: name, round: rd.r};
     for (k in rd.p) started[k] = rd.p[k];
@@ -783,7 +1049,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
         if (j.keys.indexOf(key) >= 0) return;
         j.keys.push(key);
       }
-      if (j.rounds >= 20) { journeyStop(j, "round_limit"); return; }
+      if (j.rounds >= policy.journey_rounds()) { journeyStop(j, "round_limit"); return; }
       j.rounds += 1;
       journeySave(j);
     });
@@ -793,9 +1059,9 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     if (!name) return;
     var t = now(), rd = rounds[name], props = {level_name: name};
     if (rd) {
-      var away = rd.away + (rd.hid !== null ? Math.max(0, t - rd.hid) : 0);
+      var hiddenMs = rd.hid !== null ? t - rd.hid : 0;
       props.round = rd.r;
-      props.ms = Math.max(0, Math.min(MAX_ROUND_MS, Math.round(t - rd.t - away)));
+      props.ms = policy.round_ms(t - rd.t, rd.away, hiddenMs, MAX_ROUND_MS);
       for (var key in rd.p) props[key] = rd.p[key];  // 시작 때 실은 판 속성이 끝에도 붙는다 (한 판의 시작과 끝이 같은 맵으로 묶이게)
       delete rounds[name];
     }
@@ -808,15 +1074,13 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   // ------------------------------------------------------------ 진행 단계 (게임이 부르는 함수, 이탈 지점)
   // 설치마다 단계 이름당 처음 한 번만 보낸다 (같은 단계를 몇 번 불러도 돼요). 서버는 첫 실행부터 어느 단계까지 왔는지 세요
-  var STEP_MAX = 200;  // 초기 5일 약 100개 관측 설계와 이후 확장 (기존 최초 도달 기록은 그대로 유지)
   var stepsSent = loadJson("steps");
   if (!stepsSent || typeof stepsSent !== "object") stepsSent = {};
   function step(name) {
-    name = roundName(name).slice(0, 40);
-    if (!name || Object.prototype.hasOwnProperty.call(stepsSent, name)) return;
+    name = policy.clipped(roundName(name), STEP_NAME_MAX);
     var n = 0, k;
     for (k in stepsSent) n += 1;
-    if (n >= STEP_MAX) return;
+    if (!policy.first_step(name, Object.prototype.hasOwnProperty.call(stepsSent, name), n, STEP_MAX)) return;
     stepsSent[name] = 1;
     save("steps", JSON.stringify(stepsSent));
     track("step", {step_name: name});
@@ -824,23 +1088,21 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   // ------------------------------------------------------------ 실험 배정 (게임이 부르는 함수, 지표 모듈 10)
   // 설치마다 실험 이름당 처음 한 번만 보낸다 (열 때마다 불러도 돼요). 먼저 알린 값이 그 설치의 실험군이고 나중에 다른 값으로
   // 불러도 바꾸지 않는다 (서버도 가장 먼저 온 배정으로 세요). 누구를 어느 군에 넣을지는 게임이 정한다
-  var EXP_MAX = 20;  // 설치 하나가 기억하는 실험 수
   var expsSent = loadJson("exps");
   if (!expsSent || typeof expsSent !== "object") expsSent = {};
   function experiment(name, variant) {
     name = tag(name);
     variant = tag(variant);
-    if (!name || !variant || Object.prototype.hasOwnProperty.call(expsSent, name)) return;
     var n = 0, k;
     for (k in expsSent) n += 1;
-    if (n >= EXP_MAX) return;
+    if (!policy.experiment_allowed(name, variant, Object.prototype.hasOwnProperty.call(expsSent, name), n)) return;
     expsSent[name] = variant;
     save("exps", JSON.stringify(expsSent));
     track("experiment", {exp_name: name, variant: variant});
   }
   // ------------------------------------------------------------ 초기 반복 동선 (설치·게임별 공용 상한)
   // 기존 설치는 SDK 8 도입 이후의 관측임을 별도 표시한다. 판 지표·리텐션 수집은 멈추지 않는다.
-  var JOURNEY_DAYS = 14 * 86400000, JOURNEY_MAX = 300, journeyBoot = now(), lastFlow = null, journeyDisabled = false;
+  var JOURNEY_MAX = policy.journey_max(), journeyBoot = now(), lastFlow = null, journeyDisabled = false;
   function journeySave(j) {
     try {
       // 영속 저장이 안 되는 환경에서는 상세 동선만 끈다. 다시 열 때 예산이 초기화되지 않게.
@@ -860,7 +1122,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   function journeyProps(j) {
     var last = lastFlow || j.last || {mode: "app", state: "unknown"};
     return {mode: last.mode, state_name: last.state,
-      sample: 1, sample_index: j.events, sample_round: Math.min(j.rounds, 20),
+      sample: 1, sample_index: j.events, sample_round: Math.min(j.rounds, policy.journey_rounds()),
       sample_started: j.started, sample_cohort: j.cohort};
   }
   function journeyStop(j, reason) {
@@ -879,7 +1141,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
       if (journeyDisabled) return;
       var j = journeyLoad();
       if (journeyDisabled) return;
-      if (!j.closed && now() - j.started >= JOURNEY_DAYS) journeyStop(j, "day_limit");
+      if (!j.closed && policy.journey_expired(now() - j.started)) journeyStop(j, "day_limit");
       work(j);
     };
     // 지원 브라우저에서는 여러 탭도 같은 설치의 예산을 직렬로 사용한다.
@@ -888,19 +1150,21 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     } else run();
   }
   function flow(name, options) {
-    if (typeof name !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(name)) return;
+    if (typeof name !== "string" || !NAME_RE.test(name)) return;
     var mode = options && options.mode || "app";
-    if (typeof mode !== "string" || !/^[a-z][a-z0-9_]{0,39}$/.test(mode)) return;
+    if (typeof mode !== "string" || !NAME_RE.test(mode)) return;
     var at = now();
-    if (!session || at - session.last > SESSION_GAP) startSession(at);
+    diagnosticState.state = name; diagnosticState.mode = mode; nativeContext(false);
+    if (policy.new_session(!!session, session ? at - session.last : 0, SESSION_GAP)) startSession(at);
     touch(at);
     var state = {state: name, mode: mode, session: session.id};
     journeyWork(function (j) {
       if (j.closed) return;
       j.active = true;
       lastFlow = state;
-      if (j.last && j.last.state === state.state && j.last.mode === state.mode && j.last.session === state.session) return;
-      if (j.events >= JOURNEY_MAX - 1) { journeyStop(j, "event_limit"); return; }
+      var action = policy.flow_action(!!j.last && j.last.state === state.state && j.last.mode === state.mode && j.last.session === state.session, j.events);
+      if (action === "skip") return;
+      if (action === "event_limit") { journeyStop(j, action); return; }
       j.last = state; j.events += 1;
       var props = journeyProps(j);
       journeySave(j);
@@ -909,13 +1173,13 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   // ------------------------------------------------------------ 광고·결제 (공용 도구 NcqAds·NcqIap가 부르는 함수)
   // 이름은 정해 둔 것만 받고, 값은 짧은 글·숫자·참거짓만 남긴다 (게임 코드가 부르는 함수가 아니에요)
-  var TOOL_EVENTS = {ad_load: 1, ad_fail: 1, ad_show: 1, ad_reward: 1, ad_call: 1, purchase_start: 1, purchase: 1,
-                     purchase_cancel: 1, purchase_fail: 1, purchase_restore: 1, save_tamper: 1,
+  var TOOL_EVENTS = {save_tamper: 1,
                      survey_prompt_shown: 1, survey_open: 1, survey_dismiss: 1, survey_submit_attempt: 1, survey_submit_confirmed: 1,
                      review_eligible: 1, review_request_attempt: 1, review_request_result: 1, review_manual_store_open: 1,
                      promo_reward: 1};
   function toolEvent(name, props) {
-    if (typeof name !== "string" || !Object.prototype.hasOwnProperty.call(TOOL_EVENTS, name)) return;
+    if (typeof name !== "string" || (!policy.ad_event(name) && !policy.purchase_event(name) && !Object.prototype.hasOwnProperty.call(TOOL_EVENTS, name))) return;
+    if (name.indexOf("ad_") === 0) { diagnosticState.ad = name; nativeContext(false); }
     var out = {}, n = 0;
     if (props && typeof props === "object") {
       for (var k in props) {
@@ -931,7 +1195,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   // ------------------------------------------------------------ 게임 오류 (업데이트 뒤 깨진 버전을 찾으려고)
   // 개인정보가 섞이지 않게 주소·이메일·긴 숫자를 지우고, 한 번 열 때 같은 오류는 한 번·모두 ERR_MAX개까지만 보낸다
-  var ERR_MAX = 10, errCount = 0, errSeen = {};
+  var ERR_MAX = policy.error_limit(), errCount = 0, errSeen = {};
   function cleanText(s, n) {
     return String(s || "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s)'"]+/gi, "<url>")
       .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "<email>").replace(/\d{4,}/g, "#")
@@ -947,9 +1211,12 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     if (errSeen[key]) return;
     errSeen[key] = 1;
     errCount += 1;
-    var props = {kind: kind, msg: m};
+    var category = /^ResizeObserver loop (?:limit exceeded|completed with undelivered notifications)/.test(m) ? "resize_loop" :
+      /SyntaxError|Unexpected token/.test(m) ? "syntax" : "runtime";
+    var props = {kind: kind, msg: m, category: category};
     if (f) props.src = f;
     if (typeof line === "number" && isFinite(line) && line > 0) props.line = Math.round(line);
+    diagnosticState.error = category + ":" + f + ":" + (props.line || 0); nativeContext(false);
     track("app_error", props);
   }
   function reasonText(r) {
@@ -964,6 +1231,7 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   // 안드로이드 앱이 죽은 웹뷰를 되살렸으면(NcqSystem.takeRecovered, 빌드가 넣어요) app_recover로 알리고, 보던 중에 되살린 수만큼
   // app_exit를 빼요 (같은 일을 두 번 세지 않게). 크래시와 사용자의 강제 종료를 가르지 못해서 서버·화면은 '추정'이라고 불러요.
   var RUN_STALE = BEAT * 4, RUN_MAX = 5, EXIT_MAX = 3, RECOVER_WAIT = 3000;
+  var diagnosticState = {}, diagnosticRuns = {}, diagnosticEnvironment = {}, nativeState = "unavailable", contextSent = "";
   var single = ctx.pf === "android" || ctx.pf === "ios" || ctx.pf === "toss";  // 한 번에 하나만 켜지는 앱
   var runId = rand(12), runStart = now(), deadRuns = [];
   function runsLoad() {
@@ -972,48 +1240,159 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   }
   function runMark(t, visible) {
     var r = runsLoad();
-    r[runId] = {s: runStart, l: t, v: visible ? 1 : 0, vn: ctx.vn, vc: ctx.vc, sid: session ? session.id : ""};
+    r[runId] = {r: runId, s: runStart, l: t, v: visible ? 1 : 0, vn: ctx.vn, vc: ctx.vc, cm: ctx.cm, sid: session ? session.id : ""};
     save("runs", JSON.stringify(r));
+    nativeContext(true);
   }
   function runsOpen(t) {  // 시작할 때: 끝난 실행 중 보던 채로 멈춘 것을 고르고, 아직 켜져 있을 수 있는 다른 탭만 남긴다
     var r = runsLoad(), keep = {}, kept = 0, k, e;
     for (k in r) {
       e = r[k];
-      if (!e || typeof e !== "object" || typeof e.l !== "number") continue;
+      if (!e || typeof e !== "object" || typeof e.l !== "number" || !/^[A-Za-z0-9_-]{8,36}$/.test(k)) continue;
       if (!single && e.v === 1 && t - e.l < RUN_STALE && t >= e.l) {
         if (kept < RUN_MAX - 1) { keep[k] = e; kept += 1; }
-      } else if (e.v === 1 && deadRuns.length < EXIT_MAX) deadRuns.push(e);
+      } else if (e.v === 1 && deadRuns.length < EXIT_MAX) { e.r = k; deadRuns.push(e); }
     }
-    keep[runId] = {s: runStart, l: t, v: isHidden() ? 0 : 1, vn: ctx.vn, vc: ctx.vc, sid: session ? session.id : ""};
+    keep[runId] = {r: runId, s: runStart, l: t, v: isHidden() ? 0 : 1, vn: ctx.vn, vc: ctx.vc, cm: ctx.cm, sid: session ? session.id : ""};
     save("runs", JSON.stringify(keep));
   }
   function runsReport(recoveredFg) {
     deadRuns.sort(function (a, b) { return a.l - b.l; });
     for (var i = 0; i < deadRuns.length; i++) {
       var e = deadRuns[i];
+      var native = diagnosticRuns[e.r];
+      if (native && (native.normal_end || native.live === true || native.visible === false || native.recovered)) continue;
       if (recoveredFg > 0) { recoveredFg -= 1; continue; }  // 앱이 웹뷰를 되살린 실행 (app_recover로 셌어요)
-      var props = {up: Math.max(0, Math.min(86400, Math.round((e.l - (e.s || e.l)) / 1000)))};
+      var props = {up: policy.uptime_seconds(e.l - (e.s || e.l))};
+      props.dv = 1; props.rid = e.r; props.ns = nativeState;
+      if (e.cm) props.pcm = e.cm;
       if (typeof e.vn === "string" && e.vn) props.pvn = e.vn.slice(0, 40);
       if (typeof e.vc === "number" && isFinite(e.vc)) props.pvc = e.vc;
       var sid = typeof e.sid === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(e.sid) ? e.sid : undefined;
-      track("app_exit", props, {time: e.l, session: sid});
+      track("app_exit", props, {time: e.l, session: sid, id: "xe_" + e.r});
     }
     deadRuns = [];
   }
-  function recovered(done) {  // 안드로이드 앱(NcqSystem)이 이번 실행 전에 웹뷰를 되살렸는지 → 보던 중에 되살린 수
-    var finished = false;
+  function nativePlugin() {
+    var cap = window.Capacitor;
+    if (ctx.pf !== "android" || !cap || !cap.Plugins
+        || (typeof cap.isPluginAvailable === "function" && !cap.isPluginAvailable("NcqSystem"))) return null;
+    return cap.Plugins.NcqSystem || null;
+  }
+  function nativeContext(force) {
+    try {
+      var plugin = nativePlugin();
+      if (!plugin || typeof plugin.recordDiagnostics !== "function") return;
+      var data = {run: runId, version: ctx.vn || "", code: ctx.vc || 0, commit: ctx.cm || "", visible: !isHidden(),
+        state: diagnosticState.state || "", mode: diagnosticState.mode || "", level: diagnosticState.level || "",
+        error: diagnosticState.error || "", ad: diagnosticState.ad || ""};
+      var text = JSON.stringify(data);
+      if (!force && contextSent === text) return;
+      contextSent = text;
+      var promise = plugin.recordDiagnostics(data);
+      if (promise && typeof promise.then === "function") promise.then(safe(function (r) {
+        if ((!r || !r.ok) && contextSent === text) contextSent = "";
+      }), safe(function () { if (contextSent === text) contextSent = ""; }));
+    } catch (e) { contextSent = ""; }
+  }
+  function acknowledgeNative(batch) {
+    try {
+      var plugin = nativePlugin(), body = JSON.parse(batch.json), ids = [], events = body.e || [];
+      if (!plugin || typeof plugin.ackDiagnostics !== "function") return;
+      for (var i = 0; i < events.length; i++) {
+        var id = events[i].p && events[i].p.nid;
+        if (typeof id === "string" && /^[0-9a-f]{32}$/.test(id) && ids.indexOf(id) < 0) ids.push(id);
+      }
+      if (!ids.length) return;
+      var promise = plugin.ackDiagnostics({ids: ids});
+      if (promise && typeof promise.catch === "function") promise.catch(function () {});
+    } catch (e) { /* 원장은 남아 있으므로 다음 실행에 같은 사건 번호로 다시 전송한다 */ }
+  }
+  function diagnosticCause(row) {
+    if (row.normal_end || row.live === true) return "normal";
+    if (row.kind === "renderer") return row.crashed ? "renderer_crash" : "renderer_killed";
+    if (row.kind === "legacy_renderer") return "legacy_recovery";
+    return row.os_status === "available" ? policy.exit_cause(row.reason) : "unknown";
+  }
+  function diagnosticProps(row) {
+    var p = {dv: 1, cause: diagnosticCause(row), ns: nativeState};
+    if (typeof row.run === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(row.run)) p.rid = row.run;
+    if (row.version) p.pvn = String(row.version).slice(0, 40);
+    if (typeof row.code === "number") p.pvc = row.code;
+    if (typeof row.commit === "string" && /^[0-9a-f]{7,40}$/.test(row.commit)) p.pcm = row.commit;
+    if (typeof row.visible === "boolean") p.vis = row.visible ? 1 : 0;
+    if (typeof row.resumed === "boolean") p.resumed = row.resumed ? 1 : 0;
+    if (typeof row.focus === "boolean") p.focus = row.focus ? 1 : 0;
+    var words = {lifecycle: "phase", state: "state", mode: "mode", level: "level", error: "error", ad: "ad", os_status: "os_status"};
+    for (var key in words) if (typeof row[key] === "string" && /^[A-Za-z0-9_.: /-]{0,60}$/.test(row[key])) p[words[key]] = row[key].slice(0, 32);
+    var nums = {reason: "reason", reason_at: "reason_at", exit_status: "status", importance: "importance", pss_mb: "pss", rss_mb: "rss", priority: "priority", trim: "trim", trim_at: "trim_at"};
+    for (key in nums) if (typeof row[key] === "number" && isFinite(row[key])) p[nums[key]] = row[key];
+    var env = row.api ? row : diagnosticEnvironment;
+    if (typeof env.api === "number") p.api = env.api;
+    if (typeof env.webview === "string" && /^[A-Za-z0-9_. -]{1,60}$/.test(env.webview)) p.wv = env.webview;
+    if (typeof env.low_ram === "boolean") p.lr = env.low_ram;
+    if (typeof env.low_memory === "boolean") p.post_lm = env.low_memory;
+    return p;
+  }
+  function diagnosticReport(info, pending) {
+    diagnosticEnvironment = info.environment || {};
+    var rows = info.runs || [], events = info.events || [], i, row, p, time, found;
+    for (i = 0; i < rows.length && i < 8; i++) {
+      row = rows[i];
+      if (row && typeof row.run === "string") diagnosticRuns[row.run] = row;
+    }
+    for (i = 0; i < events.length && i < 24; i++) {
+      row = events[i];
+      if (!row || !/^[0-9a-f]{32}$/.test(row.id || "")) continue;
+      if (row.run && diagnosticRuns[row.run]) diagnosticRuns[row.run].recovered = true;
+      p = diagnosticProps(row); p.nid = row.id;
+      p.pvn = p.pvn || "unknown";
+      p.n = Math.max(1, Math.min(20, Math.floor(row.n || 1)));
+      p.crashed = Math.max(0, Math.min(p.n, row.crash_count === undefined ? (row.crashed ? 1 : 0) : row.crash_count));
+      p.fg = Math.max(0, Math.min(p.n, row.focus_count === undefined ? (row.focus ? 1 : 0) : row.focus_count));
+      time = typeof row.at === "number" && row.at > 1500000000000 ? row.at : now();
+      track("app_recover", p, {time: time, session: undefined, id: "nr_" + row.id});
+    }
+    for (i = 0; i < pending.length; i++) {
+      found = diagnosticRuns[pending[i].r];
+      p = diagnosticProps(found || {run: pending[i].r, os_status: "unavailable"});
+      p.pvn = pending[i].vn || "unknown"; p.pvc = pending[i].vc || 0;
+      if (pending[i].cm) p.pcm = pending[i].cm;
+      if (found && (found.normal_end || found.live === true)) p.normal = 1;
+      if (found && found.recovered) p.recovered = 1;
+      track("app_exit_info", p, {time: pending[i].l, session: pending[i].sid, id: "xi_" + pending[i].r});
+    }
+  }
+  function recovered(done) {
+    var finished = false, pending = deadRuns.slice(0), plugin;
     var finish = function (n) { if (!finished) { finished = true; done(n); } };
-    var cap = window.Capacitor, plugin = cap && cap.Plugins && cap.Plugins.NcqSystem;
-    if (ctx.pf !== "android" || !plugin || typeof plugin.takeRecovered !== "function"
-        || (typeof cap.isPluginAvailable === "function" && !cap.isPluginAvailable("NcqSystem"))) { finish(0); return; }
-    window.setTimeout(safe(function () { finish(0); }), RECOVER_WAIT);
-    plugin.takeRecovered().then(safe(function (r) {
-      var n = r && typeof r.count === "number" ? Math.max(0, Math.min(20, Math.floor(r.count))) : 0;
-      var fg = r && typeof r.fg === "number" ? Math.max(0, Math.min(n, Math.floor(r.fg))) : 0;
-      var crashed = r && typeof r.crashed === "number" ? Math.max(0, Math.min(n, Math.floor(r.crashed))) : 0;
-      if (n) track("app_recover", {n: n, crashed: crashed, fg: fg});
-      finish(fg);
-    }), safe(function () { finish(0); }));
+    try { plugin = nativePlugin(); } catch (e) { plugin = null; }
+    if (!plugin) { nativeState = "unavailable"; finish(0); return; }
+    nativeState = "pending";
+    window.setTimeout(safe(function () { if (!finished) { nativeState = "timeout"; finish(0); } }), RECOVER_WAIT);
+    var legacy = function () {
+      nativeState = "legacy";
+      if (typeof plugin.takeRecovered !== "function") { finish(0); return; }
+      try {
+        plugin.takeRecovered().then(safe(function (r) {
+          var n = r && typeof r.count === "number" ? Math.max(0, Math.min(20, Math.floor(r.count))) : 0;
+          var fg = r && typeof r.fg === "number" ? Math.max(0, Math.min(n, Math.floor(r.fg))) : 0;
+          var crashed = r && typeof r.crashed === "number" ? Math.max(0, Math.min(n, Math.floor(r.crashed))) : 0;
+          if (n) track("app_recover", {n: n, crashed: crashed, fg: fg});
+          finish(fg);
+        }), safe(function () { nativeState = "failed"; finish(0); }));
+      } catch (e) { nativeState = "failed"; finish(0); }
+    };
+    if (typeof plugin.getDiagnostics !== "function") { legacy(); return; }
+    var ids = []; for (var i = 0; i < pending.length; i++) ids.push(pending[i].r);
+    try {
+      plugin.getDiagnostics({runs: ids}).then(safe(function (info) {
+        if (!info || info.v !== 1) { legacy(); return; }
+        nativeState = finished ? "late" : "ok";
+        diagnosticReport(info, pending);
+        finish(0);
+      }), safe(legacy));
+    } catch (e) { legacy(); }
   }
 
   function guard(fn) {  // 게임이 부르는 함수: 어떤 값이 와도 오류를 게임으로 넘기지 않는다
@@ -1026,15 +1405,16 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
   try {
     var t0 = now();
     if (firstOpen) track("first_open", null);
+    try { captureSource(); } catch (e) { /* 유입 정보가 없어도 세션은 기록한다 */ }
     var verKey = [ctx.vc, ctx.vn, ctx.cm].join("|"), lastVer = load("ver");
-    if (lastVer && lastVer !== verKey && !firstOpen) {
+    if (policy.updated(firstOpen, lastVer || "", verKey)) {
       var parts = lastVer.split("|");
       track("app_update", {from_vc: parseInt(parts[0], 10) || 0, from_vn: parts[1] || ""});
     }
     save("ver", verKey);
-    if (!session || t0 - session.last > SESSION_GAP) startSession(t0);
+    if (policy.new_session(!!session, session ? t0 - session.last : 0, SESSION_GAP)) startSession(t0);
     else touch(t0);
-    try { runsOpen(t0); recovered(safe(runsReport)); } catch (e) { /* 비정상 종료 기록은 덤이에요 */ }
+    try { runsOpen(t0); nativeContext(true); recovered(safe(runsReport)); } catch (e) { /* 비정상 종료 기록은 덤이에요 */ }
     journeyWork(function () {});
     if (!isHidden()) visibleSince = t0;
 
@@ -1053,9 +1433,9 @@ if(window.NcqViewport && typeof window.NcqViewport.configure === 'function' && w
     }));
     window.setInterval(safe(beat), BEAT);
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
-    window.setTimeout(safe(function () { flush(false); }), 2000);
+    window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"yut-master","pf":"web","mk":"web","tr":"share","vn":"0.3.9","vc":0,"cm":"57403e9","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"yut-master","pf":"web","mk":"web","tr":"share","vn":"0.4.0","vc":0,"cm":"59b158f","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

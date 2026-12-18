@@ -20,11 +20,66 @@ const NAMES = {
   ru: "Русский", id: "Bahasa Indonesia", ms: "Bahasa Melayu", th: "ไทย", vi: "Tiếng Việt", tr: "Türkçe",
   pl: "Polski", nl: "Nederlands", ar: "العربية", hi: "हिन्दी",
 };
-// 기기가 지역으로 알려 주는 중국어를 글자 체계로 (zh-TW → zh-Hant)
-const ALIAS = {
-  "zh-tw": "zh-hant", "zh-hk": "zh-hant", "zh-mo": "zh-hant",
-  "zh-cn": "zh-hans", "zh-sg": "zh-hans", "zh-my": "zh-hans", zh: "zh-hans",
-};
+// BEGIN NcqLangCore
+// Generated from tools/ncq_core/lang.py by tools/ncq_core/generate.py. Do not edit.
+const NcqLangCore = (function () {
+  function normalize(tag) {
+      return tag.trim().split("_").join("-").toLowerCase();
+  }
+  function primary(tag) {
+      let cut = tag.indexOf("-");
+      return ((cut >= 0) ? tag.slice(0, cut) : tag);
+  }
+  function alias(tag) {
+      if (((tag === "zh-tw") || (tag === "zh-hk") || (tag === "zh-mo"))) {
+          return "zh-hant";
+      }
+      if (((tag === "zh-cn") || (tag === "zh-sg") || (tag === "zh-my") || (tag === "zh"))) {
+          return "zh-hans";
+      }
+      return "";
+  }
+  function match(tag, codes) {
+      let want = normalize(tag);
+      let language = primary(want);
+      while (!((want === ""))) {
+          for (const code of codes) {
+              if ((normalize(code) === want)) {
+                  return code;
+              }
+          }
+          let alternate = alias(want);
+          if (!((alternate === ""))) {
+              for (const code of codes) {
+                  if ((normalize(code) === alternate)) {
+                      return code;
+                  }
+              }
+          }
+          let cut = want.lastIndexOf("-");
+          want = ((cut > 0) ? want.slice(0, cut) : "");
+      }
+      if (!(((language === "zh") || (language === "")))) {
+          for (const code of codes) {
+              if ((primary(normalize(code)) === language)) {
+                  return code;
+              }
+          }
+      }
+      return "";
+  }
+  function fallback(codes) {
+      if (codes.includes("en")) {
+          return "en";
+      }
+      for (const code of codes) {
+          return code;
+      }
+      return "en";
+  }
+  return { normalize, primary, alias, match, fallback };
+})();
+// END NcqLangCore
 const RTL = ["ar", "he", "fa", "ur"];
 
 let texts = {};
@@ -40,26 +95,9 @@ const plurals = {};
 const own = (obj, key) => obj !== null && typeof obj === "object" && Object.prototype.hasOwnProperty.call(obj, key);
 const dev = () => typeof window !== "undefined" && !window.NCQ && !window.Capacitor;
 
-function base(code) {
-  return String(code).toLowerCase().split("-")[0];
-}
-
 // 언어 태그 하나(ko-KR, zh-Hant-TW, pt_BR)를 지원 언어로. 정확히 → 뒤에서부터 줄여 가며 → 같은 기본 언어(pt-PT → pt-BR, 중국어 빼고)
 function match(tag) {
-  if (typeof tag !== "string" || !tag.trim()) return null;
-  const parts = tag.trim().replace(/_/g, "-").toLowerCase().split("-");
-  while (parts.length) {
-    const want = parts.join("-");
-    for (const name of [want, ALIAS[want]]) {
-      if (!name) continue;
-      for (const code of codes) if (code.toLowerCase() === name) return code;
-    }
-    parts.pop();
-  }
-  const b = base(tag.trim().replace(/_/g, "-"));
-  if (b === "zh") return null;  // 간체·번체는 글자 체계가 달라서 서로 대신하지 않아요 (영어로)
-  for (const code of codes) if (base(code) === b) return code;
-  return null;
+  return typeof tag === "string" ? NcqLangCore.match(tag, codes) || null : null;
 }
 
 function deviceTags() {
@@ -103,7 +141,7 @@ function markDocument() {
   try {
     const root = document.documentElement;
     root.lang = current;
-    root.dir = RTL.indexOf(base(current)) >= 0 ? "rtl" : "ltr";
+    root.dir = RTL.indexOf(NcqLangCore.primary(NcqLangCore.normalize(current))) >= 0 ? "rtl" : "ltr";
   } catch (e) { /* 문서가 없는 곳 (시험) */ }
 }
 
@@ -220,7 +258,7 @@ function init(options) {
     texts = { en: {} };
     codes = ["en"];
   }
-  fallback = own(texts, "en") ? "en" : codes[0];  // 영어가 기본. 영어 표가 없는 예외 프로젝트는 첫 언어
+  fallback = NcqLangCore.fallback(codes);
   storeKey = (opts.id ? String(opts.id) : "ncq") + ":lang";
   current = fromAddress() || fromStore() || fromDevice() || fallback;
   started = true;

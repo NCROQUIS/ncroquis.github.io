@@ -42,9 +42,54 @@
   var VERSION = 4;
   if (w.NcqSave && w.NcqSave.version >= VERSION) return; // 두 번 불러도 한 번만
   var PREFIX = "ncq:save:";
-  var MAX_BYTES = 200000; // 클라우드에 올리는 저장 크기 (서버 ncqsave.MAX_SAVE와 같게)
+// BEGIN NcqSaveCore
+// Generated from tools/ncq_core/save.py by tools/ncq_core/generate.py. Do not edit.
+const NcqSaveCore = (function () {
+  function max_size() {
+      return 200000;
+  }
+  function interval() {
+      return 86400000;
+  }
+  function due(hot, last, now) {
+      return (hot || (last === 0) || ((now - last) >= interval()) || ((last - now) >= interval()));
+  }
+  function prefer_local(mine, local_time, remote_time) {
+      return (mine && (local_time >= remote_time));
+  }
+  function page_size() {
+      return 50;
+  }
+  function record_bytes() {
+      return 32000;
+  }
+  function batch_size() {
+      return 20;
+  }
+  function batch_bytes() {
+      return 240000;
+  }
+  function grant_valid(key) {
+      return (key.length <= 200);
+  }
+  function reconcile(remote, mine, same_revision, dirty, fresh) {
+      if (!(remote)) {
+          return "empty";
+      }
+      if ((mine && same_revision)) {
+          return "current";
+      }
+      if ((!(dirty) || fresh)) {
+          return "adopt";
+      }
+      return "conflict";
+  }
+  return { max_size, interval, due, prefer_local, page_size, record_bytes, batch_size, batch_bytes, grant_valid, reconcile };
+})();
+// END NcqSaveCore
+  var MAX_BYTES = NcqSaveCore.max_size(); // 클라우드에 올리는 저장 크기 (서버 ncqsave.MAX_SAVE와 같게)
   var PUSH_WAIT = 2000; // 올릴 때가 되면 이만큼 더 모아서 올려요
-  var BACKUP_EVERY = 24 * 60 * 60 * 1000; // 보통 저장(update·값 하나씩)은 마지막 클라우드 백업 뒤 이만큼 지났을 때만 올려요 (하루 한 번)
+  var BACKUP_EVERY = NcqSaveCore.interval(); // 보통 저장(update·값 하나씩)은 마지막 클라우드 백업 뒤 이만큼 지났을 때만 올려요 (하루 한 번)
   var RETRY = [5000, 30000, 120000, 600000]; // 백업이 실패하면 다시 해 볼 때까지
   var READY_WAIT = 8000;
   var ID_RE = /^[A-Za-z0-9_-]{1,60}$/;
@@ -312,7 +357,7 @@
   function grant(id, change) {
     ensure();
     id = id === undefined || id === null ? "" : String(id);
-    if (id.length > 200) { warn("grantId", "보상 id는 200자까지예요."); return false; }
+    if (!NcqSaveCore.grant_valid(id)) { warn("grantId", "보상 id는 200자까지예요."); return false; }
     if (id && own(rec.rc, id)) return true; // 이미 넣은 보상
     var previous = clone(plain());
     var draft = getData(), out;
@@ -332,13 +377,25 @@
     return ok;
   }
   function has(id) { ensure(); return own(rec.rc, String(id)); }
-  function reset() {
+  function reset() { return restart(false); }
+  function resetProgress() { return restart(true); }
+  function restart(keepGrants) {
     ensure();
+    var previous;
+    if (keepGrants) {
+      if (syncing) return false;
+      if (cloudOn()) {
+        var account = w.NcqAuth.account ? w.NcqAuth.account() : null;
+        if (!account || !rec.owner || rec.owner !== account.player || cloud.checked !== rec.owner) return false;
+      }
+      previous = plain();
+    }
     var base = rec.base, owner = rec.owner, start = fresh(owner);
+    if (keepGrants) { start.rc = clone(rec.rc); start.rev = rec.rev; }
     use(start);
     rec.base = base;
     rec.hot = true;
-    commit(getData(), "reset");
+    if (!commit(getData(), "reset", previous) && keepGrants) return false;
     schedule(0);
     return true;
   }
@@ -391,7 +448,7 @@
     if (!isObj(data)) {
       // 같은 계정에서 따로 바뀌었으면 더 최근 저장, 이 기기 저장이 누구 것인지 모르면(처음 연결·다시 설치) 클라우드 저장.
       // 고르지 않은 쪽에만 있는 보상은 다시 더해요 (결제한 코인이 사라지지 않게)
-      var pick = mine && local.at >= theirs.at ? local : theirs, other = pick === local ? theirs : local;
+      var pick = NcqSaveCore.prefer_local(mine, local.at, theirs.at) ? local : theirs, other = pick === local ? theirs : local;
       data = clone(pick.data);
       for (k in other.rc) {
         if (own(other.rc, k) && !own(pick.rc, k) && isObj(other.rc[k]) && isObj(other.rc[k].a)) apply(data, other.rc[k].a);
@@ -407,16 +464,17 @@
   function settle(remote, player, depth) {
     if (depth > 3) return Promise.reject(Object.assign(new Error("conflict"), {code: "conflict"}));
     var mine = rec.owner === player;
-    if (!remote) {
+    var action = NcqSaveCore.reconcile(!!remote, mine, !!remote && remote.rev === rec.base, !!rec.dirty, rec.rev === 0);
+    if (action === "empty") {
       rec.owner = player;
       if (rec.rev === 0 && !rec.dirty) { store(); return Promise.resolve({ok: true, restored: false}); }
       rec.base = 0;
       return push(player, depth);
     }
-    if (remote.rev === rec.base && mine) return rec.dirty && due() ? push(player, depth) : Promise.resolve({ok: true, restored: false});
+    if (action === "current") return rec.dirty && due() ? push(player, depth) : Promise.resolve({ok: true, restored: false});
     var theirs = parse(remote);
     if (!theirs) return Promise.reject(Object.assign(new Error("bad_save"), {code: "bad_save"}));
-    if (!rec.dirty || rec.rev === 0) return Promise.resolve(adopt(remote, theirs, player));
+    if (action === "adopt") return Promise.resolve(adopt(remote, theirs, player));
     merge(remote, theirs, player);
     return push(player, depth).then(function (r) { r.restored = true; return r; });
   }
@@ -480,8 +538,7 @@
   }
   function due() { // 클라우드에 올릴 때가 됐는지: 바로 올릴 변경, 처음 백업, 마지막 백업 뒤 하루 (시계를 크게 돌려도)
     if (!rec) return false;
-    if (rec.hot || !rec.up) return true;
-    return Math.abs(Date.now() - rec.up) >= BACKUP_EVERY;
+    return NcqSaveCore.due(!!rec.hot, rec.up || 0, Date.now());
   }
   function backup() {
     // NcqIap also calls backup after a server-wallet purchase. A records-only game
@@ -646,7 +703,7 @@
     }
     function due() {
       var state = meta();
-      return state.uploading || !state.backedUpAt || Math.abs(Date.now() - state.backedUpAt) >= BACKUP_EVERY;
+      return NcqSaveCore.due(state.uploading, state.backedUpAt, Date.now());
     }
     function emit(source) {
       callbacks.slice().forEach(function (fn) { try { fn({source: source}); } catch (e) { warn("records-listener", "기록 변경 알림에서 오류가 났어요.", e); } });
@@ -662,7 +719,7 @@
         if (typeof id !== "string" || !id.length || id.length > 200 || !isObj(data)) throw new Error("invalid_record");
         data = clone(data);
         if (!isObj(data)) throw new Error("invalid_record");
-        if (bytes(data) > 32000) throw new Error("record_too_large");
+        if (bytes(data) > NcqSaveCore.record_bytes()) throw new Error("record_too_large");
         if (read(itemKey(id))) return true; // 최초 기록을 보존한다. 수정 기록은 새 ID를 사용한다.
         var ok = write(itemKey(id), {id: id, data: clone(data), backed: false});
         emit("local");
@@ -683,7 +740,7 @@
       var more = true;
       while (more) {
         var before = meta().cursor, out = await request("GET", undefined, before);
-        if (!Array.isArray(out.items) || out.items.length > 50 || !Number.isSafeInteger(out.cursor)
+        if (!Array.isArray(out.items) || out.items.length > NcqSaveCore.page_size() || !Number.isSafeInteger(out.cursor)
             || out.cursor < before || (out.hasMore && out.cursor === before)) throw new Error("bad_response");
         var sequence = before;
         out.items.forEach(function (item) {
@@ -705,9 +762,9 @@
       var left = pending();
       while (left.length) {
         var batch = [];
-        for (var i = 0; i < left.length && batch.length < 20; i++) {
+        for (var i = 0; i < left.length && batch.length < NcqSaveCore.batch_size(); i++) {
           var item = {id: left[i].id, data: left[i].data};
-          if (batch.length && bytes({items: batch.concat([item])}) > 240000) break;
+          if (batch.length && bytes({items: batch.concat([item])}) > NcqSaveCore.batch_bytes()) break;
           batch.push(item);
         }
         var out = await request("POST", {items: batch});
@@ -775,7 +832,7 @@
     return handle;
   }
 
-  var api = {version: VERSION, records: records, init: init, get: get, update: update, grant: grant, has: has, reset: reset,
+  var api = {version: VERSION, records: records, init: init, get: get, update: update, grant: grant, has: has, reset: reset, resetProgress: resetProgress,
     onChange: onChange, ready: ready, backup: backup, saveId: function () { ensure(); return rec.sid; }, status: status,
     int: function (path, start) { return value("int", path, start); },
     num: function (path, start) { return value("num", path, start); },

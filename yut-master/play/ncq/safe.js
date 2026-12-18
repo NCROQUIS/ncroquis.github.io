@@ -27,8 +27,28 @@
   var w = typeof window !== "undefined" ? window : null;
   var d = w && w.document;
   if (!d || !d.documentElement) return;
-  var VERSION = 1;
+  var VERSION = 2;
   if (w.NcqSafe && w.NcqSafe.version >= VERSION) return; // 두 번 불러도 한 번만
+// BEGIN NcqSafeCore
+// Generated from tools/ncq_core/safe.py by tools/ncq_core/generate.py. Do not edit.
+const NcqSafeCore = (function () {
+  function Rect(x, y, width, height) { return { x, y, width, height }; }
+  function bounds(width, height, left, top, right, bottom, banner) {
+      let w = Math.max(0.0, ((width - left) - right));
+      let h = Math.max(0.0, ((height - top) - bottom));
+      let reserved = Math.max(0.0, Math.min((h - 1.0), banner));
+      return Rect(left, top, w, (h - reserved));
+  }
+  function fit(area, wide, shortest, tallest) {
+      let low = (wide ? shortest : (1.0 / tallest));
+      let high = (wide ? tallest : (1.0 / shortest));
+      let w = Math.min(area.width, (area.height * high));
+      let h = Math.min(area.height, (area.width / low));
+      return Rect((area.x + ((area.width - w) / 2.0)), (area.y + ((area.height - h) / 2.0)), w, h);
+  }
+  return { bounds, fit };
+})();
+// END NcqSafeCore
 
   var EDGES = ["top", "right", "bottom", "left"];
   // 토스 게임의 위 메뉴(⋯·✕) 자리: 빌드의 토스 화면 맞춤(ncq_build.py TOSS_LOOK)과 같은 값
@@ -108,6 +128,18 @@
     return {w: w.innerWidth || root.clientWidth || 0, h: w.innerHeight || root.clientHeight || 0};
   }
 
+  // space() already includes both banner offsets and the top host menu.
+  function bounds(vp, s) {
+    return NcqSafeCore.bounds(vp.w, vp.h, s.left, s.top, s.right, s.bottom, 0);
+  }
+
+  function fit(minAspect, maxAspect) {
+    var vp = viewport();
+    var low = Number.isFinite(minAspect) && minAspect >= 1 ? minAspect : 12 / 9;
+    var high = Number.isFinite(maxAspect) && maxAspect >= low ? maxAspect : Math.max(low, 20 / 9);
+    return NcqSafeCore.fit(bounds(vp, space()), vp.w > vp.h, low, high);
+  }
+
   function describe(el) {
     if (!el || !el.tagName) return String(el);
     var label = el.getAttribute && el.getAttribute("data-ncq-main");
@@ -159,6 +191,7 @@
     var r = el.getBoundingClientRect();
     var vp = viewport();
     var s = space();
+    var area = bounds(vp, s);
     var E = 0.5;
     var problems = [];
     if (r.top >= vp.h) {
@@ -166,12 +199,12 @@
     } else if (r.bottom <= 0 || r.right <= 0 || r.left >= vp.w) {
       problems.push("화면 밖에 있어요");
     } else {
-      if (r.top < s.top - E) problems.push("위 가리는 자리(상태 바·카메라 구멍" + (s.menu ? "·토스 메뉴 줄" : "") + ")에 걸려요");
-      if (r.bottom > vp.h - s.bottom + E) {
+      if (r.top < area.y - E) problems.push("위 가리는 자리(상태 바·카메라 구멍" + (s.menu ? "·토스 메뉴 줄" : "") + ")에 걸려요");
+      if (r.bottom > area.y + area.height + E) {
         problems.push(r.bottom > vp.h + E ? "아래가 화면 밖으로 나가요 (스크롤해야 다 보여요)"
           : "아래 가리는 자리(내비게이션 바·홈 인디케이터" + (bannerBottom() ? "·배너" : "") + ")에 걸려요");
       }
-      if (r.left < s.left - E || r.right > vp.w - s.right + E) problems.push("옆 가리는 자리나 화면 밖에 걸려요");
+      if (r.left < area.x - E || r.right > area.x + area.width + E) problems.push("옆 가리는 자리나 화면 밖에 걸려요");
       var by = coveredBy(el, r, vp);
       if (by) problems.push(by + "에 가려요");
     }
@@ -322,7 +355,7 @@
   }
 
   w.NcqSafe = {
-    version: VERSION, space: space, insets: insets, onChange: onChange, check: check, checkAll: checkAll,
+    version: VERSION, space: space, insets: insets, fit: fit, onChange: onChange, check: check, checkAll: checkAll,
     simulated: function () { return sim ? {name: sim.name, top: sim.top, right: sim.right, bottom: sim.bottom,
                                           left: sim.left, toss: sim.toss, banner: sim.banner} : null; }
   };

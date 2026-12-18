@@ -388,9 +388,9 @@
     "version": "0.4.0",
     "developer": "Heo-SD",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.yutmaster",
     "icon": "8b0b4bbf01cd",
-    "stores": "",
+    "stores": "googleplay",
     "apple": "",
     "toss_app": "",
     "kakaopay": ""

@@ -1,5 +1,23 @@
 [
   {
+    "codename": "single-matgo",
+    "name": "싱글 맞고",
+    "summary": "혼자서 즐기는 맞고 카드 게임",
+    "pitch": "컴퓨터 상대와 혼자서 즐기는 맞고 게임이에요. 이미 만들어 둔 웹 게임을 옮겨 와 다듬어 나가요.",
+    "status": "개발 중",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "night-ring",
     "name": "나이트 링",
     "summary": "밤의 시가지를 달리는 타임어택 레이싱",

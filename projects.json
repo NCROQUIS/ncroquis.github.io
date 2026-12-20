@@ -1,5 +1,23 @@
 [
   {
+    "codename": "kingdom-defenders",
+    "name": "킹덤 디펜더스",
+    "summary": "몰려오는 적에게서 왕국을 지키는 디펜스 게임",
+    "pitch": "몰려오는 적을 막아 왕국을 지키는 디펜스 게임이에요. 이미 만들어 둔 웹 게임을 옮겨 와 다듬어 나가요.",
+    "status": "개발 중",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "wordpocket",
     "name": "낱말 주머니",
     "summary": "그림과 낱말 카드를 같은 주제로 모아 완성하는 캐주얼 솔리테어",

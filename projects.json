@@ -18,6 +18,24 @@
     "kakaopay": ""
   },
   {
+    "codename": "sheep-stack",
+    "name": "복양 쌓기",
+    "summary": "양을 차곡차곡 쌓아 올리는 캐주얼 게임",
+    "pitch": "양을 떨어뜨려 높이 쌓아 올리는 캐주얼 게임이에요. 이미 만들어 둔 웹 게임을 옮겨 와 다듬어 나가요.",
+    "status": "개발 중",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "seoul-night-street",
     "name": "서울 밤거리",
     "summary": "서울의 밤거리를 걷는 3D 산책",

@@ -18,6 +18,24 @@
     "kakaopay": ""
   },
   {
+    "codename": "seoul-night-street",
+    "name": "서울 밤거리",
+    "summary": "서울의 밤거리를 걷는 3D 산책",
+    "pitch": "서울의 밤거리를 천천히 걸으며 둘러보는 3D 산책 콘텐츠예요. 이미 만들어 둔 웹 작업을 옮겨 와 다듬어 나가요.",
+    "status": "개발 중",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "night-ring",
     "name": "나이트 링",
     "summary": "밤의 시가지를 달리는 타임어택 레이싱",

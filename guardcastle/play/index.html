@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#081122">
+<link rel="icon" href="data:,">
+<title>가디언즈 오브 캐슬 · 웹 플레이</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#050811;color:#fff6e5;font:16px system-ui,sans-serif;text-align:center;overflow:hidden}
+body {height:100vh;grid-template-columns:minmax(0,1fr);height:100dvh;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main {width:min(100%,177.77778vh);width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9));aspect-ratio:16/9;background:#081122}
+canvas {display:block;width:100%;height:100%;outline:none;touch-action:none}
+#loading {position:fixed;inset:0;background:radial-gradient(ellipse at 50% 100%,#354569 0%,#101c35 54%,#081122 100%);place-content:center;padding:20px}
+#loading:not([hidden]) {display:grid}
+svg {width:clamp(40px,14vmin,105px);margin:auto;display:block;fill:#f4cf82}
+h1 {margin:2vmin 0;font:700 clamp(22px,5.5vmin,50px) system-ui,sans-serif;letter-spacing:-.04em}
+small {font-weight:600;color:#ebca8b;letter-spacing:.07em}
+progress {margin:4vmin auto 1vmin;width:min(76vw,340px);height:6px;accent-color:#ffc561;border:0;border-radius:6px;overflow:hidden;background:#42516e}
+progress::-webkit-progress-bar {background:#42516e}
+progress::-webkit-progress-value {background:#ffce72}
+p {margin:8px 0;color:#d4ddf5;font-size:14px;word-break:keep-all}
+button {border:none;border-radius:8px;padding:12px 22px;font:inherit;font-weight:bold;margin:12px auto;background:#f4cf82;color:#111b2f;cursor:pointer}
+</style>
+</head>
+<body>
+<main><canvas id="game" width="1280" height="720" tabindex="0" aria-label="가디언즈 오브 캐슬"></canvas></main>
+<div id="loading">
+<svg viewBox="0 0 100 92" aria-hidden="true"><path d="M47 1h5v3l24 7-24 7v7h10v7h6v-7h5v17h-6v12H33V42h-6V25h5v7h6v-7h9zM6 44h6v7h7v-7h6v7h7v-7h5v19h26V44h5v7h7v-7h6v7h7v-7h6v20l-5 6v17H60V77a10 10 0 0 0-20 0v10H11V70l-5-6z"/></svg>
+<h1>가디언즈 오브 캐슬</h1>
+<small>웹 플레이 · v1.2.82</small>
+<progress id="bar" max="1" value="0" aria-label="불러온 비율"></progress>
+<p id="message" role="status">게임을 준비하고 있습니다.</p>
+<button hidden onclick="location.reload()">다시 시도</button>
+</div>
+<script>
+const english = !navigator.language.toLowerCase().startsWith("ko");
+if (english) {
+  document.documentElement.lang = "en";
+  document.title = "Guardians of Castle";
+  document.querySelector('h1').textContent = document.title;
+  document.querySelector('small').textContent = "Play online · v1.2.82";
+  document.querySelector('button').textContent = "Try again";
+  document.querySelector('#message').textContent = "Preparing the game…";
+  document.querySelector('canvas').setAttribute('aria-label', document.title);
+  document.querySelector('progress').setAttribute('aria-label', 'Loading progress');
+}
+const canvas = document.querySelector('#game');
+const panel = document.querySelector('#loading');
+const bar = document.querySelector('#bar');
+const message = document.querySelector('#message');
+function fail(error) {
+  console.error(error);
+  panel.hidden = false;
+  panel.querySelector('button').hidden = false;
+  bar.hidden = true;
+  message.textContent = english ? 'Unable to load. Check your connection and WebGL 2 support.' : '게임을 열지 못했습니다. 연결과 브라우저의 WebGL 2 지원을 확인해 주세요.';
+}
+async function boot() {
+  const config = {"companyName": "NCROQUIS", "productName": "Guardians of Castle", "productVersion": "1.2.82", "streamingAssetsUrl": "StreamingAssets", "devicePixelRatio": 1, "dataUrl": "Build/029e157f3bfc9cb4dcf8c14d09f2b2eb.data.unityweb", "frameworkUrl": "Build/e15913972df5cb76457b0ec0d8869770.framework.js.unityweb", "codeUrl": "Build/7bcc21b5472f2542b5a8145de3219425.wasm.unityweb"};
+  const script = document.createElement('script');
+  await new Promise((resolve, reject) => {
+    script.src = 'Build/a00986eadd6b1284af1b4fec234928f2.loader.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  config.showBanner = (text, type) => {
+    if (type === 'error') fail(text);
+    else console.warn(text);
+  };
+  await createUnityInstance(canvas, config, value => {
+    bar.value = value;
+    message.textContent = value < .9 ? (english ? 'Loading ' : '불러오는 중 ') + Math.round(value * 100) + '%' : (english ? 'Starting…' : '게임 시작 중…');
+  });
+  panel.hidden = true;
+  canvas.focus();
+}
+boot().catch(fail);
+</script>
+</body>
+</html>

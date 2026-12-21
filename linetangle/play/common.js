@@ -1,3 +1,4 @@
+var _a, _b;
 const lang = window.NcqLang;
 lang.init({ id: "linetangle", texts: window.LTWords });
 const codes = lang.list().map((x) => x.code);
@@ -29,24 +30,46 @@ NcqSave.onChange((data) => {
   prefs = data.prefs || {};
 });
 let gameView = 0, pending = false, voice = null, lastTrack = false, brush, buffer, gain, muted = false;
-const hitMs = 60, pulseGapMs = 45;
+const doubleMs = (_a = NcqDevice.presetDuration) == null ? void 0 : _a.call(NcqDevice, "doubleTick");
+const hitMs = doubleMs || 60;
+const tickEffect = ((_b = NcqDevice.presetDuration) == null ? void 0 : _b.call(NcqDevice, "heavyClick")) ? "heavyClick" : doubleMs ? "micro" : "light";
+const hitEffect = tickEffect === "heavyClick" ? "heavyClick" : doubleMs ? "doubleTick" : hitMs;
+const pulseGapMs = 45, hitGapMs = 90, hitTailMs = 500;
 let lastTick = -Infinity, hitUntil = -Infinity, pendingHit = 0;
+function cancelMarbles() {
+  clearTimeout(pendingHit);
+  pendingHit = 0;
+  if (performance.now() < hitUntil) NcqDevice.vibrate(0);
+  hitUntil = lastTick = -Infinity;
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelMarbles();
+});
 function marbleTick() {
-  if (!pendingHit && performance.now() >= hitUntil && NcqDevice.vibrate("light"))
+  if (!pendingHit && performance.now() >= hitUntil && NcqDevice.vibrate(tickEffect))
     lastTick = performance.now();
+}
+function scheduleHit(delay, play) {
+  pendingHit = setTimeout(() => {
+    pendingHit = 0;
+    if (gameView === 1 && !menu.open && !document.hidden) play();
+  }, delay);
 }
 function marbleHit() {
   const now = performance.now();
   if (pendingHit || now < hitUntil) return;
   const remaining = lastTick + pulseGapMs - now;
   if (remaining > 0) {
-    pendingHit = setTimeout(() => {
-      pendingHit = 0;
-      if (gameView === 1 && !menu.open && !document.hidden) marbleHit();
-    }, Math.ceil(remaining));
-  } else if (NcqDevice.vibrate(hitMs)) hitUntil = now + hitMs;
+    scheduleHit(Math.ceil(remaining), marbleHit);
+  } else if (NcqDevice.vibrate(hitEffect)) {
+    if (hitEffect === "heavyClick") {
+      scheduleHit(hitGapMs, () => {
+        if (NcqDevice.vibrate(hitTailMs)) hitUntil = performance.now() + hitTailMs;
+      });
+    } else hitUntil = now + hitMs;
+  }
 }
-const audio = (name) => "audio/" + name + ".wav";
+const audio = (name) => "audio/" + name + (name === "ResultFanfare" ? ".mp3" : ".wav");
 const effects = "AwardCount AwardStar1 AwardStar2 AwardStar3 BrushAttack GoldenGlass ResultFanfare Sound_GameFail Sound_GetCoin Sound_Hit Sound_Resurrection StageChime WetPop1 WetPop2 WetPop3 WetPop4 sound_clickbutton ComboNice ComboGood ComboWow ComboGreat ComboSuper ComboAwesome ComboAmazing ComboFantastic ComboIncredible ComboUnbelievable".split(" ");
 NcqSound.load(effects.map(audio));
 fetch(audio("BrushGlide")).then((r) => r.arrayBuffer()).then((b) => NcqSound.context().decodeAudioData(b)).then((b) => buffer = b).catch(() => {
@@ -98,9 +121,9 @@ menu.addEventListener("close", () => {
   document.getElementById("game").focus();
 });
 window.ncqBack = () => {
-  var _a, _b;
+  var _a2, _b2;
   if (NcqPopup.back()) return true;
-  if ((_b = (_a = window.NcqFeedback) == null ? void 0 : _a.isOpen) == null ? void 0 : _b.call(_a)) return true;
+  if ((_b2 = (_a2 = window.NcqFeedback) == null ? void 0 : _a2.isOpen) == null ? void 0 : _b2.call(_a2)) return true;
   if (gameView === 0) return false;
   pending = true;
   return true;
@@ -129,7 +152,7 @@ window.LTCommon = {
     return k;
   },
   call(op, v, t) {
-    var _a;
+    var _a2;
     if (op.startsWith("fx/")) {
       const name = op.slice(3);
       const h = NcqSound.sfx(audio(name), { volume: v, gap: 0 });
@@ -138,6 +161,7 @@ window.LTCommon = {
     }
     switch (op) {
       case "view":
+        if (gameView === 1 && v !== 1) cancelMarbles();
         gameView = v;
         return menu.open ? 1 : 0;
       case "back": {
@@ -155,6 +179,7 @@ window.LTCommon = {
         muted = !(v & 1);
         NcqSound.enabled("sfx", !muted);
         NcqSound.enabled("bgm", !!(v & 2));
+        if (!(v & 4)) cancelMarbles();
         NcqDevice.vibration(!!(v & 4));
         return 1;
       case "english":
@@ -166,10 +191,11 @@ window.LTCommon = {
         marbleHit();
         return 1;
       case "win":
+        cancelMarbles();
         NcqDevice.vibrate("success");
         return 1;
       case "stopVoice":
-        (_a = voice == null ? void 0 : voice.stop) == null ? void 0 : _a.call(voice);
+        (_a2 = voice == null ? void 0 : voice.stop) == null ? void 0 : _a2.call(voice);
         voice = null;
         return 1;
       case "glide":

@@ -30,10 +30,70 @@
   if (w.NcqReview && w.NcqReview.version >= VERSION) return; // 두 번 불러도 한 번만
   var d = w.document;
 
-  var DAY = 86400000;
-  var BASE = Object.freeze({ minPlaySec: 1800, minDays: 2, gapDays: 30, maxPerYear: 3 });
-  var CALL_TIMEOUT = 8000; // 네이티브 응답이 없을 때 이만큼 기다리고 끝내요 (이력은 이미 남겼어요)
-  var LOCK_MS = 60000;     // 다른 탭·창이 막 요청했으면 이 시간 동안 다시 요청하지 않아요
+// BEGIN NcqReviewCore
+// Generated from tools/ncq_core/review.py by tools/ncq_core/generate.py. Do not edit.
+const NcqReviewCore = (function () {
+  function Policy(minPlaySec, minDays, gapDays, maxPerYear) { return { minPlaySec, minDays, gapDays, maxPerYear }; }
+  function policy(seconds, days, gap, limit) {
+      return Policy(Math.max(1800, seconds), Math.max(2, days), Math.max(30, gap), ((limit > 0) ? Math.min(3, limit) : 3));
+  }
+  function timeout_ms() {
+      return 8000;
+  }
+  function elapsed(ms, playing, visible) {
+      return ((playing && visible) ? (Math.min(5000, Math.max(0, ms)) / 1000.0) : 0.0);
+  }
+  function recent(age) {
+      return ((age >= 0) && (age < (365 * 86400000.0)));
+  }
+  function reasons(rule, achieved, seconds, days, hasCall, age, count, blocked, hidden, feedback, busy, pending, safe, supported) {
+      let result = [];
+      if (!(achieved)) {
+          result.push("achievement");
+      }
+      if ((seconds < rule.minPlaySec)) {
+          result.push("play_time");
+      }
+      if ((days < rule.minDays)) {
+          result.push("days");
+      }
+      if ((hasCall && (age < 0))) {
+          result.push("clock");
+      }
+      if ((hasCall && (age >= 0) && (age < (rule.gapDays * 86400000.0)))) {
+          result.push("gap");
+      }
+      if ((count >= rule.maxPerYear)) {
+          result.push("yearly_limit");
+      }
+      if ((blocked.length > 0)) {
+          result.push(("blocked:" + blocked));
+      }
+      if (hidden) {
+          result.push("hidden");
+      }
+      if (feedback) {
+          result.push("blocked:feedback");
+      }
+      if (busy) {
+          result.push("in_progress");
+      }
+      if ((pending && (age < 60000))) {
+          result.push("in_progress");
+      }
+      if (!(safe)) {
+          result.push("unsafe_screen");
+      }
+      if (!(supported)) {
+          result.push("unsupported");
+      }
+      return result;
+  }
+  return { policy, timeout_ms, elapsed, recent, reasons };
+})();
+// END NcqReviewCore
+  var BASE = Object.freeze(NcqReviewCore.policy(0, 0, 0, 0));
+  var CALL_TIMEOUT = NcqReviewCore.timeout_ms(); // 네이티브 응답이 없을 때 이만큼 기다리고 끝내요 (이력은 이미 남겼어요)
   var TICK = 1000, SAVE_EVERY = 15000;
   var BLOCK_NAMES = /^[a-z][a-z0-9_]{0,31}$/;
   var ACH_NAMES = /^[a-z0-9][a-z0-9_\-]{0,47}$/;
@@ -145,8 +205,8 @@
 
   function tick() {
     if (!rec) return;
-    var t = now(), dt = Math.min(5000, Math.max(0, t - lastTick)); lastTick = t;
-    if (played && !(d && d.hidden)) rec.playSec += dt / 1000;
+    var t = now(), dt = t - lastTick; lastTick = t;
+    rec.playSec += NcqReviewCore.elapsed(dt, played, !(d && d.hidden));
     if (!(d && d.hidden) && t - lastSave >= SAVE_EVERY) { markDay(); persist(); }
   }
   function startTicking() {
@@ -166,7 +226,7 @@
     }
     return out;
   }
-  function callsWithin(ms) { var t = now(); return rec.calls.filter(function (c) { return c.t <= t && t - c.t < ms; }); }
+  function callsWithinYear(t) { return rec.calls.filter(function (c) { return NcqReviewCore.recent(t - c.t); }).length; }
   function lastCall() { return rec.calls.length ? rec.calls[rec.calls.length - 1] : null; }
 
   function check(opts) {
@@ -176,22 +236,13 @@
     tick();
     var savedCalls = load().calls;
     if (savedCalls.length && (!lastCall() || savedCalls[savedCalls.length - 1].t > lastCall().t)) rec.calls = savedCalls;
-    var r = [], t = now(), last = lastCall();
-    if (!Object.keys(rec.achieved).some(function (a) { return cfg.achievements.indexOf(a) >= 0; })) r.push("achievement");
-    if (rec.playSec < policy.minPlaySec) r.push("play_time");
-    if (rec.dayCount < policy.minDays) r.push("days");
-    if (last) {
-      if (t < last.t) r.push("clock"); // 시계를 되돌렸으면 기다려요
-      else if (t - last.t < policy.gapDays * DAY) r.push("gap");
-    }
-    if (callsWithin(365 * DAY).length >= policy.maxPerYear) r.push("yearly_limit");
-    var bl = activeBlocks(); if (bl.length) r.push("blocked:" + bl.join(","));
-    if (d && d.hidden) r.push("hidden");
-    if (w.NcqFeedback && typeof w.NcqFeedback.isOpen === "function" && w.NcqFeedback.isOpen()) r.push("blocked:feedback");
-    if (inflight) r.push("in_progress");
-    if (last && last.status === "pending" && t - last.t < LOCK_MS) r.push("in_progress");
-    if (opts.safe === false) r.push("unsafe_screen");
-    if (!adapter()) r.push("unsupported");
+    var t = now(), last = lastCall();
+    var r = NcqReviewCore.reasons(policy,
+      Object.keys(rec.achieved).some(function (a) { return cfg.achievements.indexOf(a) >= 0; }),
+      rec.playSec, rec.dayCount, !!last, last ? t - last.t : 0, callsWithinYear(t),
+      activeBlocks().join(","), !!(d && d.hidden),
+      !!(w.NcqFeedback && typeof w.NcqFeedback.isOpen === "function" && w.NcqFeedback.isOpen()),
+      !!inflight, !!last && last.status === "pending", opts.safe !== false, !!adapter());
     return { ok: r.length === 0, reasons: r };
   }
 
@@ -271,13 +322,8 @@
       var ach = (o.achievements || []).filter(function (a) { return ACH_NAMES.test(a); });
       if (!ach.length) throw new Error("NcqReview.init: 게임별 성취 조건(achievements)을 하나 이상 적어요");
       if (typeof o.now === "function") now = o.now; // 시험용 시계
-      policy = {};
       var p = o.policy || {};
-      // 기본 정책보다 느슨하게는 못 바꿔요 (더 엄격하게만)
-      policy.minPlaySec = Math.max(BASE.minPlaySec, +p.minPlaySec || 0);
-      policy.minDays = Math.max(BASE.minDays, +p.minDays || 0);
-      policy.gapDays = Math.max(BASE.gapDays, +p.gapDays || 0);
-      policy.maxPerYear = Math.min(BASE.maxPerYear, p.maxPerYear > 0 ? +p.maxPerYear : BASE.maxPerYear);
+      policy = NcqReviewCore.policy(+p.minPlaySec || 0, +p.minDays || 0, +p.gapDays || 0, +p.maxPerYear || 0);
       ["minPlaySec", "minDays", "gapDays"].forEach(function (k) { if (p[k] != null && +p[k] < BASE[k]) warn(k + "는 기본(" + BASE[k] + ")보다 낮출 수 없어 기본값을 써요"); });
       if (p.maxPerYear > BASE.maxPerYear) warn("maxPerYear는 " + BASE.maxPerYear + "보다 높일 수 없어요");
       cfg = { id: o.id, achievements: ach, store: o.store || null };
@@ -324,7 +370,7 @@
       return {
         version: VERSION, id: cfg && cfg.id, platform: platform(), adapter: (adapter() || {}).id || null,
         policy: Object.assign({}, policy), playSec: rec ? Math.floor(rec.playSec) : 0, days: rec ? rec.dayCount : 0,
-        achieved: rec ? Object.keys(rec.achieved) : [], calls365: rec ? callsWithin(365 * DAY).length : 0,
+        achieved: rec ? Object.keys(rec.achieved) : [], calls365: rec ? callsWithinYear(now()) : 0,
         lastCall: last ? { t: last.t, status: last.status } : null, blocks: activeBlocks(), eligible: c.ok, reasons: c.reasons,
         canOpenStore: !!storeUrl(), manualOpens: rec ? rec.manual : 0
       };

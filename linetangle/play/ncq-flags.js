@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.0.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.linetangle", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "HINT": "REWARDED", "NICKNAME_CHANGE": "REWARDED", "REVIVE": "REWARDED", "STAGE_END": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "linetangle", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/linetangle"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/linetangle", "board": "https://ncroquis.github.io/linetangle/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "12a259aff33beb09e4749f3b232e49a25c2f01ae", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.1.1", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.linetangle", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "HINT": "REWARDED", "NICKNAME_CHANGE": "REWARDED", "REVIVE": "REWARDED", "STAGE_END": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "linetangle", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/linetangle"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/linetangle", "board": "https://ncroquis.github.io/linetangle/feedback/"}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "c0f83f706ea08a1ed42d13c350602e2f569a2b04", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -1435,7 +1435,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"linetangle","pf":"web","mk":"web","tr":"share","vn":"1.0.1","vc":0,"cm":"12a259a","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"linetangle","pf":"web","mk":"web","tr":"share","vn":"1.1.1","vc":0,"cm":"c0f83f7","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

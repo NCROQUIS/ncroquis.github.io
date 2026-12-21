@@ -48,6 +48,12 @@ const NcqSoundCore = (function () {
   function policy() {
       return Policy(0.8, 0.25, 0.06, 24, 30, 400, 1000);
   }
+  function effect_rate(value) {
+      return Math.max(0.25, Math.min(4.0, value));
+  }
+  function effect_gain(value) {
+      return Math.max(0.0, Math.min(2.0, value));
+  }
   function volume(value) {
       return (Math.floor(((Math.max(0.0, Math.min(1.0, value)) * 1000) + 0.5)) / 1000.0);
   }
@@ -159,7 +165,7 @@ const NcqSoundCore = (function () {
       }
       return true;
   }
-  return { preset, policy, volume, level, active, paused, reuse_music, fade_seconds, allow_effect, duration, length, synthesize };
+  return { preset, policy, effect_rate, effect_gain, volume, level, active, paused, reuse_music, fade_seconds, allow_effect, duration, length, synthesize };
 })();
 // END NcqSoundCore
   var core = NcqSoundCore, policy = core.policy();
@@ -782,9 +788,9 @@ const NcqSoundCore = (function () {
     var g = ctx.createGain();
     node.buffer = buf;
     node.loop = !!o.loop;
-    var rate = num(o.rate, 0.25, 4, 1);
+    var rate = core.effect_rate(num(o.rate, -Infinity, Infinity, 1));
     if (rate !== 1) node.playbackRate.value = rate;
-    g.gain.value = num(o.volume, 0, 2, 1);
+    g.gain.value = core.effect_gain(num(o.volume, -Infinity, Infinity, 1));
     node.connect(g);
     g.connect(buses.sfx);
     v.node = node;

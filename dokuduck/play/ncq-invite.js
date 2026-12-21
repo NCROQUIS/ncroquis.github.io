@@ -4,6 +4,63 @@
 (function (w) {
   "use strict";
   if (!w || w.NcqInvite) return;
+// BEGIN NcqInviteCore
+// Generated from tools/ncq_core/invite.py by tools/ncq_core/generate.py. Do not edit.
+const NcqInviteCore = (function () {
+  function valid_id(value) {
+      if (new RegExp("^([A-Za-z0-9_-]{8,100})$").test(value)) {
+          return true;
+      }
+      return false;
+  }
+  function event_kind(name) {
+      if ((name === "tutorial_complete")) {
+          return "tutorial";
+      }
+      if ((name === "level_complete")) {
+          return "level";
+      }
+      if (new RegExp("^(custom_[a-z][a-z0-9_]*)$").test(name)) {
+          return "custom";
+      }
+      return "";
+  }
+  function valid_level(level) {
+      return ((level >= 1) && (level <= 1000000));
+  }
+  function valid_unit(length) {
+      return ((length >= 1) && (length <= 80));
+  }
+  function batch_size() {
+      return 20;
+  }
+  function queue_limit() {
+      return 1000;
+  }
+  function link_path(game, environment, token) {
+      return ((((("/i/" + game) + "/") + environment) + "/") + token);
+  }
+  function expired(expires, now) {
+      return ((expires > 0) && (expires <= now));
+  }
+  function retry_seconds(attempt) {
+      if ((attempt <= 0)) {
+          return 30;
+      }
+      if ((attempt === 1)) {
+          return 60;
+      }
+      if ((attempt === 2)) {
+          return 120;
+      }
+      if ((attempt === 3)) {
+          return 240;
+      }
+      return ((attempt === 4) ? 480 : 600);
+  }
+  return { valid_id, event_kind, valid_level, valid_unit, batch_size, queue_limit, link_path, expired, retry_seconds };
+})();
+// END NcqInviteCore
   var cfg = (w.NCQ || {}).NCQ_INVITE || null;
   var auth = w.NcqAuth;
   var enabled = !!(auth && cfg && cfg.url && cfg.game && /^(test|prod)$/.test(cfg.environment));
@@ -12,7 +69,7 @@
   var handler = null, saveId = "", busy = null, readyBusy = null, state = {enabled: false};
   var listeners = [], inFlight = {}, retryTimer = null, retryCount = 0, bound = false, pendingWork = false;
   var shareStates = new WeakMap();
-  var ID = /^[A-Za-z0-9_-]{8,100}$/;
+  var core = NcqInviteCore;
   var activePlayer = read("player", (read("session", {}) || {}).player);
 
   function error(code, status, message) {
@@ -40,7 +97,7 @@
   function retry(e) {
     emit({lastError: e.code || "network_error"});
     if (retryTimer || !enabled || (e.status && e.status < 500 && e.status !== 429 && e.status !== 401 && e.code !== "busy")) return;
-    var delay = Math.max(e.retryAfter || 0, Math.min(600000, 30000 * Math.pow(2, retryCount++)));
+    var delay = Math.max(e.retryAfter || 0, 1000 * core.retry_seconds(retryCount++));
     retryTimer = w.setTimeout(function () { retryTimer = null; resume(); }, delay);
   }
   function api(path, method, data, player) {
@@ -52,7 +109,7 @@
       var u = new URL(value, w.location.href), parts = u.pathname.split("/");
       if (parts[1] === "i" && (parts[2] !== cfg.game || parts[3] !== cfg.environment)) return;
       var token = u.searchParams.get("ncq-invite") || (parts[1] === "i" ? parts[4] : "");
-      if (token && ID.test(token)) { write("incoming", token); emit({incomingToken: token}); }
+      if (token && core.valid_id(token)) { write("incoming", token); emit({incomingToken: token}); }
     } catch (e) { /* 초대 주소가 아니면 무시 */ }
   }
   function nativeIncoming() {
@@ -66,7 +123,7 @@
       jobs.push(Promise.resolve(plugins.NcqInviteNative.getInstallReferrer()).then(function (v) {
         if (read("incoming", null)) return;
         var ref = new URLSearchParams(v.referrer || "").get("ncq_invite");
-        if (ref && ID.test(ref)) write("incoming", ref);
+        if (ref && core.valid_id(ref)) write("incoming", ref);
       }).catch(function () {}));
     }
     return Promise.all(jobs);
@@ -111,7 +168,7 @@
   }
   function accept(value) {
     var incoming = value || read("incoming", "");
-    if (!ID.test(incoming)) return Promise.reject(error("invalid_id"));
+    if (typeof incoming !== "string" || !core.valid_id(incoming)) return Promise.reject(error("invalid_id"));
     return api("/invite/v1/referrals", "POST", {token: incoming}).then(function (out) {
       write("referral", true); write("incoming", null); emit({incoming: null}); resume(); return out;
     });
@@ -120,23 +177,23 @@
     fields = fields || {};
     if (typeof fields !== "object" || Array.isArray(fields)) throw error("invalid_event");
     if (event === "tutorial_complete") return {};
-    if (event === "level_complete" && Number.isInteger(fields.level) && fields.level >= 1 && fields.level <= 1000000) {
+    if (event === "level_complete" && Number.isInteger(fields.level) && core.valid_level(fields.level)) {
       return {level: fields.level};
     }
-    if (/^custom_[a-z][a-z0-9_]*$/.test(event) && typeof fields.unit === "string" && fields.unit && Array.from(fields.unit).length <= 80) {
+    if (core.event_kind(event) === "custom" && typeof fields.unit === "string" && core.valid_unit(Array.from(fields.unit).length)) {
       return {unit: fields.unit};
     }
     throw error("invalid_event");
   }
   function reached(event, fields) {
     if (!enabled) return Promise.resolve({status: "disabled"});
-    if (typeof event !== "string" || !/^(tutorial_complete|level_complete|custom_[a-z][a-z0-9_]*)$/.test(event)) return Promise.reject(error("invalid_event"));
+    if (typeof event !== "string" || !core.event_kind(event)) return Promise.reject(error("invalid_event"));
     if (!activePlayer || !read("referral", false)) return Promise.resolve({status: "no_referral"});
     try {
       fields = signalFields(event, fields);
       var queue = read("signals", []), signature = JSON.stringify([event, fields]);
       if (!queue.some(function (e) { return e.player === activePlayer && e.signature === signature; })) {
-        if (queue.length >= 1000) throw error("queue_full");
+        if (queue.length >= core.queue_limit()) throw error("queue_full");
         queue.push({id: randomId(), event: event, fields: fields, signature: signature, player: activePlayer});
         write("signals", queue);
       }
@@ -147,7 +204,7 @@
     var queue = read("signals", []).filter(function (e) { return e.player === player; });
     if (!queue.length) return Promise.resolve();
     var batch = [], invalid = [];
-    queue.slice(0, 20).forEach(function (e) {
+    queue.slice(0, core.batch_size()).forEach(function (e) {
       try { batch.push({id: e.id, event: e.event, fields: signalFields(e.event, e.fields)}); }
       catch (err) { invalid.push(e.id); }
     });
@@ -230,7 +287,7 @@
     return p;
   }
   function onGrant(fn, options) {
-    if (typeof fn !== "function" || !options || !ID.test(options.saveId)) throw error("invalid_handler");
+    if (typeof fn !== "function" || !options || typeof options.saveId !== "string" || !core.valid_id(options.saveId)) throw error("invalid_handler");
     if (busy && saveId && saveId !== options.saveId) throw error("busy", 409);
     handler = fn; saveId = options.saveId;
     if (enabled) resume();
@@ -276,7 +333,7 @@
   }
   function issueShareLink(prepared, requestId) {
     return api("/invite/v1/invites", "POST", {request_id: requestId}).then(function (invite) {
-      var link = {url: base + "/i/" + cfg.game + "/" + cfg.environment + "/" + invite.token,
+      var link = {url: base + core.link_path(cfg.game, cfg.environment, invite.token),
         code: invite.code, expires: invite.expires};
       var toss = w.NcqToss || {};
       if (cfg.platform === "toss" && toss.Share && toss.Share.createLink) {
@@ -330,7 +387,7 @@
       shareStates.set(prepared, current);
     }
     if (current.work) return current.work;
-    if (current.link && current.link.expires && current.link.expires * 1000 <= Date.now()) {
+    if (current.link && core.expired(current.link.expires, Date.now() / 1000)) {
       current.link = null;
       current.requestId = null;
     }
@@ -339,7 +396,7 @@
       if (!current.requestId) current.requestId = randomId();
       return issueShareLink(prepared, current.requestId);
     }).then(function (link) {
-      if (link.expires && link.expires * 1000 <= Date.now()) {
+      if (core.expired(link.expires, Date.now() / 1000)) {
         current.requestId = null;
         throw error("expired", 410, "초대 링크가 만료됐어요. 공유 버튼을 다시 눌러 주세요.");
       }

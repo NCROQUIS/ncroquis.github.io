@@ -1,6 +1,35 @@
 /* NcqShare — 기기에서 만든 스크린샷, 문구, 공개 게임 링크를 공유해요 (ES2017). */
 (function (w) {
   "use strict";
+// BEGIN NcqShareCore
+// Generated from tools/ncq_core/share.py by tools/ncq_core/generate.py. Do not edit.
+const NcqShareCore = (function () {
+  function allowed(secure, host, credentials) {
+      return (secure && host && !(credentials));
+  }
+  function source(value) {
+      if (((value === "googleplay") || (value === "appstore") || (value === "toss") || (value === "kakaopay") || (value === "kakaotalk") || (value === "web"))) {
+          return value;
+      }
+      return "unknown";
+  }
+  function platform(name) {
+      if ((name === "android")) {
+          return "googleplay";
+      }
+      if ((name === "ios")) {
+          return "appstore";
+      }
+      return source(name);
+  }
+  function message(text, title, url) {
+      let caption = ((text === "") ? title : text);
+      return ((caption === "") ? url : ((caption + "\n") + url));
+  }
+  return { allowed, source, platform, message };
+})();
+// END NcqShareCore
+  var core = NcqShareCore;
   var flags = w.NCQ || {};
   var config = flags.NCQ_SHARE || {};
   var cache = "ncq-share";
@@ -9,7 +38,7 @@
   function httpsUrl(value) {
     try {
       var url = new URL(value);
-      if (url.protocol === "https:" && !url.username && !url.password) return url.href;
+      if (core.allowed(url.protocol === "https:", !!url.hostname, !!(url.username || url.password))) return url.href;
     } catch (error) { /* 잘못된 주소는 공유하지 않아요. */ }
     return "";
   }
@@ -44,19 +73,18 @@
   }
 
   // Only a platform name travels in a shared URL, never a client-supplied redirect.
-  var sources = ["googleplay", "appstore", "toss", "kakaopay", "kakaotalk", "web", "unknown"];
   function currentPlatform() {
-    var platform = {android: "googleplay", ios: "appstore"}[flags.NCQ_PLATFORM] || flags.NCQ_PLATFORM;
+    var platform = core.platform(flags.NCQ_PLATFORM);
     if ((platform === "kakaopay" || platform === "kakaotalk") && w.NcqKakao && w.NcqKakao.status) {
       var host = w.NcqKakao.status();
       if (host && host.available && host.host === "KAKAOTALK") platform = "kakaotalk";
       if (host && host.available && host.host === "KAKAOPAY") platform = "kakaopay";
     }
-    return sources.indexOf(platform) >= 0 ? platform : "unknown";
+    return platform;
   }
   function source() {
     var incoming = new URLSearchParams(w.location.search).get("ncq_source");
-    if (incoming !== null) return sources.indexOf(incoming) >= 0 ? incoming : "unknown";
+    if (incoming !== null) return core.source(incoming);
     return currentPlatform();
   }
   function withSource(value) {
@@ -73,7 +101,7 @@
   function openApp(options) {
     options = options || {};
     var current = currentPlatform(), origin = source();
-    if (["googleplay", "appstore", "toss", "kakaopay", "kakaotalk"].indexOf(current) >= 0) {
+    if (current !== "web" && current !== "unknown") {
       // Stay in the current game. Never navigate a host WebView to another app.
       if (["unknown", "web", current].indexOf(origin) < 0) return {status: "unavailable", reason: "different_host"};
       if (typeof options.onCurrentApp !== "function") return {status: "unavailable", reason: "missing_callback"};
@@ -134,7 +162,7 @@
   }
 
   function messageWithLink(prepared, url) {
-    return [prepared.message || prepared.title, url].filter(Boolean).join("\n");
+    return core.message(String(prepared.message || ""), String(prepared.title || ""), url);
   }
 
   function mobileBrowser(nav) {

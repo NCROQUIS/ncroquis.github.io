@@ -2,6 +2,18 @@
 (function (w, d) {
   "use strict";
   if (!w || !d || (w.NcqAccount && w.NcqAccount.version >= 1)) return;
+// BEGIN NcqAccountCore
+// Generated from tools/ncq_core/account.py by tools/ncq_core/generate.py. Do not edit.
+const NcqAccountCore = (function () {
+  function usable(value, controls) {
+      return (!(controls) && (value.length <= 512) && !(((value.trim() === "") || (value === "editor_test_user"))));
+  }
+  function auth_source(platform) {
+      return !(((platform === "kakaopay") || (platform === "kakaotalk")));
+  }
+  return { usable, auth_source };
+})();
+// END NcqAccountCore
   var registered = null, rows = [], timer = null, scheduled = null;
   var words = {
     en: ["User ID", "Copy", "Copied", "Select and copy the ID"],
@@ -31,8 +43,7 @@
   }
   function clean(value) {
     if (typeof value === "number" && Number.isSafeInteger(value)) value = String(value);
-    return typeof value === "string" && value.length <= 512 && value.trim() &&
-      !/[\x00-\x1f\x7f]/.test(value) && value !== "editor_test_user" ? value : null;
+    return typeof value === "string" && NcqAccountCore.usable(value, /[\x00-\x1f\x7f]/.test(value)) ? value : null;
   }
   function sdk() {
     var value = w.HLSDK;
@@ -65,7 +76,7 @@
         var account = w.NcqAuth.account();
         if (account) {
           platform = account.platform;
-          if (platform !== "kakaopay" && platform !== "kakaotalk") id = clean(account.player);
+          if (NcqAccountCore.auth_source(platform)) id = clean(account.player);
         }
       } else issue = "unavailable";
     } catch (e) { issue = "provider_error"; }

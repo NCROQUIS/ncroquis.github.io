@@ -6,6 +6,24 @@
 (function (w, d) {
   "use strict";
   if (!w || w.NcqMotion) return;
+// BEGIN NcqMotionCore
+// Generated from tools/ncq_core/motion.py by tools/ncq_core/generate.py. Do not edit.
+const NcqMotionCore = (function () {
+  function valid(value) {
+      return ((value === "device") || (value === "full") || (value === "reduce"));
+  }
+  function setting(policy, value) {
+      if ((policy === "device")) {
+          return (valid(value) ? value : "device");
+      }
+      return "full";
+  }
+  function reduced(value, device) {
+      return ((value === "reduce") || ((value === "device") && device));
+  }
+  return { valid, setting, reduced };
+})();
+// END NcqMotionCore
   var ALWAYS = "(min-width: 0px)", NEVER = "(max-width: -1px)";
   var CHOICES = ["device", "full", "reduce"];
   var FEATURE = /\(\s*prefers-reduced-motion\s*(?::\s*(reduce|no-preference)\s*)?\)/gi;
@@ -14,7 +32,7 @@
     "(\\(" + SPACE + "prefers-reduced-motion" + SPACE + "(?::" + SPACE + "(reduce|no-preference)" + SPACE + ")?\\))", "gi");
   var policy = readPolicy();
   var KEY = "ncq:motion:" + folder(); // 웹 공개는 여러 게임이 같은 주소라 게임 폴더마다 따로
-  var choice = policy === "device" ? load() : "full";
+  var choice = NcqMotionCore.setting(policy, policy === "device" ? load() : "");
 
   function readPolicy() {
     try {
@@ -36,7 +54,7 @@
   function load() {
     try {
       var v = w.localStorage.getItem(KEY);
-      return CHOICES.indexOf(v) >= 0 ? v : "device";
+      return v;
     } catch (e) { return "device"; }
   }
   function save(v) {
@@ -217,8 +235,8 @@
   }
 
   function reduced() {
-    if (!nativeMatchMedia) return choice === "reduce";
-    return nativeMatchMedia.call(w, query("(prefers-reduced-motion: reduce)")).matches;
+    return NcqMotionCore.reduced(choice, choice === "device" && !!nativeMatchMedia &&
+      nativeMatchMedia.call(w, "(prefers-reduced-motion: reduce)").matches);
   }
   function mark() {
     if (!d || !d.documentElement) return;
@@ -234,7 +252,7 @@
     for (var i = 0; i < all.length; i++) try { all[i](info); } catch (e) { setTimeout(function () { throw e; }); }
   }
   function set(value) {
-    if (policy !== "device" || CHOICES.indexOf(value) < 0) return false;
+    if (policy !== "device" || !NcqMotionCore.valid(value)) return false;
     if (value !== choice) {
       choice = value;
       save(value);

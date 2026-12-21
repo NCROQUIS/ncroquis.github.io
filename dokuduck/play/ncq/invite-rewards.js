@@ -4,6 +4,39 @@
 (function (w) {
   "use strict";
   if (!w || w.NcqInviteRewards) return;
+// BEGIN NcqInviteRewardsCore
+// Generated from tools/ncq_core/invite_rewards.py by tools/ncq_core/generate.py. Do not edit.
+const NcqInviteRewardsCore = (function () {
+  function valid_save(value) {
+      if (new RegExp("^([A-Za-z0-9_-]{8,100})$").test(value)) {
+          return true;
+      }
+      return false;
+  }
+  function valid_id(value) {
+      if (new RegExp("^([A-Za-z0-9_.:-]{1,120})$").test(value)) {
+          return true;
+      }
+      return false;
+  }
+  function valid_reward(key, amount) {
+      if (new RegExp("^([A-Z][A-Z0-9_]{0,63})$").test(key)) {
+          return ((amount > 0) && (amount <= 1000000));
+      }
+      return false;
+  }
+  function active(enabled, provider) {
+      return (enabled && !((provider === "disabled")));
+  }
+  function same_target(player, current, save, actual) {
+      return ((player === current) && (save === actual) && !((player === "")) && valid_save(save));
+  }
+  function contract_supported(contract) {
+      return ((contract === "server-grants/v1") || (contract === "server-count-popup/v1") || (contract === "ncq_invite"));
+  }
+  return { valid_save, valid_id, valid_reward, active, same_target, contract_supported };
+})();
+// END NcqInviteRewardsCore
   var cfg = (w.NCQ || {}).NCQ_INVITE_REWARDS || w.NCQ_INVITE_REWARDS || null;
   var adapters = {}, receiver = null, listeners = [], work = null, generation = 0;
   var state = {enabled: false, available: false, provider: null, platform: null, status: "disabled", reason: "not_configured"};
@@ -15,7 +48,7 @@
     assetBase = scriptURL ? new URL(/\/ncq\/invite-rewards\.js(?:[?#]|$)/.test(scriptURL) ? "../" : "./", scriptURL).href :
       (w.document && w.document.baseURI);
   } catch (e) {}
-  var ID = /^[A-Za-z0-9_.:-]{1,120}$/;
+  var core = NcqInviteRewardsCore;
   function countProvider(r) { return r.provider !== "ncq_invite" && adapters[r.platform] &&
     adapters[r.platform].contract === "server-count-popup/v1"; }
   function err(code) { var e = new Error(code); e.code = code; return e; }
@@ -48,7 +81,7 @@
     if (!cfg) throw err("disabled");
     var p = platform(), provider = (cfg.routes || {})[p];
     if (!provider) provider = p === "kakaopay" || p === "kakaotalk" ? "neptune" : "ncq_invite";
-    var active = cfg.enabled === true && provider !== "disabled";
+    var active = core.active(cfg.enabled === true, provider);
     if (!active && !settlement) throw err("disabled");
     if (provider === "disabled") provider = ((cfg.adapters || {})[p] || {}).provider ||
       (p === "kakaopay" || p === "kakaotalk" ? "neptune" : "ncq_invite");
@@ -91,7 +124,7 @@
     }
     if (!s || s.game !== cfg.game || !/^(test|prod)$/.test(s.environment) ||
         (cfg.environment !== "auto" && s.environment !== cfg.environment) ||
-        typeof s.player !== "string" || !ID.test(s.player)) throw err("scope_mismatch");
+        typeof s.player !== "string" || !core.valid_id(s.player)) throw err("scope_mismatch");
     var builtScope = (w.NCQ || {}).NCQ_AUTH || (w.NCQ || {}).NCQ_INVITE;
     if (builtScope && (builtScope.game !== s.game || builtScope.environment !== s.environment)) throw err("scope_mismatch");
     if (r.provider !== "ncq_invite" && s.platform && s.platform !== r.platform) throw err("scope_mismatch");
@@ -110,8 +143,8 @@
   function read(r, s) {
     var value = w.localStorage.getItem(journalKey(r, s));
     var items = value ? JSON.parse(value) : [];
-    if (!Array.isArray(items) || items.some(function (x) { return !x || typeof x.id !== "string" || !ID.test(x.id) || typeof x.saveId !== "string" ||
-        !/^[A-Za-z0-9_-]{8,100}$/.test(x.saveId); })) throw err("invalid_journal");
+    if (!Array.isArray(items) || items.some(function (x) { return !x || typeof x.id !== "string" || !core.valid_id(x.id) || typeof x.saveId !== "string" ||
+        !core.valid_save(x.saveId); })) throw err("invalid_journal");
     return items;
   }
   function write(r, s, items) { w.localStorage.setItem(journalKey(r, s), JSON.stringify(items)); }
@@ -123,7 +156,9 @@
     if (connectedInvite === i) return;
     var target = receiver;
     i.onGrant(function (g) {
-      if (receiver !== target || target.currentSaveId() !== target.saveId || !same(scope(r), target.owner)) return false;
+      if (receiver !== target) return false;
+      var current = scope(r);
+      if (!same(current, target.owner) || !core.same_target(target.owner.player, current.player, target.saveId, target.currentSaveId())) return false;
       return target.fn(g);
     }, {saveId: target.saveId});
     if (i.onChange) i.onChange(function (st) {
@@ -133,7 +168,7 @@
   }
   function onGrant(fn, options) {
     if (typeof fn !== "function" || !options || typeof options.saveId !== "string" ||
-        !/^[A-Za-z0-9_-]{8,100}$/.test(options.saveId)) throw err("invalid_receiver");
+        !core.valid_save(options.saveId)) throw err("invalid_receiver");
     var r = route(true), s = scope(r);
     if (!options.currentSaveId && (!w.NcqSave || w.NcqSave.version < 4)) throw err("storage_sdk_outdated");
     var currentSaveId = options.currentSaveId || (w.NcqSave && w.NcqSave.saveId);
@@ -266,9 +301,9 @@
         var ids = Object.create(null), sequence = Promise.resolve(), applied = 0;
         // Validate the entire batch before changing any balance.
         out.grants.forEach(function (g) {
-          if (!g || typeof g.id !== "string" || !ID.test(g.id) || ids[g.id] ||
-              !g.reward || !/^[A-Z][A-Z0-9_]{0,63}$/.test(g.reward.key) ||
-              !Number.isSafeInteger(g.reward.amount) || g.reward.amount <= 0 || g.reward.amount > 1000000) throw err("invalid_grant");
+          if (!g || typeof g.id !== "string" || !core.valid_id(g.id) || ids[g.id] ||
+              !g.reward || !Number.isSafeInteger(g.reward.amount) ||
+              typeof g.reward.key !== "string" || !core.valid_reward(g.reward.key, g.reward.amount)) throw err("invalid_grant");
           ids[g.id] = true;
         });
         out.grants.forEach(function (g) {
@@ -314,7 +349,7 @@
   function registerProvider(a) {
     if (!a || !/^[a-z][a-z0-9_-]{0,39}$/.test(a.id || "") || a.id === "ncq_invite" ||
         !/^(kakaopay|kakaotalk)$/.test(a.platform || "") ||
-        ["server-grants/v1", "server-count-popup/v1"].indexOf(a.contract) < 0 ||
+        (!core.contract_supported(a.contract) || a.contract === "ncq_invite") ||
         ["ready", "scope", "state", "prepareShare", "share", "claim"].concat(
           a.contract === "server-count-popup/v1" ? ["bind", "resume"] : ["ack"]
         ).some(function (k) { return typeof a[k] !== "function"; })) throw err("invalid_provider");

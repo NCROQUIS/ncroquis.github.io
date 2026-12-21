@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
-<head><script src="ncq-build-info.js?b=8c2a28c1d1e246bc"></script>
-<script id="ncq-authored-motion" src="ncq-motion.js?v=10dd8b3eaad1"></script>
+<head><script src="ncq-build-info.js?b=b95cef80887d8dcc"></script>
+<script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
 <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-share.js"></script><script src="ncq-auth.js"></script><script src="ncq-invite.js"></script>
 <script src="ncq/safe.js"></script>
 <script src="ncq/display.js"></script>
@@ -47,6 +47,23 @@
   </section>
 
   <!-- 인게임 -->
+  <!-- 오늘의 퍼즐 달력: 이번 달 트로피 + 날짜 + 플레이 -->
+  <section id="scr-cal" class="scr" hidden>
+    <header class="topbar">
+      <button class="iconbtn" id="cal-back" type="button" aria-label="Home" data-i18n-attr="aria-label:aria_back"><span class="ic" data-ic="ic_back"></span></button>
+      <b class="cal-title" id="cal-title"></b>
+      <button class="iconbtn" id="cal-awards" type="button" aria-label="Trophies" data-i18n-attr="aria-label:cal_trophies"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 7h16v7a8 8 0 0 1-16 0z M12 9H6c0 6 3 9 7 9 M28 9h6c0 6-3 9-7 9 M20 22v6 M13 33h14 M15 28h10v5H15z" fill="#FFC93C" stroke="#3A2E2A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="cal-hero" id="cal-hero">
+      <button class="cal-nav" id="cal-prev" type="button" aria-label="Previous month">&#8249;</button>
+      <div class="cal-trophy" id="cal-trophy"></div>
+      <button class="cal-nav" id="cal-next" type="button" aria-label="Next month">&#8250;</button>
+    </div>
+    <p class="cal-pct" id="cal-pct"></p>
+    <div class="cal-grid" id="cal-grid"></div>
+    <button class="btn big primary" id="cal-play" type="button" data-ncq-main></button>
+  </section>
+
   <section id="scr-game" class="scr" data-ncq-no-main hidden>
     <header class="topbar">
       <button class="iconbtn" id="btn-back" type="button" aria-label="Home" data-i18n-attr="aria-label:aria_back"><span class="ic" data-ic="ic_back"></span></button>

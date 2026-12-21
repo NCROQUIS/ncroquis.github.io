@@ -34,13 +34,143 @@
   if (w.NcqSound && w.NcqSound.version >= VERSION) return; // 두 번 불러도 한 번만
   var d = w.document;
   var CHANNELS = ["bgm", "sfx"];
-  var FADE = 0.8; // 배경음을 바꿔 틀 때 (초)
-  var BACK = 0.25; // 멈췄던 배경음을 다시 틀 때 (초)
-  var HUSH = 0.06; // 배경음을 끌 때 줄이는 시간 (초): 뚝 끊기는 소리가 나지 않게
-  var MAX_VOICES = 24; // 한꺼번에 울리는 효과음 (넘으면 가장 오래된 것부터 멈춰요)
-  var GAP = 30; // 같은 효과음이 이보다 가깝게(ms) 또 오면 건너뛰어요 (한꺼번에 여러 번 불러도 소리가 겹쳐 커지지 않게)
-  var LATE = 400; // 아직 안 불렸거나 잠금이 풀리는 중인 효과음은 이 시간(ms) 안에 울릴 수 있을 때만 울려요
-  var TOUCH = 1000; // 터치(또는 소리 준비)에서 이 시간(ms) 안에 부른 효과음은 잠금이 풀리길 기다려요
+  // Built-in policy and offline synthesis, shared with Unity.
+// BEGIN NcqSoundCore
+// Generated from tools/ncq_core/sound.py by tools/ncq_core/generate.py. Do not edit.
+const NcqSoundCore = (function () {
+  function preset(name) {
+      if (((name === "pop") || (name === "wood") || (name === "chime") || (name === "digital"))) {
+          return name;
+      }
+      return "";
+  }
+  function Policy(fade, resume, hush, voices, gap_ms, late_ms, touch_ms) { return { fade, resume, hush, voices, gap_ms, late_ms, touch_ms }; }
+  function policy() {
+      return Policy(0.8, 0.25, 0.06, 24, 30, 400, 1000);
+  }
+  function effect_rate(value) {
+      return Math.max(0.25, Math.min(4.0, value));
+  }
+  function effect_gain(value) {
+      return Math.max(0.0, Math.min(2.0, value));
+  }
+  function volume(value) {
+      return (Math.floor(((Math.max(0.0, Math.min(1.0, value)) * 1000) + 0.5)) / 1000.0);
+  }
+  function level(enabled, value) {
+      return (enabled ? (value * value) : 0.0);
+  }
+  function active(background, pauses) {
+      return (!(background) && (pauses === 0));
+  }
+  function paused(reasons, reason, pause) {
+      let key = ((reason === "") ? "game" : reason);
+      if (reasons.includes(key)) {
+          if (pause) {
+              return false;
+          }
+          reasons.splice(reasons.indexOf(key), 1);
+          return true;
+      }
+      if (pause) {
+          reasons.push(key);
+          return true;
+      }
+      return false;
+  }
+  function reuse_music(same, restart, ended) {
+      return (same && !(restart) && !(ended));
+  }
+  function fade_seconds(value) {
+      return Math.max(0.0, Math.min(10.0, value));
+  }
+  function allow_effect(enabled, running, repeated, elapsed_ms, gap_ms) {
+      if ((!(enabled) || !(running))) {
+          return false;
+      }
+      let gap = Math.max(0.0, Math.min(60000.0, gap_ms));
+      return (!(repeated) || (gap === 0) || (elapsed_ms >= gap));
+  }
+  function duration(style, opening) {
+      if ((style === "pop")) {
+          return (opening ? 0.14 : 0.12);
+      }
+      if ((style === "wood")) {
+          return (opening ? 0.16 : 0.13);
+      }
+      if ((style === "chime")) {
+          return (opening ? 0.32 : 0.27);
+      }
+      if ((style === "digital")) {
+          return (opening ? 0.15 : 0.12);
+      }
+      return 0.0;
+  }
+  function length(style, opening, rate) {
+      return Math.ceil((duration(style, opening) * rate));
+  }
+  function synthesize(data, style, opening, rate) {
+      let seconds = duration(style, opening);
+      if (((preset(style) === "") || (rate <= 0) || !((data.length === length(style, opening, rate))))) {
+          return false;
+      }
+      let tau = (Math.PI * 2);
+      let phase = 0.0;
+      let peak = 0.0;
+      let noise = 0.0;
+      let seed = 17.0;
+      let i = 0;
+      while ((i < data.length)) {
+          let t = (i / rate);
+          let p = (t / seconds);
+          let value = 0.0;
+          if ((style === "pop")) {
+              let start = (opening ? 440.0 : 620.0);
+              let finish = (opening ? 820.0 : 290.0);
+              let freq = (finish + ((start - finish) * Math.exp((-(p) * 5))));
+              phase = (phase + ((tau * freq) / rate));
+              value = ((Math.sin(phase) + (0.18 * Math.sin((phase * 2)))) * Math.exp((-(p) * 5.8)));
+          }
+          if ((style === "wood")) {
+              let base_note = (opening ? 780.0 : 570.0);
+              seed = (((seed * 1664525) + 1013904223) % 4294967296.0);
+              noise = (noise + (0.16 * (((seed / 2147483648.0) - 1) - noise)));
+              value = ((((Math.sin(((tau * base_note) * t)) * Math.exp((-(t) / 0.026))) + ((0.5 * Math.sin((((tau * base_note) * 2.71) * t))) * Math.exp((-(t) / 0.014)))) + ((0.2 * Math.sin((((tau * base_note) * 4.13) * t))) * Math.exp((-(t) / 0.008)))) + ((noise * 0.2) * Math.exp((-(t) * 100))));
+          }
+          if ((style === "chime")) {
+              let base_note = (opening ? 880.0 : 740.0);
+              value = ((Math.sin(((tau * base_note) * t)) * Math.exp((-(t) * 15))) + ((0.28 * Math.sin((((tau * base_note) * 2.76) * t))) * Math.exp((-(t) * 24))));
+              let delay = (t - 0.055);
+              let note = (base_note * (opening ? 1.5 : 0.75));
+              if ((delay > 0)) {
+                  value = (value + (((0.7 * Math.sin(((tau * note) * delay))) * Math.exp((-(delay) * 19))) * Math.min(1.0, (delay / 0.004))));
+              }
+          }
+          if ((style === "digital")) {
+              let freq = ((p < 0.38) ? 660.0 : (opening ? 990.0 : 440.0));
+              phase = (phase + ((tau * freq) / rate));
+              value = ((Math.sin(phase) + (0.1 * Math.sin((phase * 3)))) * Math.exp((-(p) * 3)));
+              value = (value * (0.3 + (0.7 * Math.min(1.0, (Math.abs((p - 0.38)) / 0.04)))));
+          }
+          data[i] = (((value * Math.min(1.0, (t / 0.004))) * Math.min(1.0, ((seconds - t) / 0.012))));
+          peak = Math.max(peak, Math.abs(data[i]));
+          i = (i + 1);
+      }
+      if ((peak > 0)) {
+          let j = 0;
+          while ((j < data.length)) {
+              data[j] = ((data[j] * (0.38 / peak)));
+              j = (j + 1);
+          }
+      }
+      return true;
+  }
+  return { preset, policy, effect_rate, effect_gain, volume, level, active, paused, reuse_music, fade_seconds, allow_effect, duration, length, synthesize };
+})();
+// END NcqSoundCore
+  var core = NcqSoundCore, policy = core.policy();
+  var FADE = policy.fade, BACK = policy.resume, HUSH = policy.hush;
+  var MAX_VOICES = policy.voices, GAP = policy.gap_ms, LATE = policy.late_ms, TOUCH = policy.touch_ms;
   var KEY = "ncq:sound:" + folder(); // 웹 공개는 여러 게임이 같은 주소(ncroquis.github.io)라 게임 폴더마다 따로
   var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
 
@@ -140,7 +270,7 @@
       if (v === null) {
         warn("volume:" + value, "음량은 0~1 숫자예요: " + value);
       } else {
-        v = Math.round(v * 1000) / 1000;
+        v = core.volume(v);
         if (v !== p.volume) {
           p.volume = v;
           changed();
@@ -154,7 +284,7 @@
     var c = channel(ch);
     if (!c) return 0;
     var p = read()[c];
-    return p.on ? p.volume * p.volume : 0;
+    return core.level(p.on, p.volume);
   }
 
   function onChange(fn) {
@@ -167,34 +297,19 @@
   }
 
   // ------------------------------------------------------------ 멈춤: 화면이 가려짐·앱이 뒤로 감·이유(광고 등)
-  var reasons = Object.create(null);
+  var reasons = [];
   var away = {page: false, frozen: false, app: false};
 
   function hidden() { return !!d && d.visibilityState === "hidden"; }
 
   function active() {
-    return !hidden() && !away.page && !away.frozen && !away.app && !Object.keys(reasons).length;
+    return core.active(hidden() || away.page || away.frozen || away.app, reasons.length);
   }
+  function reasonOf(r) { return r == null ? "" : String(r); }
+  function pause(reason) { if (core.paused(reasons, reasonOf(reason), true)) react(); }
+  function resume(reason) { if (core.paused(reasons, reasonOf(reason), false)) react(); }
 
-  function reasonOf(r) { return r === undefined || r === null || r === "" ? "game" : String(r); }
 
-  function pause(reason) {
-    var r = reasonOf(reason);
-    if (!reasons[r]) {
-      reasons[r] = true;
-      react();
-    }
-  }
-
-  function resume(reason) {
-    var r = reasonOf(reason);
-    if (reasons[r]) {
-      delete reasons[r];
-      react();
-    }
-  }
-
-  // ------------------------------------------------------------ Web Audio (처음 쓸 때 만들어요)
   var AC = w.AudioContext || w.webkitAudioContext;
   var ctx = null;
   var master = null; // 멈출 때(가려짐·광고) 줄여요
@@ -418,7 +533,7 @@
     if (!arguments.length) return track ? track.src : "";
     try {
       var o = opts && typeof opts === "object" ? opts : {};
-      var fade = num(o.fade, 0, 10, FADE);
+      var fade = core.fade_seconds(num(o.fade, 0, Infinity, FADE));
       if (!src) {
         track = null;
         if (cur) retire(cur, fade);
@@ -428,7 +543,7 @@
       src = String(src);
       var vol = num(o.volume, 0, 2, 1);
       var loop = o.loop !== false;
-      if (cur && cur.src === src && !o.restart && !cur.failed && !cur.el.ended) { // 같은 곡: 그대로 (음량·되풀이만)
+      if (cur && core.reuse_music(cur.src === src, !!o.restart, !!(cur.failed || cur.el.ended))) {
         track = {src: src, volume: vol, loop: loop};
         cur.el.loop = loop;
         if (cur.vol !== vol) {
@@ -615,53 +730,20 @@
 
   // 파일 없이 만드는 짧은 기본음. 한 번 만든 버퍼를 같은 AudioContext에서 다시 써요.
   var popupBuffers = Object.create(null);
-  var popupLengths = {pop: [0.14, 0.12], wood: [0.16, 0.13], chime: [0.32, 0.27], digital: [0.15, 0.12]};
 
   function popupBuffer(c, style, action) {
     var key = style + ":" + action;
     if (own(popupBuffers, key)) return popupBuffers[key];
-    var opening = action === "open";
-    var duration = popupLengths[style][opening ? 0 : 1], rate = c.sampleRate;
-    var buf = c.createBuffer(1, Math.ceil(duration * rate), rate);
-    var data = buf.getChannelData(0), tau = Math.PI * 2, phase = 0, peak = 0, noise = 0, seed = 17;
-    for (var i = 0; i < data.length; i++) {
-      var t = i / rate, p = t / duration, value, base, freq;
-      if (style === "pop") {
-        var start = opening ? 440 : 620, finish = opening ? 820 : 290;
-        freq = finish + (start - finish) * Math.exp(-p * 5);
-        phase += tau * freq / rate;
-        value = (Math.sin(phase) + 0.18 * Math.sin(phase * 2)) * Math.exp(-p * 5.8);
-      } else if (style === "wood") {
-        base = opening ? 780 : 570;
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        noise += 0.16 * (seed / 2147483648 - 1 - noise);
-        value = Math.sin(tau * base * t) * Math.exp(-t / 0.026)
-          + 0.5 * Math.sin(tau * base * 2.71 * t) * Math.exp(-t / 0.014)
-          + 0.2 * Math.sin(tau * base * 4.13 * t) * Math.exp(-t / 0.008)
-          + noise * 0.2 * Math.exp(-t * 100);
-      } else if (style === "chime") {
-        base = opening ? 880 : 740;
-        value = Math.sin(tau * base * t) * Math.exp(-t * 15)
-          + 0.28 * Math.sin(tau * base * 2.76 * t) * Math.exp(-t * 24);
-        var delay = t - 0.055, note = base * (opening ? 1.5 : 0.75);
-        if (delay > 0) value += 0.7 * Math.sin(tau * note * delay) * Math.exp(-delay * 19) * Math.min(1, delay / 0.004);
-      } else {
-        freq = p < 0.38 ? 660 : (opening ? 990 : 440);
-        phase += tau * freq / rate;
-        value = (Math.sin(phase) + 0.1 * Math.sin(phase * 3)) * Math.exp(-p * 3);
-        value *= 0.3 + 0.7 * Math.min(1, Math.abs(p - 0.38) / 0.04);
-      }
-      data[i] = value * Math.min(1, t / 0.004) * Math.min(1, (duration - t) / 0.012);
-      peak = Math.max(peak, Math.abs(data[i]));
-    }
-    if (peak) for (var j = 0; j < data.length; j++) data[j] *= 0.38 / peak;
+    var opening = action === "open", rate = c.sampleRate;
+    var buf = c.createBuffer(1, core.length(style, opening, rate), rate);
+    core.synthesize(buf.getChannelData(0), style, opening, rate);
     popupBuffers[key] = buf;
     return buf;
   }
 
   function popup(action, style, opts) {
     style = style === undefined ? "pop" : style;
-    if ((action !== "open" && action !== "close") || !own(popupLengths, style)) return null;
+    if ((action !== "open" && action !== "close") || !core.preset(style)) return null;
     // 열림·닫힘은 짧은 한 번 소리예요 (파일 효과음의 loop 옵션과 분리).
     return effect(style + ":" + action, Object.assign({}, opts || {}, {loop: false}), {style: style, action: action});
   }
@@ -680,7 +762,7 @@
       if (c.state !== "running" && t - touched > TOUCH && t - made > TOUCH) return null; // 잠겨 있어요 (첫 터치 전)
       var gap = num(o.gap, 0, 60000, GAP);
       var key = (preset ? "popup:" : "file:") + src;
-      if (gap && own(lastAt, key) && t - lastAt[key] < gap) return null;
+      if (!core.allow_effect(read().sfx.on, active(), own(lastAt, key), t - lastAt[key], gap)) return null;
       var b = preset ? {buf: popupBuffer(c, preset.style, preset.action)} : (own(bank, src) ? bank[src] : null);
       if (b && b.failed) return null;
       lastAt[key] = t;
@@ -706,9 +788,9 @@
     var g = ctx.createGain();
     node.buffer = buf;
     node.loop = !!o.loop;
-    var rate = num(o.rate, 0.25, 4, 1);
+    var rate = core.effect_rate(num(o.rate, -Infinity, Infinity, 1));
     if (rate !== 1) node.playbackRate.value = rate;
-    g.gain.value = num(o.volume, 0, 2, 1);
+    g.gain.value = core.effect_gain(num(o.volume, -Infinity, Infinity, 1));
     node.connect(g);
     g.connect(buses.sfx);
     v.node = node;
@@ -746,7 +828,7 @@
       version: VERSION,
       context: ctx ? ctx.state : (none ? "none" : "idle"),
       active: active(),
-      paused: Object.keys(reasons),
+      paused: reasons.slice(),
       hidden: hidden() || away.page || away.frozen || away.app,
       bgm: {on: p.bgm.on, volume: p.bgm.volume, src: track ? track.src : "",
             playing: !!k && !k.el.paused && !k.hush && !k.pending, time: k ? k.el.currentTime : 0},

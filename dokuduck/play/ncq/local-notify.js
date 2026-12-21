@@ -2,6 +2,25 @@
 (function (w) {
   "use strict";
   if (w.NcqLocalNotify) return;
+// BEGIN NcqLocalNotifyCore
+// Generated from tools/ncq_core/local_notify.py by tools/ncq_core/generate.py. Do not edit.
+const NcqLocalNotifyCore = (function () {
+  function valid_id(number) {
+      return ((number >= 1) && (number <= 2147483647) && (Math.floor(number) === number));
+  }
+  function valid(number, at_ms, now_ms, title, body) {
+      return (valid_id(number) && (at_ms > now_ms) && (at_ms <= 8640000000000000) && (title.length > 0) && (body.length > 0));
+  }
+  function should_request(requested, prompt, pending) {
+      return (requested && prompt && !(pending));
+  }
+  function opened(number, ours, dismissed, duplicate) {
+      return (ours && !(dismissed) && !(duplicate) && valid_id(number));
+  }
+  return { valid_id, valid, should_request, opened };
+})();
+// END NcqLocalNotifyCore
+  var core = NcqLocalNotifyCore;
   var cap = w.Capacitor;
   var platform = cap && cap.getPlatform && cap.getPlatform();
   var plugin = w.NCQ && w.NCQ.NCQ_LOCAL_NOTIFY && (platform === "ios" || platform === "android") &&
@@ -9,7 +28,6 @@
   var listeners = new Set(), pending = [];
   var operations = Promise.resolve();
 
-  function validId(id) { return Number.isInteger(id) && id > 0 && id <= 2147483647; }
   function result(status) { return {status: status}; }
   function serialize(action) {
     var next = operations.then(action);
@@ -19,7 +37,7 @@
   async function permission(request) {
     if (!plugin) return "unsupported";
     var state = (await plugin.checkPermissions()).display;
-    if (request && (state === "prompt" || state === "prompt-with-rationale")) {
+    if (core.should_request(request, state === "prompt" || state === "prompt-with-rationale", false)) {
       state = (await plugin.requestPermissions()).display;
     }
     return state;
@@ -29,8 +47,8 @@
     var o = options || {}, id = o.id, title = o.title, body = o.body;
     var time = o.at instanceof Date ? o.at.getTime() : o.at;
     return serialize(async function () {
-      if (!validId(id) || !Number.isFinite(time) || !Number.isFinite(new Date(time).getTime()) ||
-          time <= Date.now() || typeof title !== "string" || !title.trim() || typeof body !== "string" || !body.trim()) {
+      if (typeof id !== "number" || !Number.isFinite(time) || typeof title !== "string" || typeof body !== "string" ||
+          !core.valid(id, time, Date.now(), title.trim(), body.trim())) {
         return result("invalid");
       }
       var state = await permission(false);
@@ -42,7 +60,7 @@
   }
   function cancel(id) {
     if (!plugin) return Promise.resolve(result("unsupported"));
-    if (!validId(id)) return Promise.resolve(result("invalid"));
+    if (typeof id !== "number" || !core.valid_id(id)) return Promise.resolve(result("invalid"));
     return serialize(async function () {
       await plugin.cancel({notifications: [{id: id}]});
       return result("cancelled");
@@ -56,9 +74,9 @@
   }
   if (plugin) {
     Promise.resolve(plugin.addListener("localNotificationActionPerformed", function (action) {
-      if (action.actionId === "dismiss") return;
       var n = action.notification;
-      if (!n || !validId(n.id) || !n.extra || n.extra.ncqLocalNotify !== true) return;
+      if (!n || typeof n.id !== "number" ||
+          !core.opened(n.id, !!n.extra && n.extra.ncqLocalNotify === true, action.actionId === "dismiss", false)) return;
       var event = {id: n.id};
       if (!listeners.size) pending.push(event);
       else listeners.forEach(function (fn) { fn(event); });

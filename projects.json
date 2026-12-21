@@ -154,9 +154,9 @@
     "version": "0.1.0",
     "developer": "wakeup5",
     "category": "카드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.nphokara.tournament",
     "icon": "845335acd651",
-    "stores": "toss",
+    "stores": "googleplay,toss",
     "apple": "",
     "toss_app": "hwasin-matgo",
     "kakaopay": ""

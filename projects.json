@@ -90,6 +90,24 @@
     "kakaopay": ""
   },
   {
+    "codename": "emojicrush",
+    "name": "도쿠덕 사천성",
+    "summary": "같은 도쿠 패를 잇고, 귀여운 이모티콘을 모아 친구에게 보내요.",
+    "pitch": "다양한 표정의 도쿠가 사천성 패 속에 숨어 있어요. 같은 그림을 짝지어 한 판을 완성하고 이모티콘을 모아 보세요. 좋아하는 도쿠를 휴대폰에 저장해 친구에게 마음을 전해요.",
+    "status": "개발 중",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "version": "",
+    "developer": "ncroquis-dev",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "wordpocket",
     "name": "낱말 주머니",
     "summary": "그림과 낱말 카드를 같은 주제로 모아 완성하는 캐주얼 솔리테어",

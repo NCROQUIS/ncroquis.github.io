@@ -22,6 +22,47 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+// core.js
+var NcqBoardCore = /* @__PURE__ */ (function() {
+  function room_id(code) {
+    if (new RegExp("^([0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$").test(code)) {
+      return true;
+    }
+    return false;
+  }
+  function room(code, action) {
+    return "/rooms/" + code + "/" + action;
+  }
+  function friend(code, action) {
+    return "/friend-rooms/" + (!(code === "") ? code : "-") + (!(action === "") ? "/" + action : "");
+  }
+  function topic(game, mode, code) {
+    return "ncq-board:" + game + ":" + mode + ":" + code;
+  }
+  function newer2(turn, version2, previous_turn, previous_version) {
+    return turn > previous_turn || turn === previous_turn && version2 > previous_version;
+  }
+  function refresh(status, code) {
+    return status === 401 && (code === "authFailed" || code === "unauthorized");
+  }
+  function cached(age_ms, seconds) {
+    return age_ms >= 0 && age_ms < seconds * 1e3;
+  }
+  function timeout_ms(is_public) {
+    return is_public ? 3500 : 8e3;
+  }
+  function max_reads() {
+    return 3;
+  }
+  function presence_ms() {
+    return 5e3;
+  }
+  function reconnect_ms(attempt, jitter) {
+    return Math.min(3e4, 1e3 * Math.pow(2, Math.min(5, attempt)) * (1 + jitter * 0.2));
+  }
+  return { room_id, room, friend, topic, newer: newer2, refresh, cached, timeout_ms, max_reads, presence_ms, reconnect_ms };
+})();
+
 // node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js
 var WebSocketFactory = class {
   /**
@@ -4188,7 +4229,7 @@ var RealtimeClient = class {
 };
 
 // realtime.js
-var newer = (a, b) => !b || a.round > b.round || a.round === b.round && a.version > b.version;
+var newer = (a, b) => !b || NcqBoardCore.newer(a.round, a.version, b.round, b.version);
 function watchRoom({
   code,
   initialState,
@@ -4206,7 +4247,7 @@ function watchRoom({
   random = Math.random,
   mode = "room"
 }) {
-  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code) || !["room", "watch"].includes(mode)) {
+  if (!NcqBoardCore.room_id(code) || !["room", "watch"].includes(mode)) {
     throw new TypeError("NcqBoard subscriptions require a room UUID and a room/watch mode");
   }
   let current = initialState, wanted, closed = false, connected = false, writing = false;
@@ -4231,7 +4272,7 @@ function watchRoom({
     loading = (async () => {
       let reads = 0;
       do {
-        if (++reads > 3) throw new Error("NcqBoard snapshot did not catch up");
+        if (++reads > NcqBoardCore.max_reads()) throw new Error("NcqBoard snapshot did not catch up");
         dirty = false;
         const value = await load();
         if (closed || session !== generation) return;
@@ -4278,8 +4319,7 @@ function watchRoom({
   function scheduleReconnect() {
     environment.clearTimeout(retry);
     if (!closed) {
-      const delay = Math.min(3e4, 1e3 * 2 ** Math.min(5, reconnectAttempts++));
-      retry = environment.setTimeout(connect, Math.min(3e4, delay * (1 + random() * 0.2)));
+      retry = environment.setTimeout(connect, NcqBoardCore.reconnect_ms(reconnectAttempts++, random()));
     }
   }
   function renewPresence(session) {
@@ -4318,7 +4358,7 @@ function watchRoom({
       });
       await client.setAuth(bearer);
       if (closed || session !== generation) return;
-      channel = client.channel(`ncq-board:${settings.game}:${mode}:${code}`, { config: { private: true } });
+      channel = client.channel(NcqBoardCore.topic(settings.game, mode, code), { config: { private: true } });
       channel.on("broadcast", { event: "changed" }, (message) => {
         if (!closed && session === generation) changed(message);
       }).subscribe((next) => {
@@ -4329,7 +4369,7 @@ function watchRoom({
           environment.clearTimeout(retry);
           void sync();
           environment.clearInterval(heartbeat);
-          if (presence) heartbeat = environment.setInterval(() => renewPresence(session), 5e3);
+          if (presence) heartbeat = environment.setInterval(() => renewPresence(session), NcqBoardCore.presence_ms());
         } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(next)) {
           connected = false;
           environment.clearInterval(heartbeat);
@@ -4506,7 +4546,7 @@ function create({ apiUrl, getToken, region, profiles }) {
     const startedAt = Date.now();
     if (cooldown !== -1 && previous) {
       const age = startedAt - previous.startedAt;
-      if (previous.ready && age >= 0 && age < cooldown * 1e3) return copy(previous.value);
+      if (previous.ready && NcqBoardCore.cached(age, cooldown)) return copy(previous.value);
       if (previous.pending) return previous.pending.then(copy);
     }
     const entry = { startedAt };
@@ -4569,13 +4609,13 @@ function create({ apiUrl, getToken, region, profiles }) {
     bindIdentity(bearer);
     const load = async () => {
       try {
-        return await send(path, input, bearer, 8e3);
+        return await send(path, input, bearer, NcqBoardCore.timeout_ms(false));
       } catch (error) {
-        if (error.status !== 401 || !["authFailed", "unauthorized"].includes(error.code)) throw error;
+        if (!NcqBoardCore.refresh(error.status, error.code)) throw error;
         clearCache();
         const fresh = await token(true, void 0, expectedPlayer);
         bindIdentity(fresh);
-        return send(path, input, fresh, 8e3);
+        return send(path, input, fresh, NcqBoardCore.timeout_ms(false));
       }
     };
     if (input === void 0) return read(path, bearer, cooldown, load);
@@ -4598,9 +4638,9 @@ function create({ apiUrl, getToken, region, profiles }) {
       expectedPlayer
     );
   }
-  const room = (code, op) => "/rooms/" + encodeURIComponent(code) + "/" + op;
-  const gameRoom = (code) => /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code);
-  const friend = (code, op) => "/friend-rooms/" + (String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "-") + (op ? "/" + op : "");
+  const room = (code, op) => NcqBoardCore.room(encodeURIComponent(code), op);
+  const gameRoom = (code) => NcqBoardCore.room_id(code);
+  const friend = (code, op) => NcqBoardCore.friend(String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12), op || "");
   const profileUpdates = profileSource();
   profileUpdates?.onChange?.((account) => {
     if (account?.profileManaged && account.avatarManaged) {
@@ -4613,20 +4653,20 @@ function create({ apiUrl, getToken, region, profiles }) {
       "/lobby",
       void 0,
       seconds(cooldown),
-      () => send("/lobby", void 0, void 0, 3500)
+      () => send("/lobby", void 0, void 0, NcqBoardCore.timeout_ms(true))
     ),
     spectate: (code, cooldown = -1) => read(
       "/spectate/" + encodeURIComponent(code),
       void 0,
       seconds(cooldown),
-      () => send("/spectate/" + encodeURIComponent(code), void 0, void 0, 3500)
+      () => send("/spectate/" + encodeURIComponent(code), void 0, void 0, NcqBoardCore.timeout_ms(true))
     ),
     // What this game server offers: { runtime, friendRooms?, rematchPriority?, ... }. Public, kept for a minute.
     status: (cooldown = 60) => read(
       "/status",
       void 0,
       seconds(cooldown),
-      () => send("/status", void 0, void 0, 3500)
+      () => send("/status", void 0, void 0, NcqBoardCore.timeout_ms(true))
     ),
     match: (input = {}) => request("/matchmaking", { skipFinished: true, replaceIncompatible: true, ...input }),
     cancel: (ticket) => request("/matchmaking/cancel", { ticket }),

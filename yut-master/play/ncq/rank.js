@@ -2,17 +2,65 @@
 (function (w) {
   "use strict";
   if (!w || w.NcqRank) return;
+// BEGIN NcqRankCore
+// Generated from tools/ncq_core/rank.py by tools/ncq_core/generate.py. Do not edit.
+const NcqRankCore = (function () {
+  function scope(game, environment) {
+      if (new RegExp("^([a-z][a-z0-9-]{0,39})$").test(game)) {
+          return ((environment === "test") || (environment === "prod"));
+      }
+      return false;
+  }
+  function board_id(name) {
+      if (new RegExp("^([a-z][a-z0-9_-]{0,39})$").test(name)) {
+          return true;
+      }
+      return false;
+  }
+  function valid_record(key, score) {
+      if (new RegExp("^([A-Za-z0-9][A-Za-z0-9:_.-]{0,119})$").test(key)) {
+          return ((score >= -(9007199254740991)) && (score <= 9007199254740991) && (Math.floor(score) === score));
+      }
+      return false;
+  }
+  function api_path(game, environment) {
+      return ((("/api/" + game) + "/") + environment);
+  }
+  function board_path(name) {
+      return ("/boards/" + name);
+  }
+  function default_limit() {
+      return 50;
+  }
+  function default_radius() {
+      return 3;
+  }
+  function valid_page(limit, radius) {
+      return ((limit >= 1) && (limit <= 100) && (radius >= 0) && (radius <= 10) && (Math.floor(limit) === limit) && (Math.floor(radius) === radius));
+  }
+  function query(limit, radius) {
+      return ((("?limit=" + limit) + "&nearby=") + radius);
+  }
+  function timeout_ms() {
+      return 10000;
+  }
+  function retry(status, refreshed) {
+      return ((status === 401) && !(refreshed));
+  }
+  return { scope, board_id, valid_record, api_path, board_path, default_limit, default_radius, valid_page, query, timeout_ms, retry };
+})();
+// END NcqRankCore
   function error(code, status) { var e = new Error(code); e.code = code; e.status = status || 0; return e; }
   function create(options) {
     options = options || (w.NCQ || {}).NCQ_RANK;
-    if (!options || typeof options.apiUrl !== "string" || !/^[a-z][a-z0-9-]{0,39}$/.test(options.game || "") ||
-        !/^(test|prod)$/.test(options.environment || "")) throw error("rank_not_configured");
+    if (!options || typeof options.apiUrl !== "string" ||
+        !NcqRankCore.scope(options.game || "", options.environment)) throw error("rank_not_configured");
     var url = new URL(options.apiUrl);
     if (url.username || url.password || url.search || url.hash ||
         (url.protocol !== "https:" && !(url.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)))) {
       throw error("invalid_url");
     }
-    var base = options.apiUrl.replace(/\/$/, "") + "/api/" + options.game + "/" + options.environment;
+    var base = options.apiUrl.replace(/\/$/, "") + NcqRankCore.api_path(options.game, options.environment);
     var projected = "", pending = null;
     function auth() {
       var value = options.auth || w.NcqAuth;
@@ -26,7 +74,7 @@
       return a.getToken({expectedPlayer: player, forceRefresh: !!force}).then(function (token) {
         return same(a, player).then(function () {
           var controller = typeof AbortController === "function" ? new AbortController() : null;
-          var timer = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+          var timer = controller ? setTimeout(function () { controller.abort(); }, NcqRankCore.timeout_ms()) : null;
           var request = w.fetch(base + path, {method: data === undefined ? "GET" : "POST",
             headers: {Authorization: "Bearer " + token, "Content-Type": "application/json"},
             body: data === undefined ? undefined : JSON.stringify(data), credentials: "omit", redirect: "error", cache: "no-store",
@@ -35,7 +83,7 @@
             if (timer) clearTimeout(timer);
             return response.json().then(function (value) {
               return same(a, player).then(function () {
-                if (response.status === 401 && !force) return send(a, player, path, data, true);
+                if (NcqRankCore.retry(response.status, force)) return send(a, player, path, data, true);
                 if (!response.ok) throw error(value.error || "network", response.status);
                 return value;
               });
@@ -68,24 +116,27 @@
       });
     }
     function name(board) {
-      if (typeof board !== "string" || !/^[a-z][a-z0-9_-]{0,39}$/.test(board)) throw error("invalid_board");
-      return "/boards/" + board;
+      if (typeof board !== "string" || !NcqRankCore.board_id(board)) throw error("invalid_board");
+      return NcqRankCore.board_path(board);
     }
     function leaderboard(board, options) {
       options = options || {};
-      return request(name(board) + "?limit=" + encodeURIComponent(options.limit === undefined ? 50 : options.limit) +
-        "&nearby=" + encodeURIComponent(options.nearby === undefined ? 3 : options.nearby));
+      var path = name(board);
+      var limit = options.limit === undefined ? NcqRankCore.default_limit() : options.limit;
+      var radius = options.nearby === undefined ? NcqRankCore.default_radius() : options.nearby;
+      if (!NcqRankCore.valid_page(Number(limit), Number(radius))) return Promise.reject(error("invalid", 400));
+      return request(path + NcqRankCore.query(encodeURIComponent(limit), encodeURIComponent(radius)));
     }
     return Object.freeze({
       boards: function () { return request("/boards"); },
       submit: function (board, record) {
-        if (!record || typeof record.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9:_.-]{0,119}$/.test(record.id) ||
-            !Number.isSafeInteger(record.value)) return Promise.reject(error("invalid"));
+        if (!record || typeof record.id !== "string" || typeof record.value !== "number" ||
+            !NcqRankCore.valid_record(record.id, record.value)) return Promise.reject(error("invalid"));
         return request(name(board) + "/scores", {id: record.id, value: record.value});
       },
       leaderboard: leaderboard,
       mine: function (board) { return leaderboard(board, {limit: 1, nearby: 0}).then(function (data) { return data.you; }); },
-      nearby: function (board, radius) { return leaderboard(board, {limit: 1, nearby: radius === undefined ? 3 : radius})
+      nearby: function (board, radius) { return leaderboard(board, {limit: 1, nearby: radius === undefined ? NcqRankCore.default_radius() : radius})
         .then(function (data) { return data.nearby; }); },
       erase: function () { return request("/erase", {}, true).then(function (data) { projected = ""; return data; }); }
     });

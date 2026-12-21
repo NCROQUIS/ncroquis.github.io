@@ -282,9 +282,9 @@
     "category": "카드",
     "play": "https://play.google.com/store/apps/details?id=com.nphokara.lasvegasgostop",
     "icon": "3484c7d62691",
-    "stores": "googleplay",
+    "stores": "googleplay,toss",
     "apple": "",
-    "toss_app": "",
+    "toss_app": "new-gostop",
     "kakaopay": ""
   },
   {

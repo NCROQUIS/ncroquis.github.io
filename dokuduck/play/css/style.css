@@ -616,3 +616,128 @@ html:not(:lang(en)):not(:lang(ko)) .tool em { max-width: 100%; white-space: norm
 .trophy.timg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .trophy.timg .t-off { filter: grayscale(1) brightness(.92) contrast(.9); opacity: .9; }
 .aw .trophy.timg { width: 64%; aspect-ratio: 100 / 120; height: auto; }
+
+/* ---------- 오리 리그·황금 오리·칭찬 ---------- */
+.home-row { display: flex; gap: 10px; }
+.home-row > .btn.sub { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; padding: 6px 8px; min-height: 64px; font-size: 19px; line-height: 1.15; position: relative; }
+.home-row > .btn.sub > span:not(.ic):not(.tierb) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-row > .btn.sub small { margin: 0; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-row > .btn.sub .ic, .home-row > .btn.sub .tierb { width: 26px; height: 26px; }
+.home-row .dot { position: absolute; top: 6px; right: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid var(--ink); }
+/* 리그 등급 배지: 색 방패 위에 흰 오리 실루엣 */
+.tierb { --t: #D9935A; display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; background: var(--t); border: 2.5px solid var(--ink); border-radius: 46% 46% 50% 50% / 38% 38% 62% 62%; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14); }
+.tierb i { width: 62%; height: 62%; background: #fff; -webkit-mask: var(--duckmask) center / contain no-repeat; mask: var(--duckmask) center / contain no-repeat; }
+.tierb.t1 { --t: #B9C6D3; } .tierb.t2 { --t: #FFC93C; } .tierb.t3 { --t: #6FD7C5; } .tierb.t4 { --t: #88B6FF; } .tierb.t5 { --t: #C58BFF; }
+.tierb.lock { --t: #CFC8BB; }
+.tierb.big { width: 64px; height: 64px; border-width: 3px; }
+/* 황금 알 */
+.gegg { display: inline-block; width: 18px; height: 23px; flex: none; border-radius: 50% 50% 50% 50% / 60% 60% 42% 42%; background: radial-gradient(ellipse at 36% 30%, #FFF6C4 0 16%, #FFD23F 17% 60%, #F0A81C 61%); border: 2.5px solid var(--ink); box-shadow: inset -2px -3px 0 rgba(0, 0, 0, .1); }
+.gegg.fly { position: fixed; left: 0; top: 0; z-index: 60; width: 26px; height: 33px; pointer-events: none; }
+.gold-pill { padding: 3px 12px; gap: 6px; background: #FFF4C8; }
+.gold-pill b { font-size: 18px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.gold-pill.bump { animation: bump .35s; }
+/* 판 위의 황금 오리 */
+.dk.gold .b0, .dk.gold .b1, .dk.gold .hf, .dk.gold .hr { filter: sepia(1) saturate(4.2) hue-rotate(-12deg) brightness(1.05); }
+.dk.gold::after { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 220, 80, .55), rgba(255, 220, 80, 0) 66%); z-index: -1; animation: goldglow 1.6s ease-in-out infinite; }
+@keyframes goldglow { 50% { transform: scale(1.12); opacity: .6; } }
+.gold-demo { display: grid; place-items: center; height: 96px; }
+.gold-demo .dk { position: relative; width: 84px; height: 84px; }
+/* 리그 창 */
+.lg-head { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.lg-head h2 { text-align: left; }
+.lg-left { font-size: 16px !important; color: var(--muted); text-align: left !important; }
+.lg-left b { font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lg-sub { font-size: 16px !important; color: var(--muted); }
+.lg-list { display: flex; flex-direction: column; gap: 6px; max-height: min(46vh, 400px); overflow-y: auto; padding: 2px 4px; overscroll-behavior: contain; }
+.lg-list.rise { max-height: none; overflow: visible; }
+.lg-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #fff; border: 2.5px solid var(--ink); border-radius: var(--wob2); min-height: 46px; }
+.lg-row.top1 { background: #FFF1B8; } .lg-row.top2 { background: #E6EEF8; } .lg-row.top3 { background: #FFE2CC; }
+.lg-row.me { background: #CDF3DD; box-shadow: 0 3px 0 var(--ink); }
+.lg-n { width: 30px; flex: none; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
+.lg-row.top1 .lg-n, .lg-row.top2 .lg-n, .lg-row.top3 .lg-n { border-radius: 50%; height: 30px; line-height: 26px; border: 2.5px solid var(--ink); font-size: 16px; }
+.lg-row.top1 .lg-n { background: #FFC93C; } .lg-row.top2 .lg-n { background: #C9D4E0; } .lg-row.top3 .lg-n { background: #E8A06A; }
+.lg-av { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--c, #FFD84D) var(--duckimg) center 70% / 82% auto no-repeat; }
+.lg-av.look0 { --c: #FFD84D; } .lg-av.look1 { --c: #8FCDF2; } .lg-av.look2 { --c: #F7A8C4; } .lg-av.look3 { --c: #8FDDB5; } .lg-av.look4 { --c: #C3B1F0; } .lg-av.look5 { --c: #FFB98A; } .lg-av.lookme { --c: #4CC2B2; }
+.lg-name { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.lg-pt { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 4px; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 64px; justify-content: flex-end; }
+.lg-pt .gegg { width: 15px; height: 19px; border-width: 2px; }
+.lg-zone { font-size: 14px; text-align: center; padding: 2px 0; color: #2E9A6F; }
+.lg-zone.down { color: var(--red); }
+/* 순위 오름 */
+.rise-gold { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rise-gold .gegg { width: 26px; height: 33px; animation: coinpop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.rise-gold .gegg:nth-child(2) { animation-delay: .08s; } .rise-gold .gegg:nth-child(3) { animation-delay: .16s; }
+.rise-gold b { font-weight: 400; font-size: 20px; margin-left: 4px; }
+@keyframes coinpop { from { transform: scale(0) rotate(-40deg); } }
+.rise-rank { text-align: center; }
+.rise-rank b { display: inline-block; font-weight: 400; font-size: 52px; line-height: 1; color: #2E9A6F; font-variant-numeric: tabular-nums; }
+.rise-rank.pop b { animation: rankpop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes rankpop { 40% { transform: scale(1.3); } }
+.lg-row.climb { animation: climb .9s cubic-bezier(.3, 1.2, .5, 1) .3s both; }
+@keyframes climb { from { transform: translateY(52px); } }
+.rise-line { opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; color: #2E9A6F; font-size: 21px !important; }
+.rise-line.on { opacity: 1; transform: none; }
+/* 결과 칭찬 */
+.ribbon { align-self: center; margin: -4px 0 -6px; padding: 5px 22px; background: var(--orange); color: #fff; border: 3px solid var(--ink); border-radius: 10px; font-size: 22px; transform: rotate(-2deg); box-shadow: 0 3px 0 var(--ink); animation: ribbonin .5s cubic-bezier(.3, 1.5, .5, 1) .15s both; text-align: center; max-width: 100%; }
+@keyframes ribbonin { from { transform: rotate(-2deg) scale(.3); opacity: 0; } }
+.praise { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px 3px 6px; background: #FFF4C8; border: 2.5px solid var(--ink); border-radius: 16px; font-size: 16px; animation: coinpop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+.pchip .ic { width: 20px; height: 20px; }
+.lg-head.col { flex-direction: column; gap: 6px; }
+.lg-head.col h2 { text-align: center; }
+/* 결과 창 칭찬이 들어가도 '다음 레벨'이 첫 화면에 보이게: 띠는 오리 그림 아래에 겹치고, 칩은 작게 */
+.res-top { position: relative; }
+.res-top + .ribbon { margin: -2px 0 -4px; position: relative; z-index: 1; font-size: 19px; padding: 3px 16px; }
+.praise { gap: 5px; margin-top: -4px; }
+.pchip { font-size: 14px; padding: 1px 9px 1px 4px; border-width: 2px; }
+.pchip .ic { width: 17px; height: 17px; }
+.pchip .gegg { width: 14px; height: 18px; border-width: 2px; }
+.sheet:has(.praise) .res-top .hero { height: 100px; }
+.sheet:has(.ribbon) .res-top .hero { height: 84px; }
+/* 상위 N% (실제 유저 기록 표 기준) */
+.toprank { align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 4px 16px 4px 10px; background: #2E9A6F; color: #fff; border: 3px solid var(--ink); border-radius: 18px; font-size: 19px; box-shadow: 0 3px 0 var(--ink); animation: ribbonin .5s cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+.toprank .ic { width: 20px; height: 20px; }
+.toprank.soft { background: #FFF4C8; color: var(--ink); }
+.tier em { position: relative; z-index: 2; margin-top: 10px; padding: 4px 16px; border-radius: 16px; background: rgba(255, 246, 220, .95); color: var(--ink); font-style: normal; font-size: 19px; animation: tierline 1.5s ease both; }
+.sheet:has(.toprank) .stat { padding: 4px 4px; }
+.sheet:has(.toprank) .stat b { font-size: 20px; }
+.sheet p.lines { white-space: pre-line; text-wrap: initial; line-height: 1.45; font-size: clamp(13px, 3.9vw, 17px); letter-spacing: -.3px; }
+/* 오리 칭찬: 판 위쪽 가운데에 잠깐 */
+.fx .cheer { position: absolute; left: 50%; top: 7%; z-index: 5; transform: translateX(-50%); padding: 6px 18px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 var(--ink); font-size: clamp(17px, 5vw, 22px); color: var(--ink); animation: cheerpop 1.45s cubic-bezier(.3, 1.4, .5, 1) both; }
+.fx .cheer.hard { background: #FFD84D; }
+@keyframes cheerpop { 0% { transform: translateX(-50%) scale(.4); opacity: 0; } 14% { transform: translateX(-50%) scale(1.08); opacity: 1; } 22%, 80% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) translateY(-10px); opacity: 0; } }
+.hearts-row .badge { flex: none; white-space: nowrap; }
+.hearts-row .gold-pill { flex: none; padding: 3px 9px; }
+/* 칭찬 카드 (결과 전, Line Tangle '한 번에 클리어!' 참고) */
+.cele { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 0 14px; background: rgba(255, 251, 240, .55); cursor: pointer; }
+.cele.in { animation: celebg .25s ease both; }
+.cele.out { animation: celebg .25s ease reverse both; }
+@keyframes celebg { from { opacity: 0; } }
+.pcard { position: relative; display: flex; align-items: stretch; width: min(100%, 420px); background: var(--paper); border: 3px solid var(--ink); border-radius: 22px 28px 24px 30px / 28px 22px 30px 24px; box-shadow: 0 6px 0 var(--ink); overflow: hidden; }
+.cele.in .pcard { animation: pcardin .55s cubic-bezier(.25, 1.35, .45, 1) both; }
+.cele.out .pcard { animation: pcardout .26s ease-in both; }
+@keyframes pcardin { from { transform: translateX(110vw) rotate(4deg); } }
+@keyframes pcardout { to { transform: translateX(-110vw) rotate(-4deg); } }
+.pc-face { flex: none; width: 30%; display: grid; place-items: center; background: #FFE9A8; border-right: 3px solid var(--ink); padding: 8px 4px; }
+.pc-face img { width: 100%; max-width: 110px; animation: hop .9s ease-in-out .5s 2; }
+.pc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pc-title { display: block; padding: 10px 12px 8px; background: var(--orange); color: #fff; font-weight: 400; font-size: clamp(22px, 6.4vw, 28px); line-height: 1.15; text-align: center; border-bottom: 3px solid var(--ink); }
+.pc-body { margin: 0; padding: 10px 10px 2px; font-family: var(--f-note); font-size: 19px; text-align: center; color: #2E9A6F; text-wrap: balance; }
+.pc-extra { margin: 0; padding: 6px 8px 10px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 16px; }
+.pc-extra span { display: inline-flex; align-items: center; gap: 4px; }
+.pc-extra .ic { width: 20px; height: 20px; }
+.pc-extra .gegg { width: 15px; height: 19px; border-width: 2px; }
+.pc-main > :last-child { margin-bottom: auto; }
+/* HARD 시작 목표 띠 */
+.fx .goalban { position: absolute; left: 50%; top: 30%; z-index: 5; width: 88%; transform: translateX(-50%); padding: 12px 14px; background: #8A5CC9; color: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); font-size: clamp(16px, 4.6vw, 20px); text-align: center; text-wrap: balance; animation: goalban 2.6s ease both; pointer-events: none; }
+@keyframes goalban { 0% { opacity: 0; transform: translateX(-50%) translateY(10px); } 10%, 82% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
+.fx .goalban, .pc-body, .pc-title, .fx .cheer, .sheet p.lines { word-break: keep-all; overflow-wrap: anywhere; }
+.fx .goalban b { font-weight: 400; color: #FFE36B; }
+.fx .goalban .nw { white-space: nowrap; }
+/* 칭찬 카드 배지 */
+.pc-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 8px 10px; }
+.pbadge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 5px; background: #FFF4C8; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 2px 0 var(--ink); font-size: 15px; white-space: nowrap; animation: badgein .4s cubic-bezier(.3, 1.7, .5, 1) both; }
+.pbadge .ic { width: 18px; height: 18px; }
+.pbadge .gegg { width: 13px; height: 17px; border-width: 2px; }
+@keyframes badgein { from { transform: scale(0) rotate(-12deg); opacity: 0; } }
+.pc-body { font-size: 21px !important; padding-bottom: 0 !important; }

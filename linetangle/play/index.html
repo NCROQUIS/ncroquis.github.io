@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ko">
-<head><script src="ncq-build-info.js?b=258b258ff214802c"></script>
+<head><script src="ncq-build-info.js?b=396e268f83b904e6"></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
 <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script>
 <meta name="ncq-own-title" content="true">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="gold.png">
-<title>라인 탱글</title>
+<title>String art : Line tangle</title>
 <script src="ncq/safe.js"></script>
 <script src="ncq/runtime.js"></script>
 <script src="ncq/display.js"></script>
@@ -32,12 +32,12 @@ canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{po
 #languages{color:#204c3b;max-height:78dvh;width:min(92%,390px);border:0;border-radius:24px;padding:18px;background:#fffcf3;text-align:center}#languages::backdrop{background:#10281db3}
 #languages div{display:grid;grid-template-columns:1fr 1fr;gap:7px}#languages button{font:600 15px system-ui;color:inherit;border-radius:16px;border:0;background:#e4f3da;min-height:44px}#languages button.active,#languages button:last-child{background:#249975;color:white}
 </style></head>
-<body><main id="game-frame" data-ncq-no-main><canvas id="game" tabindex="0" aria-label="라인 탱글"></canvas>
-<div id="load" role="status"><b>라인 탱글</b><progress value="0" max="1"></progress><small>퍼즐을 준비하고 있어요</small><small data-ncq-version></small></div></main>
-<script src="progress.js?v=4aa43c2e9062" data-rules="balance.json"></script>
+<body><main id="game-frame" data-ncq-no-main><canvas id="game" tabindex="0" aria-label="String art : Line tangle"></canvas>
+<div id="load" role="status"><b>String art : Line tangle</b><progress value="0" max="1"></progress><small>퍼즐을 준비하고 있어요</small><small data-ncq-version></small></div></main>
+<script src="progress.js?v=860d56d1ee16" data-rules="balance.json"></script>
 <dialog id="languages"><div></div></dialog>
-<script src="words.js?v=7fd356fd27b7"></script><script type="module" src="ncq/lang.js"></script>
-<script type="module" src="common.js?v=46dcc0167cab"></script>
+<script src="words.js?v=28d6ded6aa84"></script><script type="module" src="ncq/lang.js"></script>
+<script type="module" src="common.js?v=ff2ec00bc742"></script>
 <script src="ads.js?v=a880df91b061"></script>
 <script>window.lineSurveyAction = function(mode) {
   var _a, _b, _c, _d;
@@ -52,22 +52,23 @@ canvas{width:100%;height:100%;display:block;outline:0;touch-action:none}#load{po
 };
 const screenCanvas = document.getElementById("game"), mask = document.getElementById("load");
 function failed(e) {
-  var _a;
+  var _a, _b;
+  (_a = window.LTAnalytics) == null ? void 0 : _a.ui("loading_failed");
   console.error(e);
-  mask.querySelector("small").textContent = ((_a = window.NcqLang) == null ? void 0 : _a.lang) === "en" || !window.NcqLang && navigator.language.startsWith("en") ? "Could not load the game. Please refresh." : "게임을 불러오지 못했습니다. 새로고침해 주세요.";
+  mask.querySelector("small").textContent = ((_b = window.NcqLang) == null ? void 0 : _b.lang) === "en" || !window.NcqLang && navigator.language.startsWith("en") ? "Could not load the game. Please refresh." : "게임을 불러오지 못했습니다. 새로고침해 주세요.";
   mask.querySelector("progress").hidden = true;
 }
 </script>
-<script src="player/Line.loader.js?v=1110cec08e12" onerror="failed(event)"></script>
+<script src="player/Line.loader.js?v=bd86ecbfe15d" onerror="failed(event)"></script>
 <script>if (typeof createUnityInstance === "function") Promise.all([window.LTReady, new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }))]).then(() => {
   var _a;
   return createUnityInstance(screenCanvas, {
-    dataUrl: "player/Line.data.unityweb?v=070e5d1392d7",
-    frameworkUrl: "player/Line.framework.js.unityweb?v=81fe111a534a",
-    codeUrl: "player/Line.wasm.unityweb?v=15e83da8850e",
+    dataUrl: "player/Line.data.unityweb?v=99e9d0bc0add",
+    frameworkUrl: "player/Line.framework.js.unityweb?v=b1b02f3d3d86",
+    codeUrl: "player/Line.wasm.unityweb?v=1cc83a936eff",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "NCROQUIS",
-    productName: "Line Tangle",
+    productName: "String art : Line tangle",
     productVersion: ((_a = window.NcqBuild) == null ? void 0 : _a.info().version) || "dev",
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
   }, (p) => mask.querySelector("progress").value = p);

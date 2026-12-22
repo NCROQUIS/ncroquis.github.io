@@ -101,7 +101,9 @@ function glide(v, pitch) {
   return 1;
 }
 function languages() {
+  var _a2;
   if (!NcqSettings.open()) return;
+  (_a2 = window.LTAnalytics) == null ? void 0 : _a2.ui("languages");
   const list = menu.querySelector("div");
   list.replaceChildren();
   for (const item of NcqSettings.languages()) {
@@ -109,7 +111,11 @@ function languages() {
     button.textContent = item.back ? "×" : item.name;
     if (item.current) button.className = "active";
     button.onclick = () => {
-      if (item.code) NcqSettings.select(item.code);
+      var _a3;
+      if (item.code) {
+        NcqSettings.select(item.code);
+        (_a3 = window.LTAnalytics) == null ? void 0 : _a3.ui("language_selected");
+      }
       menu.close();
     };
     list.append(button);
@@ -117,7 +123,9 @@ function languages() {
   NcqPopup.open(menu);
 }
 menu.addEventListener("close", () => {
+  var _a2;
   NcqSettings.close();
+  (_a2 = window.LTAnalytics) == null ? void 0 : _a2.ui("language_closed");
   document.getElementById("game").focus();
 });
 window.ncqBack = () => {
@@ -152,11 +160,13 @@ window.LTCommon = {
     return k;
   },
   call(op, v, t) {
-    var _a2;
+    var _a2, _b2, _c;
     if (op.startsWith("fx/")) {
       const name = op.slice(3);
+      const combo = name.startsWith("Combo");
+      if (combo) (_a2 = voice == null ? void 0 : voice.stop) == null ? void 0 : _a2.call(voice);
       const h = NcqSound.sfx(audio(name), { volume: v, gap: 0 });
-      if (name.startsWith("Combo")) voice = h;
+      if (combo) voice = h;
       return 1;
     }
     switch (op) {
@@ -174,6 +184,7 @@ window.LTCommon = {
         return 1;
       case "saved":
         NcqToast.show(tr("진행 상황을 저장했어요"), 1.4);
+        (_b2 = window.LTAnalytics) == null ? void 0 : _b2.ui("saved");
         return 1;
       case "settings":
         muted = !(v & 1);
@@ -195,7 +206,7 @@ window.LTCommon = {
         NcqDevice.vibrate("success");
         return 1;
       case "stopVoice":
-        (_a2 = voice == null ? void 0 : voice.stop) == null ? void 0 : _a2.call(voice);
+        (_c = voice == null ? void 0 : voice.stop) == null ? void 0 : _c.call(voice);
         voice = null;
         return 1;
       case "glide":

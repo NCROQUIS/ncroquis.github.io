@@ -22,6 +22,7 @@ window.LTWords = (() => {
   return Object.fromEntries(Object.entries(rows).map(([locale, text]) => {
     const values = text.split("|");
     if (values.length !== keys.length) throw Error(locale);
+    values[0] = "String art : Line tangle";
     return [locale, Object.fromEntries(keys.map((k, i) => [k, values[i]]))];
   }));
 })();

@@ -118,7 +118,7 @@ p+p{margin-top:.6em}
 #resetData{width:100%;min-height:2.6em;gap:.45em;margin:.6em 0;padding:.4em;border:2px solid #b84c48;border-radius:.9em;background:#ffe7df;color:#932f31}
 #resetData svg{width:1.15em;height:1.15em;flex:none}
 #resetError{color:#932f31}
-#resetDialog .action{white-space:normal;min-height:2.8em;overflow-wrap:anywhere}
+#resetDialog .action,#legacyStage .action{white-space:normal;min-height:2.8em;overflow-wrap:anywhere}
 #confirmReset:disabled{opacity:.55}
 select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:66%;padding:.24em}
 #app-version{font-size:.72em;opacity:.7;margin:1em auto}

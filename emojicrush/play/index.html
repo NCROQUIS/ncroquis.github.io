@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=c03cad46a742cc57-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=fd9d7d774bddcdcc-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -96,7 +96,12 @@
       <label><span data-i18n="language"></span><select id="language"></select></label>
       <label><span data-i18n="sound"></span><input type="checkbox" id="audio"></label>
       <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
-      
+      <button id="resetData" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>
+        </svg>
+        <span data-i18n="resetData"></span>
+      </button>
       <button hidden id="feedback" data-i18n="feedback"></button>
       <button hidden id="survey" data-i18n="survey"></button>
       <div data-ncq-auth hidden></div>
@@ -105,7 +110,25 @@
     </div>
     <button class="action yellow ok" data-ncq-main="settings" data-i18n="ok"></button>
   </dialog>
-  
+  <dialog id="legacyStage" aria-labelledby="legacyTitle" aria-describedby="legacyQuestion">
+    <div class="top"><h2 id="legacyTitle" data-i18n="oldStage"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
+    <div class="scroll"><p id="legacyQuestion" data-i18n="newRules"></p></div>
+    <div class="row">
+      <button class="action" id="keepStage" data-ncq-main="keep-stage" autofocus data-i18n="resume"></button>
+      <button class="action yellow" id="restartStage" data-ncq-main="restart-stage" data-i18n="retry"></button>
+    </div>
+  </dialog>
+  <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetWarning">
+    <div class="top"><h2 id="resetTitle" data-i18n="resetData"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
+    <div class="scroll">
+      <p id="resetWarning" data-i18n="resetWarning"></p>
+      <p id="resetError" role="alert" hidden data-i18n="resetError"></p>
+    </div>
+    <div class="row">
+      <button class="action ok" id="cancelReset" data-ncq-main="cancel-reset" autofocus data-i18n="cancel"></button>
+      <button class="action pink" id="confirmReset" data-ncq-main="reset" data-i18n="resetConfirm"></button>
+    </div>
+  </dialog>
   <dialog id="collection" aria-labelledby="collectionTitle">
     <div class="top"><h2 id="collectionTitle" data-i18n="album"></h2><span id="amount"></span><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div id="views">

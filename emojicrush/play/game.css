@@ -149,6 +149,8 @@ select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:
 @media(max-height:530px){
   dialog{width:min(560px,calc(100% - var(--ncq-left) - var(--ncq-right) - 20px));gap:.38em;padding:.65em}
   dialog .action{min-height:2.1em}
+  #prefs .preferences,#prefs .soundOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13em,100%),1fr));column-gap:1.5em}
+  #prefs .soundOptions{grid-column:1/-1;order:1}
   #sticker[open]:not(.settlement){display:grid;grid-template-columns:30% 1fr}
   #sticker .top{grid-column:1/-1}
   #stickerArt{grid-row:2/6}

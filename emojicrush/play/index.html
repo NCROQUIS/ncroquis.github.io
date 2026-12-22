@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=766f4f7e6b1431df-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=8bb0b23c949882c7-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -93,9 +93,14 @@
   <dialog id="prefs" data-ncq-settings aria-labelledby="prefsTitle">
     <div class="top"><h2 id="prefsTitle" data-i18n="settings"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
-      <label><span data-i18n="language"></span><select id="language"></select></label>
-      <label><span data-i18n="sound"></span><input type="checkbox" id="audio"></label>
-      <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
+      <div class="preferences">
+        <label><span data-i18n="language"></span><select id="language"></select></label>
+        <div class="soundOptions">
+          <label><span data-i18n="music"></span><input type="checkbox" id="music"></label>
+          <label><span data-i18n="sound"></span><input type="checkbox" id="audio"></label>
+        </div>
+        <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
+      </div>
       <button id="resetData" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>
@@ -206,6 +211,7 @@
   <script src="ncq/save.js"></script>
   <script src="ncq/sound.js"></script>
   <script src="ncq/device.js"></script>
+  <script src="ncq/settings.js"></script>
   <script src="ncq/popup.js"></script>
   <script src="ncq/toast.js"></script>
   <script src="ncq/account.js"></script>

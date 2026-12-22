@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=c1487507c580161d-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=c03cad46a742cc57-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -11,7 +11,7 @@
   <script src="ncq/viewport.js"></script>
   <script src="ncq/build.js"></script>
   <meta name="theme-color" content="#88e4ff">
-  <title>Doku Connect</title>
+  <title>Doku Emoji Link</title>
   <link rel="icon" href="assets/stickers/doku-0.png">
   <link rel="stylesheet" href="game.css">
 </head>
@@ -23,13 +23,19 @@
         <h1><img src="assets/doku/duck_joy.webp" alt=""><span id="brand"></span></h1>
         <button class="round" id="settings" data-i18n-attr="aria-label:settings"><img src="assets/doku/ic_gear.webp" alt=""></button>
       </header>
+      <div id="journey">
+        <button id="trip"><img id="tripIcon" alt=""><span id="tripName"></span></button>
+        <span id="difficulty"><span id="tierLabel"></span></span>
+        <button id="wallet" data-i18n-attr="aria-label:shop"><i class="coin"></i><span id="coins"></span><b>+</b></button>
+      </div>
       <div id="status">
         <span id="level"></span>
+        <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
         <div id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
           <div id="progress"></div>
           <span id="count"></span>
         </div>
-        <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""></button>
+        <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""><small id="stamps"></small></button>
       </div>
       <section id="board" data-i18n-attr="aria-label:pairs">
         <div id="grid"></div>
@@ -37,20 +43,50 @@
           <polyline class="rim"></polyline><polyline class="beam"></polyline>
         </svg>
         <div id="bursts" aria-hidden="true"></div>
+        <div id="impact" aria-hidden="true"></div>
       </section>
       <nav>
-        <button id="hint" class="action yellow"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span></button>
-        <button id="mix" class="action blue"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span></button>
-        <button id="album" class="action pink"><img src="assets/book.svg" alt=""><span data-i18n="album"></span><small id="owned"></small></button>
+        <button id="hint" class="action"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
+        <button id="mix" class="action"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><small id="mixCount"></small></button>
+        <button id="album" class="action"><img id="bookIcon" src="assets/book.svg" alt=""><span data-i18n="album"></span><small id="owned"></small></button>
       </nav>
     </div>
+    <div id="paused" hidden>
+      <button class="action yellow" id="reopen" data-ncq-main="resume" data-i18n="resume"></button>
+      <button class="action" id="replay" data-ncq-main="replay" data-i18n="retry"></button>
+    </div>
   </main>
+  <dialog id="failure" aria-labelledby="failTitle">
+    <div class="top">
+      <img src="assets/doku/duck_sad.webp" alt="">
+      <h2 id="failTitle" data-i18n="fail"></h2>
+      <button class="close" data-i18n-attr="aria-label:close">×</button>
+    </div>
+    <div id="rescues">
+      <button class="action yellow" data-rescue="hints" data-ncq-main="rescue-hint">
+        <span><img src="assets/doku/ic_bulb.webp" alt=""><span class="kind"></span></span><span class="cost"></span>
+      </button>
+      <button class="action blue" data-rescue="mixes" data-ncq-main="rescue-shuffle">
+        <span><img src="assets/shuffle.svg" alt=""><span class="kind"></span></span><span class="cost"></span>
+      </button>
+    </div>
+    <button class="action" id="retry" data-ncq-main="retry" data-i18n="retry"></button>
+  </dialog>
+  <dialog id="choice" aria-labelledby="question">
+    <h2 id="question" aria-live="polite"></h2>
+    <div class="row">
+      <button class="action ok" data-i18n="cancel" data-ncq-main="cancel-choice"></button>
+      <button class="action yellow" id="accept" data-ncq-main="accept-choice"></button>
+    </div>
+  </dialog>
   <dialog id="guide" aria-labelledby="helpTitle">
     <div class="top"><h2 id="helpTitle" data-i18n="help"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
       <div class="demo"><img src="assets/stickers/doku-0.png" alt=""><img src="assets/stickers/bunny-2.png" alt=""><img src="assets/stickers/doku-0.png" alt=""></div>
       <p data-i18n="rule"></p>
+      <p data-i18n="heartRule"></p>
       <p data-i18n="earn"></p>
+      <p data-i18n="tips"></p>
     </div>
     <button class="action yellow ok" data-ncq-main="guide" data-i18n="play"></button>
   </dialog>
@@ -60,6 +96,7 @@
       <label><span data-i18n="language"></span><select id="language"></select></label>
       <label><span data-i18n="sound"></span><input type="checkbox" id="audio"></label>
       <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
+      
       <button hidden id="feedback" data-i18n="feedback"></button>
       <button hidden id="survey" data-i18n="survey"></button>
       <div data-ncq-auth hidden></div>
@@ -68,17 +105,44 @@
     </div>
     <button class="action yellow ok" data-ncq-main="settings" data-i18n="ok"></button>
   </dialog>
+  
   <dialog id="collection" aria-labelledby="collectionTitle">
     <div class="top"><h2 id="collectionTitle" data-i18n="album"></h2><span id="amount"></span><button class="close" data-i18n-attr="aria-label:close">×</button></div>
-    <div id="pages" class="scroll"></div>
+    <div id="views">
+      <button data-view="trips" data-i18n="themes"></button>
+      <button data-view="animals" data-i18n="animals"></button>
+      <button data-view="faces" data-i18n="faces"></button>
+    </div>
+    <div id="shelf" class="scroll">
+      <div id="filters"></div>
+      <div id="bookHeader"><span id="groupName"></span><button id="equip" hidden></button></div>
+      <div id="pages"></div>
+    </div>
     <p id="caption"></p>
     <button class="action yellow ok" data-ncq-main="collection" data-i18n="play"></button>
+  </dialog>
+  <dialog id="shop" aria-labelledby="shopTitle">
+    <div class="top"><h2 id="shopTitle" data-i18n="shop"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
+    <div class="scroll">
+      <div id="funds"><i class="coin"></i><span id="balance"></span><button id="packs" data-i18n="getCoins"></button></div>
+      <div id="products">
+        <button data-item="hints"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small></small></button>
+        <button data-item="mixes"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><small></small></button>
+      </div>
+      <p id="stock"></p><p id="shopNote" role="status"></p>
+    </div>
+    <div class="row">
+      <button class="action ok" data-ncq-main="shop-close" data-i18n="close"></button>
+      <button class="action yellow" id="buy" data-ncq-main="buy"></button>
+    </div>
   </dialog>
   <dialog id="sticker" aria-labelledby="stickerTitle">
     <div class="top"><h2 id="stickerTitle"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div id="stickerArt" data-ncq-selectable><img id="preview" alt=""></div>
     <p id="award" hidden></p>
+    <div id="payout" hidden><i class="coin"></i><span id="gain"></span><span id="bonus"></span></div>
     <p id="notice" aria-live="polite"></p>
+    <button class="action pink" id="choose" hidden></button>
     <div class="row">
       <a class="action blue" id="save" data-i18n="save" download></a>
       <button class="action pink" id="share" data-i18n="share" hidden></button>

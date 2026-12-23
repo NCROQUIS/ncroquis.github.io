@@ -10,16 +10,21 @@ button,a,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:man
 button,a{display:flex;align-items:center;justify-content:center;border:0;background:none;text-decoration:none;padding:0;transition:translate .13s,scale .13s}
 button:active,a:active{translate:0 .03em;scale:.94}
 img{display:block;pointer-events:none;-webkit-user-drag:none}
-#safe{position:absolute;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);display:grid;place-items:center}
+#playArea{position:absolute;inset:var(--ncq-top) var(--ncq-right) var(--ncq-bottom) var(--ncq-left);container-type:size}
+#safe{position:absolute;inset:0;margin:auto;display:grid;place-items:center;
+  width:min(100%,100cqh * var(--fit-width));height:min(100%,100cqw * var(--fit-height));
+  box-shadow:0 0 0 200vmax var(--letterbox)}
 #game{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;position:absolute;width:100em;height:100%;visibility:hidden;color:#3f5b60;--outline:#507e812e}
 #game.ready{visibility:visible}
-header,nav,#status{display:flex;width:98%;align-items:center;justify-content:space-between;flex:none}
-header{height:17em}
+/* The board occupies 94.4% of the portrait design width. Use that full width as the HUD scale. */
+#hud{width:100%;flex:none;font-size:calc(1em / .944);color:#254962}
+header,nav,#statusRow{display:flex;align-items:center;justify-content:space-between;flex:none}
+header{height:14em;gap:1.8em;margin-bottom:2em}
 :where(dialog,#paused,#rise) .action,.close{--accent:#fffdf2;--edge:#edcca7;position:relative;background:var(--accent);border:3px solid var(--ink);box-shadow:inset 0 -4px var(--edge),inset 0 3px #ffffff99,0 3px #46231d33}
-.round{position:relative;width:11.8em;height:11.8em;border:1px solid transparent;border-radius:50%;padding-bottom:.8em}
-#help{flex:none;position:relative;width:10.5em;height:11em}
-#help::after{content:"?";position:absolute;right:-.16em;bottom:.08em;background:#fffbe6;border:1px solid #967451;border-radius:50%;font-size:3.3em;line-height:1.04;width:1.1em}
-#trophy{position:relative;flex:none;width:21.6em;height:9.7em;border:1px solid #d99821;border-radius:5em;background:#fff9e5;box-shadow:0 .55em #d98723;color:#92460f}
+header button{position:relative;isolation:isolate;flex:none;height:13em;color:#8a410e}
+header button::before{content:"";position:absolute;inset:.9em;z-index:-1;border-radius:9em;background:#fff;border:.3em solid #aed3d6;box-shadow:0 .7em #94c7c7}
+#trophy{gap:1.3em;padding:0 3em 0 1.5em;margin-right:auto}
+#trophy::before{inset:1.2em 0;background:#fff9e5;border-color:#e2a638;box-shadow:inset 0 .6em #fffef5,0 .64em #da8625}
 /* Six square cells in the same order as divisions in league.js. */
 .leagueCup{display:block;flex:none;width:1.42em;height:1.42em;object-fit:cover;object-position:var(--cup-position,0%) center}
 [data-division="1"]{--cup-position:20%}
@@ -27,24 +32,38 @@ header{height:17em}
 [data-division="3"]{--cup-position:60%}
 [data-division="4"]{--cup-position:80%}
 [data-division="5"]{--cup-position:100%}
-#trophy .leagueCup{width:10em;height:10em;transform:rotate(-7deg)}
-#trophy #leagueLock{width:5em;height:6em;transform:none;margin-left:1em}
-#place{font-size:4.45em;display:flex;justify-content:center;width:2.35em;white-space:nowrap;line-height:1}
+#trophy .leagueCup{width:9em;height:9em;transform:rotate(-7deg)}
+#leagueLock{width:5em;height:6em}
+#place{font-size:5.7em;min-width:2.1em;text-align:center;white-space:nowrap;letter-spacing:-.035em;line-height:1}
+#place:lang(zh){font-size:3.9em}
 #place:empty{display:none}
-#settings img{width:69%;height:69%;object-fit:contain;opacity:.72}
-h1{margin:0;display:flex;align-items:center;justify-content:center;width:48%;height:100%;font:inherit}
-h1 img{width:100%;height:100%;object-fit:contain;transform:rotate(-11deg);transform-origin:bottom;filter:saturate(.8)}
-#brand{display:flex;flex:none;align-items:center;justify-content:center;gap:.95em;padding-top:.55em;white-space:nowrap;width:max-content}
-#brand span{font-size:5.25em;line-height:1;letter-spacing:-.045em;color:#286b73}
-#brand span:first-child{color:#30776e}
-#status{width:94%;height:10.8em;gap:2.4em;isolation:isolate;position:relative}
-#level{display:flex;align-items:center;color:#345b62;line-height:1;font-size:4.95em;white-space:nowrap}
-#levelText{transform-origin:left center}
-#track{flex:1;position:relative;display:grid;place-items:center;background:#ffffffc4;height:7.5em;border:1px solid var(--outline);border-radius:6em;margin-right:6em;overflow:hidden}
-#progress{height:100%;width:0;position:absolute;left:0;background:#95d7bd;transition:width .23s}
-#count{position:relative;font-size:4.8em;line-height:1;color:#264e4c;letter-spacing:.015em}
-#prize{position:absolute;width:14em;height:14em;right:-1em;transform-origin:bottom center}
-#prize img{width:100%;height:100%;scale:.84;filter:saturate(.8)}
+#settings{width:13em}
+#settings img{width:7.5em;height:7.5em;object-fit:contain}
+#status{height:11em;background:white;border-radius:4em;box-shadow:0 .6em #b2dedb}
+#statusRow{position:relative;height:100%;gap:3.2em;padding:0 2.9em}
+#level{display:flex;align-items:center;max-width:30%;line-height:1;font-size:5.8em;letter-spacing:-.03em;white-space:nowrap}
+#levelText{flex:none;transform-origin:left center}
+#track{flex:1;position:relative;display:grid;place-items:center;background:#e0f2ef;height:5.6em;box-shadow:inset 0 .4em .85em #80b6b660;border-radius:7em;margin-right:6.1em;overflow:hidden}
+#progress{height:100%;width:0;position:absolute;left:0;border-radius:inherit;background:linear-gradient(#82f4d6,#4adbb0);transition:width .23s}
+#progress::before{content:"";position:absolute;inset:9% .85em auto;height:20%;border-radius:4em;background:#ffffff7a}
+#count{position:relative;font-size:4.5em;line-height:1;letter-spacing:.01em;white-space:nowrap}
+.timed #statusRow{gap:1.8em;padding-inline:2.45em}
+.timed #level{min-width:0;max-width:23%}
+.timed #hearts{gap:.12em}
+.timed #count{font-size:4.15em}
+.timed #track{min-width:18em;margin-right:8em}
+#timer{display:flex;position:relative;flex:none;align-items:center;height:8.1em;gap:.8em;padding:0 1.65em 0 .85em;color:#734012;background:#fff6d6;border-radius:4.4em;box-shadow:inset 0 -.4em #ffe2a2}
+#timer img{width:6.7em;height:6.7em}
+#timeLeft{font-variant-numeric:tabular-nums;letter-spacing:-.025em;line-height:1;text-align:center;white-space:nowrap;min-width:2.1em}
+#timer[data-state=warning]{color:#b74a08;background:#ffebc5;box-shadow:inset 0 -.4em #ffc678}
+#timer[data-state=urgent]{color:#b3232e;background:#ffe0de;box-shadow:inset 0 -.4em #ffb5ae}
+#timer.running[data-state=urgent] img{animation:ringClock 1s infinite}
+#timer.running[data-state=urgent] #timeLeft{animation:beatClock 1s infinite}
+@keyframes ringClock{0%,24%,100%{rotate:0deg}6%,18%{rotate:11deg}12%{rotate:-11deg}}
+@keyframes beatClock{0%,40%,100%{scale:1}12%{scale:1.08}}
+#timeGain{position:absolute;z-index:5;left:50%;top:98%;transform:translateX(-50%);white-space:nowrap;font-size:4.7em;line-height:1.2;color:#fff;background:#13826a;border-radius:1em;box-shadow:0 .06em .14em #22544b44;border:.09em solid #fff;padding:.04em .45em;pointer-events:none}
+#prize{position:absolute;width:12.5em;height:13em;right:.55em;transform-origin:bottom center}
+#prize img{width:10.1em;height:10.1em;margin-bottom:1.2em}
 /* Keep the grid and connector coordinates aligned with position() in game.js. */
 #board{position:relative;display:grid;grid-template-columns:100%;align-content:center;flex:none;width:100%;background:var(--felt) padding-box;border:.91em solid transparent;border-radius:5.5em;padding:2.25em;margin:1.2em 0 2.5em;touch-action:none}
 @supports (color:color-mix(in srgb,black,white)){
@@ -61,8 +80,8 @@ h1 img{width:100%;height:100%;object-fit:contain;transform:rotate(-11deg);transf
 .goldPoint{display:block;flex:none;background:center/contain no-repeat url(assets/gold-point.svg);width:1em;height:1em;pointer-events:none}
 .tile.gold::before{background-image:url(assets/gold-tile.svg)}
 .tile.gold img{width:76%;left:12%;top:8%;height:71%}
-#roundStars{display:flex;align-items:center;gap:.28em}
-#roundStars .goldPoint{font-size:8.7em}
+#roundStars{display:flex;align-items:center;gap:.55em;margin-left:1em;padding-left:2.3em;border-left:1px solid #eed096}
+#roundStars .goldPoint{font-size:6.5em}
 #roundStars .goldPoint:not(.filled){background-image:url(assets/gold-slot.svg)}
 @media (hover:hover){.tile:hover{translate:0 -.35em}.action:hover,.round:hover,#prize:hover{scale:1.04}}
 .tile.selected,.tile.lit,.tile.hinted{z-index:1;transform:translateY(-3%)}
@@ -119,15 +138,7 @@ nav img{width:9em;height:9em;object-fit:contain;scale:.82;filter:saturate(.75)}
 nav span{font-size:4.65em;max-width:100%;white-space:nowrap;text-align:center;line-height:1.1}
 .yellow{--accent:#ffdf55;--edge:#efaa2b}.blue{--accent:#83d9ff;--edge:#42a9eb}.pink{--accent:#ffa7bf;--edge:#ee688e}
 nav small{position:absolute;top:.25em;right:.55em;min-width:2.2em;padding:.18em .36em .1em;background:#edf5f2;color:#44675f;border:1px solid var(--outline);border-radius:2em;font-size:3.55em;line-height:1.1}
-#game.wide header{height:12em;width:92%}
-#game.wide #status{height:8em;width:90%}
-#game.wide #trophy,#game.wide #roundStars{font-size:.8em}
-#game.wide #count{font-size:3.6em}
-#game.wide #track{height:5.5em}
-#game.wide #prize{width:10em;height:10em}
-#game.wide #help{font-size:.85em}
-#game.wide #settings{height:8.3em;width:8.3em}
-#game.wide #brand span{font-size:4.8em}
+#game.wide #hud{font-size:.86em}
 #game.wide nav .action{flex-direction:row;height:10.7em;gap:1.2em;padding-bottom:.6em}
 #game.wide nav span{font-size:3.9em}
 #game.wide nav img{width:6em;height:6em}
@@ -153,8 +164,8 @@ p+p{margin-top:.6em}
 /* First encounter. The example runs independently from the live tiles. */
 #tileLesson{text-align:center}
 .lessonContent{display:grid;gap:.8em;align-items:center;min-height:0;overflow:auto;scrollbar-width:thin}
-.lessonHeading span,#faceDebut span{display:inline-flex;align-items:center;justify-content:center;gap:.44em;color:#18685f}
-.lessonHeading span::before,.lessonHeading span::after,#faceDebut span::before,#faceDebut span::after{
+.lessonHeading span{display:inline-flex;align-items:center;justify-content:center;gap:.44em;color:#18685f}
+.lessonHeading span::before,.lessonHeading span::after{
   content:"";flex:none;width:1em;height:1em;background:center/contain no-repeat url(assets/doku/ic_star.webp)
 }
 .lessonHeading h2{margin-top:.12em;font-size:1.75em;text-wrap:balance;overflow-wrap:anywhere}
@@ -200,24 +211,33 @@ p+p{margin-top:.6em}
   .lessonExample{width:96%}
   .lessonHeading h2{font-size:1.35em}
 }
-/* A short, touch-through preview. Its scale follows the actual board. */
+/* The two rows slide together. Leave the gift and time bonus unclipped during play. */
+#status.showingFaces{overflow:hidden}
+#status.showingFaces #statusRow{animation:debut 1.7s both;pointer-events:none}
 #faceDebut{
-  position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:5;pointer-events:none;
-  font-size:5.6em;max-width:94%;width:max-content;padding:.32em .65em .5em;text-align:center;
-  border:.14em solid #14625d;border-radius:1.2em;background:var(--paper);
-  animation:debut 1.7s both
+  position:absolute;inset: -100% 0 100%;z-index:1;background:white;color:#18685f;
+  display:flex;align-items:center;justify-content:center;gap:3.4em;padding:0 3em;
+  --face:9.6em;--space:1.3em
 }
-#faceDebut span{white-space:nowrap}
-#debutFaces{display:grid;justify-items:center;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:.19em;margin:.24em auto 0}
-#debutFaces img{aspect-ratio:1;width:2.35em;max-width:100%;object-fit:contain;animation:pop .38s both}
+#faceDebut span{font-size:5.55em;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+#faceDebut.dense{gap:2em;--face:8.32em;--space:.52em}
+#faceDebut.dense span{font-size:4.6em}
+#faceDebut.twoRows{--face:4.95em;--space:.3em}
+#debutFaces{
+  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:var(--space);
+  min-width:0;width:calc(var(--columns) * (var(--face) + var(--space)) - var(--space))
+}
+#debutFaces img{width:100%;height:var(--face);object-fit:contain}
 @keyframes debut{
-  0%{transform:translateY(.55em) scale(.82);opacity:0}
-  14%{transform:scale(1.04);opacity:1}
-  22%,83%{transform:none;opacity:1}
-  100%{transform:translateY(-.6em) scale(.95);opacity:0}
+  0%{transform:translateY(0);animation-timing-function:cubic-bezier(.22,.65,.22,1)}
+  14%,86%{transform:translateY(100%);animation-timing-function:ease-in-out}
+  100%{transform:translateY(0)}
 }
 #prefs label,#feedback,#survey{display:flex;align-items:center;justify-content:space-between;padding:.6em .3em;width:100%;min-height:2.9em;border-bottom:2px dashed #ecdcc7}
 #prefs input{width:1.3em;height:1.3em;accent-color:#388976;margin:0}
+#help{width:100%;gap:.55em;padding:.25em .7em;min-height:2.9em;text-align:left;color:#167066;background:#e3f8f1;border-radius:.7em}
+#help img{width:2.1em;height:2.1em;object-fit:contain}
+#help span:last-child{margin-left:auto;font-size:1.5em;line-height:1}
 #kitOptions,#kitPanel label{display:flex;align-items:center;justify-content:space-between;width:100%;gap:.7em;padding:.55em .3em;text-align:left}
 #kitOptions{border-bottom:2px dashed #ecdcc7;color:#216458}
 #kitOptions span:last-child{font-size:1.5em;line-height:1}
@@ -277,7 +297,9 @@ select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:
   dialog{width:min(560px,calc(100% - var(--ncq-left) - var(--ncq-right) - 20px));gap:.38em;padding:.65em}
   dialog .action{min-height:2.1em}
   #prefs .preferences,#prefs .soundOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13em,100%),1fr));column-gap:1.5em}
-  #prefs .soundOptions{grid-column:1/-1;order:1}
+  #prefs .soundOptions{grid-column:1/-1}
+  #prefs .preferences label,#help{min-height:2.25em;padding-block:.25em}
+  #help img{width:1.7em;height:1.7em}
   #sticker[open]:not(.settlement){display:grid;grid-template-columns:30% 1fr}
   #sticker .top{grid-column:1/-1}
   #stickerArt{grid-row:2/6}
@@ -286,17 +308,14 @@ select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:
   #pages{grid-template-columns:repeat(8,1fr)}
   #caption{display:none}
 }
-#game.wide.compact{width:190em;display:grid;grid-template:1fr auto 1fr/46em 100em 32em;gap:0 6em}
-#game.compact #board{grid-column:2;grid-row:1 / 4;margin:0 0 2em}
-#game.compact header{height:31em;width:100%;display:grid;grid-template-columns:2fr 1.5fr 1fr;justify-items:center;align-self:end}
-#game.compact h1{grid-column:span 3;grid-row:1;width:100%;height:14em}
-#game.compact #settings{width:11em;height:11em}
-#game.compact #status{align-self:start;width:100%;margin-top:1.7em;height:12em;gap:1em}
-#game.wide.compact #track{height:7em;margin:0}
-#game.wide.compact #roundStars{font-size:.56em}
-#game.wide.compact #count{font-size:4em}
-#game.wide.compact #prize{position:static;width:11em;height:11em}
-#game.compact nav{grid-column:3;grid-row:1 / 4;flex-direction:column;align-items:stretch;justify-content:space-evenly}
+#game.wide.compact{width:min(98%,226em);display:grid;grid-template-columns:1fr 100em 32em;column-gap:6em}
+#game.compact #board{margin:0 0 2em}
+#game.compact #hud{container-type:inline-size}
+#game.compact header{height:auto;display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;margin-bottom:3em;font-size:clamp(.96em,1.5cqw,1.3em)}
+#game.compact #trophy{grid-column:1/-1;margin:0}
+#game.compact #status{font-size:.69em;font-size:max(.69em,1.16cqw)}
+#game.compact #statusRow{gap:1.9em;padding:0 2em}
+#game.compact nav{flex-direction:column;align-items:stretch;justify-content:space-evenly}
 #game.wide.compact nav .action{flex-direction:column;flex:none;height:19em;gap:.4em}
 #game.wide.compact nav span{font-size:5em}
 #game.wide.compact nav img{width:9em;height:9em}
@@ -304,37 +323,43 @@ select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:
 #game:not(.wide) #bookIcon,#game.compact #bookIcon{translate:-21% 0}
 #game:not(.wide) #owned,#game.compact #owned{right:.24em}
 #game.compact #owned{font-size:3.3em}
+#game.timed:not(.wide) nav small{font-size:3.2em;right:.16em;top:.14em}
+#game.timed:not(.wide) nav img{translate:-13% 0}
+#game.timed:not(.wide) #bookIcon{translate:-57% 0}
+#game.timed:not(.wide) #owned{font-size:2.93em;padding-inline:.21em}
+#game.timed.compact #bookIcon{translate:-44% 0}
+#game.timed.wide:not(.compact) nav .action{flex-direction:column;gap:0}
+#game.timed.wide:not(.compact) nav small{right:.1em;top:.05em}
+#game.timed.wide:not(.compact) nav img{translate:-22% 0}
+#game.timed.wide:not(.compact) #bookIcon{translate:-85% 0}
+#game.timed.compact #status{font-size:1.08cqw}
 
-/* Journey and wallet */
+/* Themes and wallet */
 [data-scene=pond]{--scene:url(assets/portrait.webp);--felt:#72afa6}
 [data-scene=rain]{--scene:url(assets/rain.webp);--felt:#719cba}
 [data-scene=camp]{--scene:url(assets/camp.webp);--felt:#9388ae}
 [data-scene=snow]{--scene:url(assets/snow.webp);--felt:#c3879a}
+[data-scene=garden]{--scene:url(assets/garden.webp);--felt:#62a586}
+[data-scene=cosmos]{--scene:url(assets/cosmos.webp);--felt:#817ac3}
 body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 @media(min-aspect-ratio:4/5){
   body[data-scene]:not([data-scene=pond]){background-size:cover;background-position:50% 76%}
 }
-#journey{display:grid;grid-template-columns:1fr 30% 1fr;width:94%;height:10.6em;align-items:center;flex:none}
-#difficulty{font-size:3.85em;width:100%;height:2.15em;display:flex;align-items:center;justify-content:center;padding-top:.08em;line-height:1;border:1px solid var(--outline);border-radius:9em;white-space:nowrap}
-#difficulty[data-tier="0"]{background:#e0f5e6;color:#39785a}
-#difficulty[data-tier="1"]{background:#fff2d0;color:#965317}
-#difficulty[data-tier="2"]{background:#ffe0e6;color:#a54965}
-#wallet{flex-direction:column;width:14em;height:12em;gap:.75em;flex:none;justify-content:center;color:#826448}
+#wallet{min-width:22.8em;gap:1.25em;padding:0 2.5em 0 .7em}
+#wallet::before{inset:2.1em 0 2.1em .9em}
 .coin{font-size:1.3em;width:1.1em;height:1.1em;flex:none;background:url(assets/coin.webp) center/contain no-repeat}
-#wallet .coin{font-size:6.3em}
+#wallet .coin{width:8.1em;height:8.1em;font-size:inherit}
 #coinGain{position:absolute;z-index:4;pointer-events:none;color:#fff8dd;font-size:37px;line-height:1;white-space:nowrap;-webkit-text-stroke:.13em #874415;paint-order:stroke fill;text-shadow:0 .09em #693513}
 .ncq-collect-layer[data-doku-flight] .ncq-collect-strip{background-image:url(assets/coin-spin.webp)}
 .ncq-collect-layer[data-doku-flight] .ncq-collect-piece{filter:drop-shadow(0 2px 2px #512f1a5c)}
 .coinGlint{position:absolute;width:9px;height:9px;background:#fff9bd;clip-path:polygon(50% 0%,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none}
 .coinGlint:nth-child(even){width:6px;height:6px;background:#fff}
-#coins{font-size:4.3em;line-height:1;flex:none}
-#stamps{position:absolute;bottom:0;right:0;font-size:3.2em;padding:.08em .34em 0;background:#fff6d7;color:#79571e;border:1px solid var(--outline);border-radius:1em}
-#game.wide #journey{font-size:.8em;width:90%}
-#game.wide.compact #journey{font-size:.56em;height:14em;width:100%;margin-top:2em}
+#coins{line-height:1;flex:none}
+#stamps{position:absolute;bottom:.13em;right:-.16em;font-size:3.4em;padding:.04em .32em 0;background:#fff9e2;color:#984607;border:1px solid #f1c263;border-radius:1em}
 
 /* Three chances per board */
-#hearts{display:flex;gap:.4em;z-index:4;justify-self:end;filter:saturate(.82)}
-#hearts i,#hearts b{width:7.6em;height:7.6em;display:block;position:relative;background:center/contain no-repeat url(assets/doku/ic_heart_empty.webp)}
+#hearts{display:flex;flex:none;gap:.35em;z-index:4}
+#hearts i,#hearts b{width:5.6em;height:5.6em;display:block;position:relative;background:center/contain no-repeat url(assets/doku/ic_heart_empty.webp)}
 #hearts .full,#hearts b{background-image:url(assets/doku/ic_heart.webp)}
 #hearts b{position:absolute;inset:0}
 .halfLeft{clip-path:polygon(0 0,57% 0,40% 40%,58% 54%,42% 100%,0 100%)}
@@ -347,6 +372,18 @@ body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 #failure .top>img{height:3.8em;animation:droop .36s}
 @keyframes droop{45%{transform:translateY(6%) rotate(-9deg)}}
 #failure h2{font-size:1.78em}
+#timedRescues{display:flex;gap:.55em}
+#timedRescues button{flex:1;flex-direction:column;gap:.48em;white-space:normal;overflow-wrap:anywhere;padding:.48em .32em .68em}
+#timedRescues #revive{flex:1.22;min-width:min-content}
+#timedRescues button>span{display:flex;align-items:center;justify-content:center;gap:.18em}
+#timedRescues .effect{background:#fffdf0cc;border-radius:1em;width:100%;padding:.32em 0;color:#643619;white-space:nowrap}
+#timedRescues .effect img{width:1.35em;height:1.35em;object-fit:contain}
+#reviveInfo img+span+img{margin-left:.26em}
+#reviveInfo:lang(vi),#reviveInfo:lang(ms),#reviveInfo:lang(id),#reviveInfo:lang(tr),#reviveInfo:lang(th){font-size:.9em}
+#timedRescues .coin{font-size:1.1em}
+#timedRescues .cost{flex-wrap:wrap}
+#timedRescues .cost>span:last-child{white-space:nowrap}
+#continueTime[hidden]+#revive{font-size:1.12em}
 #rescues{display:flex;align-items:stretch;gap:.6em}
 #rescues button{flex:1;display:flex;flex-direction:column;gap:.46em;padding:.6em .25em .8em;white-space:normal;overflow-wrap:anywhere}
 #rescues button>span{display:flex;align-items:center;justify-content:center;gap:.25em}
@@ -355,35 +392,44 @@ body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 #rescues .coin{font-size:1.05em}
 #retry,#choice button{white-space:normal;overflow-wrap:anywhere}
 #choice[open]{gap:1em}
-#question{text-align:center;line-height:1.34;font-size:1.24em;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+#question{text-align:center;line-height:1.34;font-size:1.24em;white-space:pre-line;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 body:has(#choice[open]) #failure{visibility:hidden}
 #choice .row{align-items:stretch}
-#funds #packs{font-size:.63em;border-radius:2em;padding:.36em .65em;background:#ffde62;border:2px solid var(--ink);margin-left:.25em}
 @media(max-height:530px){
  #failure[open]{gap:.45em;padding:.55em .8em .8em}
   body:has(#game.compact) #failure{width:min(420px,59vw)}
  #failure .top{flex-direction:row;gap:.5em;justify-content:center}
  #failure .top>img{height:2.34em}
  #failure h2{font-size:1.4em}
+ #timedRescues button{gap:.2em;padding:.22em .28em .42em}
+ #timedRescues .effect{padding:.15em 0}
  #rescues button{gap:.2em;padding:.25em .2em .46em}
  #rescues img{height:1.35em;width:1.35em}
 }
 
 /* Album */
 #collection[open]{height:min(35em,100%);gap:.52em}
-#views,#filters,#products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+#views,#filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
 #views button{background:#f2debf;border-radius:1em;font-size:.92em;line-height:1;padding:.62em .14em;overflow-wrap:anywhere}
 #views [aria-pressed=true]{background:#24685e;color:white}
-#shelf{flex:1}
+#shelf{flex:1;container-type:size}
 #filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;padding:.2em .15em}
-#filters button,#products button{border:.13em solid #dbbf9f;background:#fff;border-radius:.85em;flex-direction:column;min-width:0;gap:.14em;padding:.26em 0}
+#filters[data-view=trips]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#filters button{border:.13em solid #dbbf9f;background:#fff;border-radius:.85em;flex-direction:column;min-width:0;gap:.14em;padding:.26em 0}
 #filters img{width:85%;height:1.9em;object-fit:contain}
 #filters [data-scene]{background:var(--scene) center/100% 100%;padding-top:.48em}
 #filters [data-scene] img{height:2.68em}
 #filters span{background:#fffbeeeb;border-radius:1em;font-size:.72em;padding:.1em .46em 0}
 #filters .complete{background:#ffe587;box-shadow:inset 0 0 0 .15em #ffb43f}
-#filters [aria-pressed=true],#products [aria-pressed=true]{border-color:#25796a;outline:.095em solid #25796a}
-#bookHeader,#funds,#payout{display:flex;align-items:center;justify-content:center;gap:.45em}
+#filters [aria-pressed=true]{border-color:#25796a;outline:.095em solid #25796a}
+/* On shorter shelves keep the six trip covers in one row above all 18 cards. */
+@container (min-aspect-ratio:4/5){
+  #filters[data-view=trips],#filters[data-view=animals]{grid-template-columns:repeat(6,minmax(0,1fr));gap:.2em}
+  #filters [data-scene]{padding-top:.24em}
+  #filters [data-scene] img{height:1.9em}
+  #filters span{font-size:.68em;padding-inline:.23em}
+}
+#bookHeader,#payout{display:flex;align-items:center;justify-content:center;gap:.45em}
 #bookHeader{justify-content:space-between;padding:.35em .2em;font-size:1.03em}
 #equip{font-size:.76em;background:#ffdf55;border-radius:1em;padding:.3em .56em}
 #caption{color:#276656}
@@ -468,34 +514,178 @@ body:has(#choice[open]) #failure{visibility:hidden}
 #rewardEffects .rewardFlight{object-fit:contain;filter:drop-shadow(0 0 .21em #fff) drop-shadow(0 0 .44em #ffb327)}
 #rewardEffects i,#stickerArt i{position:absolute;pointer-events:none;aspect-ratio:1;background:currentColor;clip-path:polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 35%)}
 
-/* One confirmed purchase adds one item. */
-#funds{font-size:1.45em;padding:.13em}
-#products{grid-template-columns:1fr 1fr;padding:.8em .2em;gap:.65em}
-#products img{height:3.7em;width:100%;object-fit:contain;margin:.36em 0}
-#products [aria-pressed=true]{background:#dcf8e8}
-#products small{background:#ffdf65;border-radius:1em;font-size:1.05em;padding:.05em .7em;margin:.28em}
-#products span{overflow-wrap:anywhere;max-width:100%}
-#stock{font-size:1.14em;color:#276656}
-#shopNote{font-size:.9em;min-height:2.72em}
-#buy:disabled{--accent:#e4dac9;--edge:#c8b6a0;color:#796b5c}
-#shop .action,#choose{white-space:normal;overflow-wrap:anywhere}
-@media(min-height:720px){
-  #pages{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* The shop scales in board-independent units to fit the available safe height. */
+#shop,#choice{
+  --room:calc(100vh - var(--ncq-top) - var(--ncq-bottom) - 20px);
+  --span:min(560px,100vw - var(--ncq-left) - var(--ncq-right) - 24px)
 }
+#shop{
+  --width:min(var(--span),max(292px,var(--room) * .71));
+  width:var(--width);padding:0;gap:0;font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 37.4));
+  border-radius:1.47em;line-height:1.14;box-shadow:inset 0 -.34em #edcf9e,0 .32em #41251877,0 .8em 1.4em #23211429
+}
+.awning{display:flex;flex:none;height:1.92em}
+.awning i{flex:1;background:#54cdb3;border-bottom:.14em solid var(--ink);border-radius:0 0 1em 1em;box-shadow:inset 0 -.29em #4c281825,inset 0 .22em #fff7;border-right:1px solid #673a2044}
+.awning i:nth-child(even){background:#fff9e7}
+#shop .top{position:relative;height:3.88em;padding:0 .6em 0 4.65em;gap:.48em}
+.shopDuck{position:absolute;left:.32em;bottom:.08em;width:3.94em;height:4.57em;overflow:hidden;rotate:-7deg}
+.shopDuck img{width:100%;height:4.93em;object-fit:contain}
+.shopDuck svg{position:absolute;right:0;top:.52em;width:.85em;height:1.1em}
+#shopTitle{flex:1;min-width:0;font-size:1.64em;letter-spacing:-.045em;white-space:nowrap;text-shadow:0 .07em #edcf9e;overflow:hidden;padding-block:.12em}
+#shop .close{font-size:1.31em;width:1.69em;height:1.69em;border-width:.12em}
+#funds{gap:.14em;color:#8e4611;background:#fffef7;border:.1em solid #e3b472;box-shadow:0 .08em #d19a4877;border-radius:2em;font-size:1.1em;white-space:nowrap;padding:.09em .24em .09em .12em;min-height:1.9em}
+#funds .coin{width:1.44em;height:1.44em;font-size:inherit}
+#funds .more{font-size:1.1em;line-height:1;width:1em;border-radius:50%;color:#185633;background:#8ae4a2}
+#funds:disabled .more{display:none}
+#funds:disabled{opacity:1;cursor:default}
+#balance{max-width:4rem;overflow:hidden}
+#storeShelves{padding:.21em .74em 1em}
+#shop h3{display:flex;align-items:center;gap:.59em;font-size:1.16em;font-weight:400;margin:0 0 .43em;line-height:1.18}
+#shop h3:after{content:"";height:.09em;background:#edcf9e;flex:1;border-radius:1em}
+#shop h3 small{order:2;color:#895940;font-size:.71em}
+#products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em}
+#products:has([hidden]){grid-template-columns:1fr 1fr}
+#products button,#timeTrio,.coinPack{position:relative;min-width:0;background:#fffef8;border:.12em solid #edcf9e;box-shadow:0 .13em #edcf9e;border-radius:.88em;width:100%}
+#products button{padding:.34em .36em .43em;flex-direction:column;height:7.93em;justify-content:space-between}
+#products button.suggested{background:#edfff5;border-color:#21957d;box-shadow:0 .13em #218670}
+#products img{width:2.95em;height:2.95em;object-fit:contain;rotate:-6deg;margin-top:.2em}
+#products small{position:absolute;top:.29em;right:.28em;background:#def9ec;color:#117664;border:1px solid #64bb9969;border-radius:1em;font-size:.83em;min-width:1.57em;padding:.05em .25em}
+#timeTag{position:absolute;right:.35em;top:3.56em;line-height:1.15;color:white;background:#097362;padding:.1em .31em;font-size:.76em;border-radius:1em}
+.itemName{font-size:1.07em;white-space:nowrap;width:100%;overflow:hidden;line-height:1.26}
+.storePrice{background:#ffdf53;display:flex;flex:none;align-items:center;justify-content:center;gap:.16em;color:#452b1c;border:.12em solid #653718;border-radius:2em;font-size:1.08em;line-height:1;width:100%;height:1.96em;padding:0 .25em .12em;box-shadow:inset 0 .15em #fff9,inset 0 -.22em #eda72d,0 .1em #65371854;white-space:nowrap}
+.storePrice .coin{font-size:1em;width:1.17em;height:1.17em}
+.storePrice>span,.storeLabel>*{min-width:0;overflow:hidden;white-space:nowrap;line-height:1.22}
+.storeLabel{display:flex;flex:1;min-width:0;flex-direction:column;gap:.11em;text-align:left}
+.storeLabel>span{font-size:1.18em}
+.storeLabel small{font-size:.82em;color:#a64c16}
+#timeTrio{background:#def9ec;border-color:#65bdab;box-shadow:0 .13em #4f9b8c;margin-top:.65em;height:3.72em;padding:0 .42em 0 .22em;gap:.41em}
+#timeTrio .storeLabel>span{font-size:1.1em}
+#timeTrio small{color:#117664}
+#timeTrio .storePrice{width:4.94em}
+.threeClocks{display:block;position:relative;width:4.42em;height:3.1em;flex:none}
+.threeClocks img{position:absolute;width:2.22em;height:2.22em;bottom:.12em;left:-.08em;rotate:-16deg}
+.threeClocks img+img{left:auto;right:-.08em;rotate:16deg}
+.threeClocks img:last-child{left:50%;right:auto;rotate:none;translate:-50% 0;bottom:.8em;width:2.3em;height:2.3em}
+#coinShelf{margin-top:.96em}
+.packList{display:grid;gap:.45em;grid-template-columns:minmax(0,1fr)}
+.coinPack{height:3.92em;padding:.16em .41em .16em .17em;gap:.31em}
+.coinPack svg{flex:none;width:4.81em;height:3.66em}
+.coinPack:first-child small{color:#895940}
+.coinPack .storePrice{width:5.81em;background:#86e9a8;height:2.28em;box-shadow:inset 0 .17em #fffa,inset 0 -.25em #227c574f,0 .1em #65371854;font-size:1.04em}
+/* Purchase receipt. Each em in the frame is one unit of the portrait design. */
+#purchaseReward{
+  --room:calc(100vh - var(--ncq-top) - var(--ncq-bottom) - 22px);
+  --span:calc(100vw - var(--ncq-left) - var(--ncq-right) - 12px);
+  --shine:#ffd24b;
+  font-size:min(6.2px,calc(var(--span) / 96),calc(var(--room) / 146));
+  width:90em;padding:25em 0 14em;gap:0;align-items:center;
+  border:0;background:none;box-shadow:none;overflow:visible;line-height:1.17;color:#492b22
+}
+#purchaseReward[data-item]{--shine:#49d7b5}
+#purchaseReward::backdrop{background:radial-gradient(ellipse closest-side at 50% 45%,#6244192b,#0a25355c 90%),#14263b82}
+#purchaseReward[open]{animation:rewardOpen .275s ease-out both}
+@keyframes rewardOpen{from{transform:translateY(12px) scale(.78);opacity:.2}68%{transform:scale(1.035)}to{transform:none}}
+.rewardRays{position:absolute;left:50%;top:42%;translate:-50% -50%;width:140em;aspect-ratio:1;background:repeating-conic-gradient(from 5deg,#ffe8875e 0deg 8deg,transparent 9deg 22.5deg);mask-image:radial-gradient(closest-side,#000 27%,transparent 95%);pointer-events:none;animation:rewardRotate 32s linear infinite}
+@keyframes rewardRotate{to{rotate:360deg}}
+.rewardDuck{position:absolute;width:32em;height:25em;top:0;overflow:hidden;filter:drop-shadow(0 .8em .5em #22161130)}
+.rewardDuck img{height:32em;width:100%;rotate:-6deg;object-fit:contain;transform-origin:50% 70%;animation:rewardHop 2.4s ease-in-out infinite}
+@keyframes rewardHop{0%,65%,100%{transform:translateY(1em)}78%{transform:rotate(5deg)}}
+.rewardStars{position:absolute;top:25em;width:77em}
+.rewardStars svg,.rewardSeal>svg{position:absolute;width:6em;height:7.2em;animation:rewardTwinkle 1.45s infinite alternate ease-in-out;pointer-events:none}
+.rewardStars svg:nth-of-type(even),.rewardSeal>svg:is(:nth-of-type(2),:nth-of-type(3),:nth-of-type(5)){width:3.7em;height:4.5em;animation-delay:-.55s}
+.rewardStars svg:nth-of-type(1){top:-21em;left:15em}
+.rewardStars svg:nth-of-type(2){top:-14em;left:11em}
+.rewardStars svg:nth-of-type(3){top:-17.5em;right:13em}
+.rewardStars svg:nth-of-type(4){top:-22.5em;right:18.8em}
+.rewardSeal>svg:nth-of-type(1){top:4em;left:5em}
+.rewardSeal>svg:nth-of-type(2){top:11em;left:2em}
+.rewardSeal>svg:nth-of-type(3){bottom:5em;left:9em}
+.rewardSeal>svg:nth-of-type(4){top:14em;right:4em}
+.rewardSeal>svg:nth-of-type(5){top:7em;right:9em}
+@keyframes rewardTwinkle{from{scale:.8;rotate:-9deg}to{scale:1.1;rotate:6deg}}
+.rewardCard{position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;border:.85em solid #4c3026;background:#fff8e5;border-radius:7.8em;padding:12em 5.2em 6.4em;width:77em;box-shadow:inset 0 -1.6em #edcf9e,0 1.3em #40241799,0 3em 7.5em #1d181c52;overflow:hidden}
+.rewardBanner{position:absolute;top:16.6em;width:89.2em;height:21em;display:grid;place-items:center;filter:drop-shadow(0 1em .18em #55251033)}
+.rewardBanner>svg{position:absolute;inset:0;width:100%;height:100%}
+#purchaseHeading{position:relative;font-size:8.6em;color:#fffbe4;letter-spacing:-.035em;text-shadow:0 .075em #125746;translate:0 -20%;text-align:center;width:55%;white-space:nowrap}
+.rewardSeal{position:relative;display:grid;place-items:center;width:100%;height:36.5em;isolation:isolate}
+.rewardSeal:before,.rewardSeal:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.rewardSeal:before{inset:-2em -5em;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--shine) 75%,#fff8e5),transparent 98%)}
+.rewardSeal:after{width:65em;height:65em;background:repeating-conic-gradient(from 8deg,color-mix(in srgb,var(--shine) 42%,transparent) 0 8deg,transparent 9deg 20deg);mask-image:radial-gradient(closest-side,#0007 28%,transparent 86%);animation:rewardRotate 24s linear infinite}
+#rewardArt{display:grid;place-items:center;animation:rewardArtIn .32s .085s ease-out backwards}
+@keyframes rewardArtIn{from{transform:scale(.25) rotate(-12deg)}65%{transform:scale(1.13) rotate(3deg)}to{transform:none}}
+#rewardArt>svg{width:43em;height:33.6em}
+#rewardArt>img{width:26em;height:26em;rotate:-8deg;object-fit:contain;filter:drop-shadow(0 1.1em #93521837)}
+#rewardArt .threeClocks{font-size:9.3em;filter:drop-shadow(0 .32em #93521825)}
+#rewardArt .threeClocks img:first-child{left:-.38em}
+#rewardArt .threeClocks img:nth-child(2){right:-.38em}
+#rewardArt .threeClocks img:last-child{bottom:1em}
+#rewardProduct{display:flex;align-items:center;justify-content:center;gap:.25em;margin:.14em 0 .055em;white-space:nowrap;font-size:7.9em;line-height:1.12;min-height:1.3em;max-width:100%}
+#rewardAmount{font-size:1.16em;letter-spacing:-.04em;color:#ac4b16}
+#purchaseReward[data-item] #rewardAmount{color:#117664}
+#rewardInfo{font-size:4.28em;color:#895940;line-height:1.34;white-space:nowrap;max-width:100%}
+#rewardStock{display:flex;justify-content:center;align-items:center;gap:.35em;border-radius:1.2em;margin:.65em 0 .9em;background:#fff1c3;font-size:5.15em;height:1.96em;padding:0 .72em;max-width:100%;white-space:nowrap}
+#rewardStock img{height:1.16em;width:1.16em;object-fit:contain}
+#rewardStock span:first-child{font-size:.81em;color:#895940}
+#rewardStock svg{height:.93em;width:.97em;color:#895940}
+#rewardAfter{color:#117664}
+#rewardOk{position:relative;width:87%;height:2.31em;border:.13em solid #643c24;border-radius:1.5em;background:linear-gradient(#ffe96c,#ffcf37);box-shadow:inset 0 .14em #fff6b2,inset 0 -.225em #efa121,0 .115em #83442366;font-size:6.1em;color:#583015;padding-bottom:.14em}
+#rewardOk:before{content:"";width:.58em;height:.24em;position:absolute;left:.44em;top:.23em;background:#fffbd2;border-radius:50%;rotate:-26deg}
+@media(max-height:530px) and (orientation:landscape){
+  #purchaseReward{font-size:min(5px,calc(var(--span) / 112),calc(var(--room) / 65));width:110em;padding:9em 0 0}
+  .rewardStars,.rewardDuck{display:none}
+  .rewardCard{width:110em;padding:9em 4em 4em;grid-template-columns:41em minmax(0,1fr);column-gap:4em}
+  .rewardBanner{top:0;font-size:.8em}
+  .rewardSeal{grid-row:1/5;font-size:.84em}
+  .rewardSeal>svg{display:none}
+  #rewardProduct{font-size:6.3em}
+  #rewardInfo{font-size:4em}
+  #rewardStock{font-size:4.5em;margin:.38em 0 .56em}
+  #rewardOk{font-size:5.35em}
+}
+body:has(#purchaseReward[open]) :is(#shop,#failure,#choice){visibility:hidden}
+body:has(#purchaseReward[open]) :is(#shop,#failure,#choice)::backdrop,
+#purchaseReward.collecting::backdrop{background:transparent}
+#purchaseReward.collecting{animation:none;transform:none}
+#purchaseReward.collecting>*:not(.ncq-collect-layer){visibility:hidden}
+#itemFlights{position:fixed;inset:0;overflow:hidden;z-index:50;pointer-events:none}
+#itemFlights>*{position:absolute;top:0;left:0;pointer-events:none}
+.itemSprite{object-fit:contain;z-index:1;filter:drop-shadow(0 1px 1px white) drop-shadow(0 -1px 1px white) drop-shadow(0 0 5px #ffd964) drop-shadow(0 2px 3px #4426068a)}
+.itemTrace{background:radial-gradient(closest-side,#fffeda,#ffec93e8 22%,#ffb5357a 59%,transparent)}
+.itemRing{border:2px solid #fff6b3;box-shadow:0 0 6px #ffbe38,inset 0 0 4px #ffbf38;border-radius:50%}
+.itemGain{color:#f2fff0;-webkit-text-stroke:.12em #176957;paint-order:stroke fill;text-shadow:0 .09em #124c45;white-space:nowrap}
+#orderArt{display:grid;place-items:center;height:4.8em}
+#orderArt>img{width:4.5em;height:4.5em;object-fit:contain}
+#orderArt svg{width:6.3em;height:4.92em}
+#orderArt .threeClocks{font-size:1.5em}
+#purchaseBalance{display:flex;align-items:center;justify-content:center;gap:.58em;font-size:1.16em;padding:.35em;background:#fff0c9;border-radius:.75em}
+#balanceAfter{color:#117664}
+#choice:has(#packPicker:not([hidden])){font-size:min(calc(var(--span) / 21.5),calc(var(--room) / 22));width:var(--span);gap:.67em}
+#choice:has(#purchaseBalance:not([hidden])){font-size:min(4.65vw,calc(var(--room) / 21.6),24px);gap:.78em}
+#choice:has(#orderArt svg) .ok{flex:.52}
+#choice:has(#orderArt svg) #accept{word-break:keep-all}
+#choose{white-space:normal;overflow-wrap:anywhere}
 @media(max-height:530px){
   dialog[open],#collection[open]{gap:.38em}
   #collection .top,#views{font-size:.9em}
-  #shop .scroll{display:grid;grid-template-columns:55% 1fr;align-items:center}
-  #products{grid-row:1/4;padding:.24em;font-size:.8em}
-  #products img{height:2.85em}
-  #funds{font-size:1.12em}
-  #stock,#shopNote{font-size:.86em;margin:0}
+  #shop{width:var(--span);font-size:min(calc(var(--span) / 41.4),calc(var(--room) / 20.1))}
+  #shop .awning{height:1em}
+  #shop .top{height:3.26em;padding-left:4.14em}
+  .shopDuck{font-size:.85em}
+  #storeShelves{display:grid;grid-template-columns:1fr 1fr;gap:1em;padding:.12em .7em .7em}
+  #coinShelf{margin:0}
+  #shop h3{font-size:1.05em;margin-bottom:.31em}
+  #products button{height:7.45em}
+  #timeTrio{margin-top:.52em}
+  .coinPack{height:3.6em}
+  .coinPack svg{height:3.28em}
+  #choice:has(#purchaseBalance:not([hidden])){font-size:min(17px,calc(var(--room) / 15.5));width:min(var(--span),460px);gap:.48em}
+  #orderArt{display:none}
   #collection[open]{display:grid;grid-template-columns:32% 1fr;grid-template-rows:auto minmax(0,1fr) auto}
   #collection .top{grid-column:1}
   #collection h2{font-size:1.2em}
   #collection #views{grid-column:2}
   #collection #shelf{display:contents}
-  #filters{grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;align-content:start}
+  #filters[data-view]{grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;align-content:start}
   #filters button,#filters [data-scene]{flex-direction:row;padding:.24em 0}
   #filters img,#filters [data-scene] img{width:48%;height:1.95em}
   #pages{grid-row:2;grid-column:2;overflow:auto;align-content:start;grid-template-columns:repeat(7,minmax(0,1fr))}

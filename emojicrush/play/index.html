@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=8ec9824ffa89384a-d7dc3874c78a" data-ncq-title></script>
+<html lang="en" data-ncq-orientation="portrait">
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=135be9eafbe21ff4-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -128,26 +128,39 @@
       <symbol id="dkl-lock" viewBox="0 0 70 80"><g stroke="#56341f" stroke-linejoin="round" stroke-width="4"><path d="M14 35V24A21 21 0 0 1 56 24V35H46V24A11 11 0 0 0 24 24V35Z" fill="#d4e5e4"/><rect x="4" y="31" width="62" height="45" rx="10" fill="url(#dkl-gold)"/><path d="M12 47Q12 39 20 39" stroke="#fff5ad" stroke-linecap="round" fill="none"/></g><path d="M31 56A8 8 0 1 1 39 56L41 67H29Z" fill="#613728"/></symbol>
     </defs>
   </svg>
+  <div id="playArea" style="--fit-width:0.75;--fit-height:2.2222222222222223;--letterbox:#000000">
   <main id="safe" data-ncq-no-main>
     <div id="game">
-      <header>
-        <button id="trophy"><img class="leagueCup" src="assets/league-trophies.svg" alt=""><span id="place"></span><svg id="leagueLock" aria-hidden="true"><use href="#dkl-lock"/></svg></button>
-        <h1><button id="help" data-i18n-attr="aria-label:help"><img src="assets/doku/duck_joy.webp" alt=""></button><span id="brand"></span></h1>
-        <button id="wallet" data-i18n-attr="aria-label:shop"><i class="coin" data-ncq-collect-icon></i><span id="coins"></span></button>
-        <button class="round" id="settings" data-i18n-attr="aria-label:settings"><img src="assets/doku/ic_gear.webp" alt=""></button>
-      </header>
-      <div id="journey">
-        <span id="level"><span id="levelText"></span></span>
-        <span id="difficulty"><span id="tierLabel"></span></span>
-        <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
-      </div>
-      <div id="status">
-        <div id="roundStars" role="img" aria-live="polite" hidden></div>
-        <div id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
-          <div id="progress"></div>
-          <span id="count"></span>
+      <div id="hud">
+        <header>
+          <button id="trophy">
+            <img class="leagueCup" src="assets/league-trophies.svg" alt="">
+            <span id="place"></span>
+            <svg id="leagueLock" aria-hidden="true"><use href="#dkl-lock"/></svg>
+            <span id="roundStars" role="img" aria-live="polite" hidden></span>
+          </button>
+          <button id="wallet" data-i18n-attr="aria-label:storeTitle"><i class="coin" data-ncq-collect-icon></i><span id="coins"></span></button>
+          <button class="round" id="settings" data-i18n-attr="aria-label:settings"><img src="assets/doku/ic_gear.webp" alt=""></button>
+        </header>
+        <div id="status">
+          <div id="statusRow">
+            <span id="level"><span id="levelText"></span></span>
+            <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
+            <div id="timer" role="timer" hidden>
+              <img src="assets/clock.svg" alt=""><span id="timeLeft"></span>
+              <span id="timeGain" aria-hidden="true" hidden></span>
+            </div>
+            <div id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
+              <div id="progress"></div>
+              <span id="count"></span>
+            </div>
+            <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""><small id="stamps"></small></button>
+            <div id="faceDebut" role="status" hidden>
+              <span data-i18n="newEmoji"></span>
+              <div id="debutFaces"></div>
+            </div>
+          </div>
         </div>
-        <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""><small id="stamps"></small></button>
       </div>
       <section id="board" data-i18n-attr="aria-label:pairs">
         <div id="grid"></div>
@@ -157,14 +170,11 @@
         <div id="bursts" aria-hidden="true"></div>
         <div id="impact" aria-hidden="true"></div>
         <div id="coinGain" aria-hidden="true" hidden></div>
-        <div id="faceDebut" role="status" hidden>
-          <span data-i18n="newEmoji"></span>
-          <div id="debutFaces"></div>
-        </div>
       </section>
       <nav>
         <button id="hint" class="action"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
         <button id="mix" class="action"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><small id="mixCount"></small></button>
+        <button id="addTime" class="action" hidden><img src="assets/clock.svg" alt=""><span data-i18n="addTime"></span><small id="timeCount"></small></button>
         <button id="album" class="action"><img id="bookIcon" src="assets/book.svg" alt=""><span data-i18n="album"></span><small id="owned"></small></button>
       </nav>
     </div>
@@ -173,6 +183,7 @@
       <button class="action" id="replay" data-ncq-main="replay" data-i18n="retry"></button>
     </div>
   </main>
+  </div>
   <template id="direction"><svg aria-hidden="true"><use href="#dkl-up"/></svg></template>
   <template id="crown"><svg class="crown" aria-hidden="true"><use href="#dkl-crown"/></svg></template>
   <div id="starFlights" aria-hidden="true"></div>
@@ -384,6 +395,19 @@
       <h2 id="failTitle" data-i18n="fail"></h2>
       <button class="close" data-i18n-attr="aria-label:close">×</button>
     </div>
+    <div id="timedRescues" hidden>
+      <button id="continueTime" class="action blue" data-ncq-main="continue-time" hidden>
+        <span class="effect"><img src="assets/clock.svg" alt=""><span id="continueGain"></span></span>
+        <span class="cost"><span id="continueAction"></span><i class="coin"></i><span id="continueCost"></span></span>
+      </button>
+      <button id="revive" class="action yellow" data-ncq-main="revive">
+        <span class="effect" id="reviveInfo">
+          <img src="assets/doku/ic_heart.webp" alt=""><span>×3</span>
+          <img src="assets/clock.svg" alt=""><span id="reviveGain"></span>
+        </span>
+        <span class="cost"><span data-i18n="revive"></span><i class="coin"></i><span id="reviveCost"></span></span>
+      </button>
+    </div>
     <div id="rescues">
       <button class="action yellow" data-rescue="hints" data-ncq-main="rescue-hint">
         <span><img src="assets/doku/ic_bulb.webp" alt=""><span class="kind"></span></span><span class="cost"></span>
@@ -395,7 +419,12 @@
     <button class="action" id="retry" data-ncq-main="retry" data-i18n="retry"></button>
   </dialog>
   <dialog id="choice" aria-labelledby="question">
+    <div id="orderArt" hidden aria-hidden="true"></div>
     <h2 id="question" aria-live="polite"></h2>
+    <div id="packPicker" class="packList" hidden></div>
+    <div id="purchaseBalance" hidden>
+      <i class="coin"></i><span id="balanceBefore"></span><span aria-hidden="true">→</span><span id="balanceAfter"></span>
+    </div>
     <div class="row">
       <button class="action ok" data-i18n="cancel" data-ncq-main="cancel-choice"></button>
       <button class="action yellow" id="accept" data-ncq-main="accept-choice"></button>
@@ -422,7 +451,7 @@
     <div class="scroll">
       <div class="demo"><img src="assets/stickers/doku-0.png" alt=""><img src="assets/stickers/bunny-2.png" alt=""><img src="assets/stickers/doku-0.png" alt=""></div>
       <p data-i18n="rule"></p>
-      <p data-i18n="heartRule"></p>
+      <p id="heartRule" data-i18n="heartRule"></p>
       <div class="tileGuide">
         <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlice"/></svg><span data-i18n="iceTip"></span>
         <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlback"/></svg><span id="coverRule" data-i18n="coverPlayTip"></span>
@@ -431,13 +460,15 @@
       </div>
       <p data-i18n="earn"></p>
       <p data-i18n="tips"></p>
+      <p id="timeTip" data-i18n="timeTip" hidden></p>
     </div>
-    <button class="action yellow ok" data-ncq-main="guide" data-i18n="play"></button>
+    <button class="action yellow ok" data-ncq-main="guide" data-i18n="ok"></button>
   </dialog>
   <dialog id="prefs" data-ncq-settings aria-labelledby="prefsTitle">
     <div class="top"><h2 id="prefsTitle" data-i18n="settings"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
       <div class="preferences">
+        <button id="help"><img src="assets/doku/duck_joy.webp" alt=""><span data-i18n="help"></span><span aria-hidden="true">›</span></button>
         <label><span data-i18n="language"></span><select id="language"></select></label>
         <div class="soundOptions">
           <label><span data-i18n="music"></span><input type="checkbox" id="music"></label>
@@ -529,21 +560,177 @@
     <p id="caption"></p>
     <button class="action yellow ok" data-ncq-main="collection" data-i18n="play"></button>
   </dialog>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="store-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ffed77"/><stop offset=".58" stop-color="#ffbe27"/><stop offset="1" stop-color="#f78b1c"/>
+    </linearGradient>
+    <linearGradient id="store-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ed8950"/><stop offset="1" stop-color="#ad492c"/>
+    </linearGradient>
+    <linearGradient id="store-sack" x1="0" y1="0" x2=".22" y2=".96">
+      <stop stop-color="#ffe198"/><stop offset=".65" stop-color="#ffc366"/><stop offset="1" stop-color="#eb8438"/>
+    </linearGradient>
+    <symbol id="store-spark" viewBox="0 0 20 24">
+      <path d="M10 1Q11 11 19 12Q11 13 10 23Q8 13 1 12Q9 10 10 1" stroke="#be6819" stroke-width="1.4" stroke-linejoin="round" fill="#ffdf36"/>
+    </symbol>
+    <symbol id="store-coin" viewBox="0 0 64 64">
+      <image width="64" height="64" href="assets/coin.webp"/>
+    </symbol>
+    <g id="store-disk" stroke="#884311" stroke-width="2.3" stroke-linejoin="round">
+      <path d="M1 7C2-1 39-1 40 7V13C39 21 1 21 1 13Z" fill="url(#store-metal)"/>
+      <path d="M6 10v5m4-4v5m23-6v5" stroke="#fff08a" stroke-width="2.3"/>
+      <ellipse cx="20.5" cy="7" rx="19.5" ry="6.1" fill="#ffe260"/>
+      <ellipse cx="20.5" cy="6.5" rx="13" ry="3.5" fill="#ffbf2f" stroke="#ec891f" stroke-width="1.6"/>
+      <path d="M4 7Q6 3 19 3" fill="none" stroke="#fff9c6" stroke-linecap="round"/>
+    </g>
+    <g id="store-stack">
+      <use href="#store-disk" y="20"/>
+      <use href="#store-disk" x="-1" y="13"/>
+      <use href="#store-disk" x="1" y="6"/>
+      <use href="#store-disk" y="-1"/>
+    </g>
+    <symbol id="store-few" viewBox="0 0 128 100">
+      <ellipse cx="64" cy="86" rx="52" ry="6" fill="#c97131" opacity=".22"/>
+      <use href="#store-stack" transform="translate(24 34) scale(1.22)"/>
+      <use href="#store-disk" transform="translate(24 25) scale(1.22)"/>
+      <use href="#store-disk" x="9" y="69"/>
+      <use href="#store-disk" x="11" y="62"/>
+      <use href="#store-coin" x="52" y="29" width="63" height="63" transform="rotate(14 84 60)"/>
+      <use href="#store-spark" x="78" y="11" width="12" height="16"/>
+      <use href="#store-spark" x="8" y="34" width="12" height="16"/>
+    </symbol>
+    <symbol id="store-bag" viewBox="0 0 128 100">
+      <ellipse cx="65" cy="88" rx="60" ry="6" fill="#c97131" opacity=".22"/>
+      <use href="#store-stack" x="75" y="47"/>
+      <g stroke="#66371e" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="url(#store-sack)" d="M36 32Q6 54 18 77C25 97 89 97 97 75Q103 53 73 32L80 13Q81 7 75 8L65 11Q53-1 46 10Q24 3 30 16Z"/>
+        <path fill="#dc792a" opacity=".4" stroke="none" d="M17 64Q25 84 58 82Q88 81 96 65C100 98 16 98 17 64"/>
+        <path fill="none" stroke="#fff0ab" stroke-width="5" d="M25 54Q28 48 36 43M24 61v2"/>
+        <path stroke="#bc641e" d="M44 14l5 11m17-9-5 9M40 34l-5 6m31-6 5 6"/>
+        <path fill="#45c8b1" d="M35 24Q54 28 74 23Q81 26 76 33Q55 38 34 33Q30 29 35 24"/>
+        <path d="M75 31Q88 16 91 27Q95 34 76 32Q95 34 89 43Q82 49 75 31" fill="#89ebce"/>
+        <circle cx="74" cy="30" r="5" fill="#56d9b5"/>
+      </g>
+      <use href="#store-coin" x="35" y="38" width="45" height="45" transform="rotate(-8 58 60)"/>
+      <use href="#store-coin" x="77" y="54" width="41" height="41" transform="rotate(16 97 74)"/>
+      <use href="#store-disk" x="4" y="75"/>
+      <use href="#store-spark" x="99" y="20" width="14" height="19"/>
+      <use href="#store-spark" x="7" y="34" width="11" height="14"/>
+    </symbol>
+    <symbol id="store-chest" viewBox="0 0 128 100">
+      <ellipse cx="63" cy="90" rx="61" ry="6" fill="#c97131" opacity=".24"/>
+      <g stroke="#603019" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="url(#store-wood)" d="M19 51L13 28Q12 11 34 10H93Q109 10 110 29L105 50Z"/>
+        <path d="M22 50L17 29Q16 18 33 17H90Q105 17 104 31L100 50Z" fill="#70341f"/>
+        <path d="M23 46L18 25Q17 17 31 13L37 18Q24 22 26 28L32 46Z M96 46L100 28Q101 21 92 17L96 12Q109 17 109 26L104 46Z" fill="#ffbf3d"/>
+        <path fill="#ffe785" d="M11 44L24 35H98L113 44L107 58H16Z"/>
+      </g>
+      <use href="#store-coin" x="24" y="25" width="32" height="32" transform="rotate(-25 40 41)"/>
+      <use href="#store-coin" x="48" y="16" width="34" height="34" transform="rotate(6 66 33)"/>
+      <use href="#store-coin" x="67" y="24" width="38" height="38" transform="rotate(19 86 43)"/>
+      <use href="#store-disk" x="38" y="35"/>
+      <g stroke="#603019" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="url(#store-wood)" d="M13 47H112L106 81Q105 88 99 88H25Q18 88 18 81Z"/>
+        <path d="M18 66H108M20 80H107" stroke="#7e381b" stroke-width="2.5"/>
+        <path fill="url(#store-metal)" d="M13 52H25L30 88H21Q18 87 18 81ZM98 52H111L106 83Q105 88 101 88H92Z"/>
+        <rect x="11" y="44" width="103" height="12" rx="4.5" fill="url(#store-metal)"/>
+        <path d="M16 47H108" stroke="#fff7b0" stroke-width="2.5"/>
+        <rect x="49" y="47" width="26" height="25" rx="6" fill="#ffcb32"/>
+        <path fill="#6f3617" stroke="none" d="M58 66L59 61A5 5 0 1 1 65 61L66 66Z"/>
+      </g>
+      <use href="#store-coin" x="1" y="62" width="34" height="34" transform="rotate(-22 18 79)"/>
+      <use href="#store-coin" x="86" y="51" width="43" height="43" transform="rotate(15 107 73)"/>
+      <use href="#store-disk" x="68" y="79"/>
+      <use href="#store-spark" x="1" y="24" width="13" height="17"/>
+      <use href="#store-spark" x="109" y="8" width="15" height="20"/>
+      <use href="#store-spark" x="36" y="1" width="10" height="14"/>
+    </symbol>
+  </defs>
+  </svg>
+  <template id="packCard">
+    <button class="coinPack">
+      <svg viewBox="0 0 128 100" aria-hidden="true"><use/></svg>
+      <span class="storeLabel"><span></span><small></small></span>
+      <span class="storePrice"><span></span></span>
+    </button>
+  </template>
   <dialog id="shop" aria-labelledby="shopTitle">
-    <div class="top"><h2 id="shopTitle" data-i18n="shop"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
-    <div class="scroll">
-      <div id="funds"><i class="coin"></i><span id="balance"></span><button id="packs" data-i18n="getCoins"></button></div>
-      <div id="products">
-        <button data-item="hints"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small></small></button>
-        <button data-item="mixes"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><small></small></button>
-      </div>
-      <p id="stock"></p><p id="shopNote" role="status"></p>
+    <div class="awning" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="top">
+      <div class="shopDuck"><img src="assets/doku/duck_joy.webp" alt=""><svg aria-hidden="true"><use href="#store-spark"/></svg></div>
+      <h2 id="shopTitle" data-i18n="storeTitle"></h2>
+      <button id="funds"><i class="coin"></i><span id="balance"></span><span class="more" aria-hidden="true">+</span></button>
+      <button class="close ok" data-ncq-main="shop-close" data-i18n-attr="aria-label:close">×</button>
     </div>
-    <div class="row">
-      <button class="action ok" data-ncq-main="shop-close" data-i18n="close"></button>
-      <button class="action yellow" id="buy" data-ncq-main="buy"></button>
+    <div id="storeShelves" class="scroll">
+      <section id="itemShelf">
+        <h3 data-i18n="storeItems"></h3>
+        <div id="products">
+          <button data-item="hints" data-ncq-main="shop-hint">
+            <img src="assets/doku/ic_bulb.webp" alt=""><small></small>
+            <span class="itemName" data-i18n="hint"></span><span class="storePrice"><i class="coin"></i><span></span></span>
+          </button>
+          <button data-item="mixes" data-ncq-main="shop-mix">
+            <img src="assets/shuffle.svg" alt=""><small></small>
+            <span class="itemName" data-i18n="mix"></span><span class="storePrice"><i class="coin"></i><span></span></span>
+          </button>
+          <button data-item="timeBoosts" data-ncq-main="shop-time" hidden>
+            <img src="assets/clock.svg" alt=""><small></small><span id="timeTag"></span>
+            <span class="itemName" data-i18n="addTime"></span><span class="storePrice"><i class="coin"></i><span></span></span>
+          </button>
+        </div>
+        <button id="timeTrio" data-item="timeTrio" data-ncq-main="shop-time-trio" hidden>
+          <span class="threeClocks"><img src="assets/clock.svg" alt=""><img src="assets/clock.svg" alt=""><img src="assets/clock.svg" alt=""></span>
+          <span class="storeLabel"><span></span><small></small></span>
+          <span class="storePrice"><i class="coin"></i><span></span></span>
+        </button>
+      </section>
+      <section id="coinShelf" hidden>
+        <h3><span data-i18n="storeCoins"></span><small id="mockStore" data-i18n="testBuy" hidden></small></h3>
+        <div id="packs" class="packList"></div>
+      </section>
     </div>
   </dialog>
+  <dialog id="purchaseReward" aria-labelledby="purchaseHeading rewardProduct" aria-describedby="rewardInfo rewardStock">
+    <div class="rewardRays" aria-hidden="true"></div>
+    <div class="rewardDuck" aria-hidden="true"><img src="assets/doku/duck_joy.webp" alt=""></div>
+    <div class="rewardStars" aria-hidden="true">
+      <svg><use href="#store-spark"/></svg><svg><use href="#store-spark"/></svg>
+      <svg><use href="#store-spark"/></svg><svg><use href="#store-spark"/></svg>
+    </div>
+    <div class="rewardCard">
+      <div class="rewardSeal" aria-hidden="true">
+        <div id="rewardArt"></div>
+        <svg><use href="#store-spark"/></svg><svg><use href="#store-spark"/></svg>
+        <svg><use href="#store-spark"/></svg><svg><use href="#store-spark"/></svg>
+        <svg><use href="#store-spark"/></svg>
+      </div>
+      <div id="rewardProduct"><span id="rewardName"></span> <span id="rewardAmount"></span></div>
+      <div id="rewardInfo"></div>
+      <div id="rewardStock">
+        <span data-i18n="rewardOwned"></span>
+        <img alt=""><span id="rewardBefore"></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="rewardAfter"></span>
+      </div>
+      <button id="rewardOk" data-i18n="ok" data-ncq-main="purchase-done"></button>
+    </div>
+    <div class="rewardBanner">
+      <svg viewBox="0 0 340 80" aria-hidden="true">
+          <g stroke="#4c3026" stroke-width="3.2" stroke-linejoin="round">
+            <path fill="#26b393" d="M5 26L62 21L65 66L7 76L18 49ZM335 26L278 21L275 66L333 76L322 49Z"/>
+            <path fill="#137d6e" d="M27 59L65 66L65 50ZM313 59L275 66L275 50Z"/>
+            <path fill="#3cc9a7" d="M27 14Q170 -8 313 14Q321 15 319 23L314 54Q313 61 306 60Q170 42 34 60Q27 61 26 54L21 23Q19 15 27 14Z"/>
+          </g>
+          <path d="M27 20Q170 -2 313 20" stroke="#86efd0" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M30 53Q170 34 310 53" stroke="#1ead8d" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M48 24l3.6 8 8.4 1-6.3 6 1.5 8.5-7.2-4-7.7 4 1.8-8.5-6.2-6 8.5-1Z M292 24l3.6 8 8.4 1-6.3 6 1.5 8.5-7.2-4-7.7 4 1.8-8.5-6.2-6 8.5-1Z" fill="#ffe565" stroke="#8b501b" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+      <h2 id="purchaseHeading" data-i18n="bought"></h2>
+    </div>
+  </dialog>
+  <div id="itemFlights" aria-hidden="true"></div>
   <dialog id="sticker" aria-labelledby="stickerTitle">
     <div id="albumSpot" aria-hidden="true"></div>
     <div id="stickerPanel">

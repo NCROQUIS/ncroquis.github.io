@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=5d7057e6d173d408-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=8ec9824ffa89384a-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -19,27 +19,101 @@
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
+      <linearGradient id="dlcyan" x1="0" y1="0" x2=".28" y2="1">
+        <stop stop-color="#dfffff"/><stop offset=".26" stop-color="#a2efff"/><stop offset="1" stop-color="#37a6ee"/>
+      </linearGradient>
+      <linearGradient id="dlglass" x1=".08" y1="0" x2=".8" y2="1">
+        <stop stop-color="#d4ffff" stop-opacity=".68"/><stop offset=".5" stop-color="#93f5ff" stop-opacity=".22"/><stop offset="1" stop-color="#3dacfa" stop-opacity=".65"/>
+      </linearGradient>
+      <linearGradient id="dlviolet" x1="0" y1="0" x2=".15" y2="1">
+        <stop stop-color="#c29afc"/><stop offset=".45" stop-color="#9565eb"/><stop offset="1" stop-color="#6742c9"/>
+      </linearGradient>
+      <linearGradient id="dlgold" x1="0" y1="0" x2=".2" y2="1">
+        <stop stop-color="#fff490"/><stop offset=".52" stop-color="#ffcf31"/><stop offset="1" stop-color="#ff9621"/>
+      </linearGradient>
+      <symbol id="dlspark" viewBox="0 0 100 100"><path d="M50 0 Q56 42 100 50 Q56 57 50 100 Q43 57 0 50 Q43 42 50 0" fill="currentColor"/></symbol>
+      <symbol id="dlflake" viewBox="0 0 100 100">
+        <g fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+          <path id="dlstem" d="M50 5V95M36 15 50 28 64 15M36 85 50 72 64 85"/><use href="#dlstem" transform="rotate(60 50 50)"/><use href="#dlstem" transform="rotate(120 50 50)"/>
+        </g>
+      </symbol>
+      <symbol id="dlice" viewBox="0 0 100 100">
+        <path d="M4 16 17 3H78L96 16 98 75 84 96 20 98 3 84Z" fill="url(#dlcyan)" stroke="#166c9f" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M7 18 19 6H77L91 18 78 21 33 16 18 27Z" fill="#ecffff"/>
+        <path d="M6 22 17 30 16 76 6 82Z" fill="#b4fbff"/><path d="M6 82 21 74 74 74 85 88 24 92Z" fill="#237fda"/>
+        <path d="m21 31 15-12 37 4 9 12-2 33-13 10-34-3-14-15Z" fill="#5cd6f6"/>
+        <use href="#dlflake" x="12" y="11" width="76" height="76" color="#f7ffff"/>
+      </symbol>
+      <symbol id="dlglaze" viewBox="0 0 100 100">
+        <path d="M3 18 16 2 80 2 97 16 98 80 83 97 17 97 2 82Z" fill="url(#dlglass)" stroke="#0165a7" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M5 20 18 4H80L94 17 83 25 72 13 21 15 12 28 14 53 5 75Z" fill="#b8f8ff"/>
+        <path d="M5 22 19 5 62 4 29 10 15 21 7 40Z M73 5 87 11 93 18 85 16Z" fill="#fff"/>
+        <path d="M5 66 14 49 15 72 29 84 73 84 85 69 87 25 94 17 96 78 82 95 18 95 5 81Z" fill="#4cbeff"/>
+        <path d="m6 81 18 2 10 10-13 1Z M96 64 94 80 83 94 52 94 70 88Z" fill="#1683e6"/>
+        <path d="M10 55 46 14H63L13 72ZM26 83 83 24 85 31 38 83Z" fill="#fff" opacity=".31"/>
+        <path d="m8 72 17 1 8 10M65 6l9 10 12 1M45 89l-14-6" stroke="#f6ffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="75" cy="73" r="20" fill="#198bd8" stroke="#d5feff" stroke-width="2.6"/>
+        <use href="#dlflake" x="58" y="56" width="34" height="34" color="white"/>
+        <use href="#dlspark" x="10" y="10" width="25" height="25" color="white"/>
+      </symbol>
+      <symbol id="dlback" viewBox="0 0 100 100">
+        <rect x="2" y="3" width="96" height="95" rx="16" fill="#52378b" stroke="#352c5f" stroke-width="3.5"/>
+        <rect x="3" y="2" width="94" height="87" rx="15" fill="url(#dlviolet)" stroke="#382467" stroke-width="3.4"/>
+        <rect x="10" y="9" width="80" height="73" rx="10" fill="none" stroke="#e9d9ff" stroke-width="2.8" opacity=".8"/>
+        <path d="M34 35C35 15 70 16 66 36 65 45 50 45 50 54M50 69v.4" transform="translate(0 3)" stroke="#5c339e" stroke-width="15" fill="none" stroke-linecap="round"/>
+        <path d="M34 35C35 15 70 16 66 36 65 45 50 45 50 54M50 69v.4" stroke="#fff5c6" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <use href="#dlspark" x="14" y="51" width="18" height="18" color="#ffe6a6"/><use href="#dlspark" x="71" y="14" width="15" height="15" color="white"/>
+      </symbol>
+      <symbol id="dlkey" viewBox="0 0 100 100">
+        <g transform="rotate(42 50 50)" stroke="#743712" stroke-width="5.2" stroke-linejoin="round">
+          <path d="M42 45H58V74H72V87H58V96H42Z" fill="url(#dlgold)"/>
+          <path d="M50-1a27 27 0 1 1-.1 0Zm0 16a11 11 0 1 0 .1 0Z" fill-rule="evenodd" fill="url(#dlgold)"/>
+          <path d="M29 28Q28 10 46 6M48 60V88" fill="none" stroke="#fffbb5" stroke-linecap="round" stroke-width="5"/>
+        </g>
+        <use href="#dlspark" x="9" y="16" width="23" height="23" color="#fffce1"/>
+      </symbol>
+      <symbol id="dlsafe" viewBox="0 0 100 100">
+        <path d="M25 49V30C25-2 75-2 75 30V49" stroke="#5a3025" stroke-width="20" fill="none"/>
+        <path d="M25 49V30C25-2 75-2 75 30V49" stroke="#ffd671" stroke-width="10" fill="none"/>
+        <rect x="8" y="37" width="84" height="58" rx="14" fill="#d87714" stroke="#63311c" stroke-width="6"/>
+        <rect x="11" y="39" width="78" height="47" rx="11" fill="url(#dlgold)"/>
+        <path d="M19 56Q19 45 30 45H70" stroke="#fff9aa" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M44 66a10 10 0 1 1 12 0L59 79H41Z" fill="#5b3426"/>
+      </symbol>
+      <symbol id="dlchain" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="87" rx="14" fill="#352940" fill-opacity=".12" stroke="#605168" stroke-width="4"/>
+        <path d="M5 80 65 70 94 54" stroke="#45313b" stroke-width="13" stroke-linecap="round"/>
+        <path d="M5 80 65 70 94 54" stroke="#eef0f9" stroke-width="5.5" stroke-dasharray="9 7" stroke-linecap="round"/>
+        <use href="#dlsafe" x="44" y="40" width="56" height="56"/>
+      </symbol>
+      <symbol id="dlgoldpair" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="85" rx="14" fill="#b0f5d5" stroke="#008770" stroke-width="5"/>
+        <use href="#dlkey" x="5" y="2" width="90" height="90"/>
+      </symbol>
+      <linearGradient id="dlrose" x1=".1" y1="0" x2=".25" y2="1">
+        <stop stop-color="#ffac9f"/><stop offset=".54" stop-color="#fc7182"/><stop offset="1" stop-color="#de3b6e"/>
+      </linearGradient>
+      <symbol id="dlmoon" viewBox="0 0 100 100">
+        <path d="M49 7C20 10 2 39 11 65C21 97 68 107 91 67Q58 76 45 51Q34 30 49 7Z" fill="#f9a02d" stroke="#92364c" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M47 7C15 12 1 51 24 73Q50 96 89 67Q58 76 45 51Q34 30 47 7Z" fill="#fff2a2"/>
+        <path d="M30 21 Q18 31 18 49" fill="none" stroke="#fffef3" stroke-width="6" stroke-linecap="round"/>
+        <use href="#dlspark" x="53" y="6" width="43" height="43" color="#fffdea"/>
+      </symbol>
+      <symbol id="dlmemory" viewBox="0 0 100 100">
+        <rect x="2" y="3" width="96" height="95" rx="16" fill="#b72d57" stroke="#682c49" stroke-width="3.5"/>
+        <rect x="3" y="2" width="94" height="87" rx="15" fill="url(#dlrose)" stroke="#802f48" stroke-width="3.4"/>
+        <rect x="10" y="9" width="80" height="73" rx="10" fill="none" stroke="#ffd9ba" stroke-width="2.7"/>
+        <use href="#dlmoon" x="17" y="13" width="66" height="66"/>
+        <use href="#dlspark" x="13" y="12" width="16" height="16" color="#fff"/>
+        <use href="#dlspark" x="75" y="67" width="12" height="12" color="#ffedc7"/>
+      </symbol>
+      <symbol id="dlmemoryOn" viewBox="0 0 100 100">
+        <rect x="4.5" y="4" width="91" height="84" rx="13" fill="none" stroke="#f45077" stroke-width="5"/>
+        <circle cx="77" cy="71" r="21.5" fill="#92364c"/>
+        <circle cx="77" cy="69" r="20" fill="#ff597d" stroke="#ffead6" stroke-width="2"/>
+        <use href="#dlmoon" x="60" y="52" width="34" height="34"/>
+      </symbol>
       <linearGradient id="dkl-gold" x2="0" y2="1"><stop stop-color="#fff894"/><stop offset=".43" stop-color="#ffda34"/><stop offset="1" stop-color="#ff9a1d"/></linearGradient>
-      <linearGradient id="dkl-bronze" x2=".3" y2="1"><stop stop-color="#ffeeab"/><stop offset=".43" stop-color="#ffb970"/><stop offset="1" stop-color="#d77149"/></linearGradient>
-      <symbol id="dkl-cup" viewBox="0 0 80 76">
-        <g stroke="#553422" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M20 13H5Q4 39 27 40M60 13H75Q76 39 53 40" fill="none" stroke-width="10"/><path d="M20 13H5Q4 39 27 40M60 13H75Q76 39 53 40" fill="none" stroke="#ffca43" stroke-width="3.5"/>
-          <path d="M34 45H46V54L56 62H24L34 54Z" fill="#ffb124"/>
-          <rect x="19" y="60" width="42" height="12" rx="4.5" fill="#c27545"/>
-          <path d="M17 7H63Q66 49 40 50Q14 49 17 7Z" fill="url(#dkl-gold)"/>
-          <rect x="13" y="4" width="54" height="9" rx="4.5" fill="#ffec74"/>
-          <path d="M24 19Q24 29 27 33" stroke="#fffddd" fill="none"/>
-          <path d="M40 18L44 25L52 26L46 32L47 40L40 36L33 40L34 32L28 26L36 25Z" stroke="#a86622" stroke-width="2.4" fill="#fff5af"/>
-        </g>
-      </symbol>
-      <symbol id="dkl-badge" viewBox="0 0 68 68">
-        <g stroke="#663720" stroke-width="3.6" stroke-linejoin="round">
-          <path d="M15 36L8 61L21 57L29 65L37 42L44 65L51 57L64 61L53 34" fill="#f26857"/>
-          <path d="M34 3L56 11Q61 43 34 53Q7 43 12 11Z" fill="url(#dkl-bronze)"/>
-          <path d="M34 9L50 15Q52 36 34 46Q16 36 18 15Z" fill="#da7954" stroke="#ffdf8f" stroke-width="2.3"/>
-          <path d="M34 14L38 22L47 23L40 30L42 39L34 34L26 39L28 30L21 23L30 22Z" fill="#fff290" stroke-width="2.4"/>
-        </g>
-      </symbol>
       <symbol id="dkl-crown" viewBox="0 0 70 44">
         <g stroke="#6e411d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
           <path d="M13 36L6 12L22 20L35 5L48 20L64 12L57 36Z" fill="url(#dkl-gold)"/>
@@ -57,7 +131,7 @@
   <main id="safe" data-ncq-no-main>
     <div id="game">
       <header>
-        <button id="trophy"><svg aria-hidden="true"><use href="#dkl-cup"/></svg><span id="place"></span><svg id="leagueLock" aria-hidden="true"><use href="#dkl-lock"/></svg></button>
+        <button id="trophy"><img class="leagueCup" src="assets/league-trophies.svg" alt=""><span id="place"></span><svg id="leagueLock" aria-hidden="true"><use href="#dkl-lock"/></svg></button>
         <h1><button id="help" data-i18n-attr="aria-label:help"><img src="assets/doku/duck_joy.webp" alt=""></button><span id="brand"></span></h1>
         <button id="wallet" data-i18n-attr="aria-label:shop"><i class="coin" data-ncq-collect-icon></i><span id="coins"></span></button>
         <button class="round" id="settings" data-i18n-attr="aria-label:settings"><img src="assets/doku/ic_gear.webp" alt=""></button>
@@ -83,6 +157,10 @@
         <div id="bursts" aria-hidden="true"></div>
         <div id="impact" aria-hidden="true"></div>
         <div id="coinGain" aria-hidden="true" hidden></div>
+        <div id="faceDebut" role="status" hidden>
+          <span data-i18n="newEmoji"></span>
+          <div id="debutFaces"></div>
+        </div>
       </section>
       <nav>
         <button id="hint" class="action"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
@@ -220,15 +298,36 @@
       </g>
     </svg>
   </div>
-  <div id="rise" hidden aria-hidden="true"><div id="riseCard"><div id="riseWindow"><div id="riseList"></div></div></div></div>
+  <div id="rise" hidden role="dialog" aria-modal="true" aria-labelledby="riseTitle">
+    <div id="riseCard">
+      <div id="riseHead">
+        <div id="riseReveal">
+          <div id="riseGain" role="status" hidden>
+            <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 19L12 10L22 19V25L12 16L2 25ZM2 9L12 0L22 9V15L12 6L2 15Z" fill="currentColor"/></svg>
+            <span id="riseDelta"></span><span id="risePlaces"></span>
+          </div>
+        </div>
+        <div id="riseInfo">
+          <div id="riseName"><span id="riseTitle"></span></div>
+          <div id="riseClock">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M12 6.3V12L16 14.3"/></svg>
+            <time></time>
+          </div>
+        </div>
+        <img id="riseCup" class="leagueCup" src="assets/league-trophies.svg" alt="">
+      </div>
+      <div id="riseWindow"><div id="riseList"></div></div>
+      <button class="action yellow" id="riseContinue" data-i18n="riseContinue" data-ncq-main="rise-continue"></button>
+    </div>
+  </div>
   <dialog id="league" aria-labelledby="leagueTitle">
     <div id="leagueHead">
       <div class="top">
         <button id="leagueHelp" data-i18n-attr="aria-label:help">?</button>
-        <h2><svg aria-hidden="true"><use href="#dkl-badge"/></svg><span id="leagueTitle"></span></h2>
+        <h2><img class="leagueCup" src="assets/league-trophies.svg" alt=""><span id="leagueTitle"></span></h2>
         <button class="close" data-i18n-attr="aria-label:close">×</button>
       </div>
-      <div id="leagueTimer"><svg aria-hidden="true"><use href="#dkl-clock"/></svg><time></time><span>AI × 49</span></div>
+      <div id="leagueTimer"><svg aria-hidden="true"><use href="#dkl-clock"/></svg><time></time></div>
       <div id="podium"></div>
     </div>
     <div id="leagueList" class="scroll"></div>
@@ -238,21 +337,46 @@
     </div>
   </dialog>
   <dialog id="leagueRules" aria-labelledby="rulesTitle">
-    <h2><svg aria-hidden="true"><use href="#dkl-badge"/></svg><span id="rulesTitle"></span></h2>
+    <h2><img class="leagueCup" src="assets/league-trophies.svg" alt=""><span id="rulesTitle"></span></h2>
     <div class="scroll">
       <p id="leagueLocked" data-i18n="leagueLocked"></p>
       <p data-i18n="leagueIntro"></p>
-      <div id="tiers">
-        <span>1–10</span><span data-i18n="promote"></span>
-        <span>11–30</span><span data-i18n="stay"></span>
-        <span>31–50</span><span data-i18n="drop"></span>
-      </div>
-      <p data-i18n="framePrize"></p>
+      <div id="tiers"></div>
       <p data-i18n="goldRule"></p>
-      <p id="starRule"></p>
+      <div class="goldRates"><i class="goldPoint" aria-hidden="true"></i><span id="goldByTier"></span></div>
       <p id="lastLeague" hidden></p>
+      <section id="leaguePrizes" hidden>
+        <h3 data-i18n="rankPrizes"></h3>
+        <p data-i18n="prizeRule"></p>
+        <table aria-labelledby="prizeBandsTitle">
+          <thead><tr>
+            <th scope="col" id="prizeBandsTitle" data-i18n="rankLabel"></th>
+            <th scope="col"><img src="assets/coin.webp" data-i18n-attr="alt:coinLabel" alt=""></th>
+            <th scope="col"><img src="assets/doku/ic_bulb.webp" data-i18n-attr="alt:hint" alt=""></th>
+            <th scope="col"><img src="assets/shuffle.svg" data-i18n-attr="alt:mix" alt=""></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
     </div>
     <button class="action yellow ok" data-ncq-main="league-rule-ok" data-i18n="ok"></button>
+  </dialog>
+  <dialog id="leaguePrize" aria-labelledby="prizeTitle" aria-describedby="prizePlace prizeNext">
+    <div class="prizeHero">
+      <h2 id="prizeTitle" data-i18n="prizeWon"></h2>
+      <img class="leagueCup" src="assets/league-trophies.svg" alt="">
+      <div id="prizePlace"></div>
+      <span id="prizePoints"></span>
+    </div>
+    <div class="prizeBody">
+      <div id="prizeItems">
+        <div data-item="coins"><img src="assets/coin.webp" alt=""><span data-i18n="coinLabel"></span><b></b></div>
+        <div data-item="hints"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><b></b></div>
+        <div data-item="mixes"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><b></b></div>
+      </div>
+      <p id="prizeNext"></p>
+    </div>
+    <button class="action yellow ok" data-ncq-main="league-prize" data-i18n="ok"></button>
   </dialog>
   <dialog id="failure" aria-labelledby="failTitle">
     <div class="top">
@@ -277,12 +401,34 @@
       <button class="action yellow" id="accept" data-ncq-main="accept-choice"></button>
     </div>
   </dialog>
+  <dialog id="tileLesson" aria-labelledby="lessonTitle" aria-describedby="lessonTip">
+    <div class="lessonContent">
+      <div class="lessonHeading">
+        <span data-i18n="newTile"></span>
+        <h2 id="lessonTitle"></h2>
+      </div>
+      <div class="lessonScene" aria-hidden="true">
+        <div class="lessonExample">
+          <div class="lessonPair"><i></i><i></i></div>
+          <i class="lessonTarget"></i>
+        </div>
+      </div>
+      <p id="lessonTip"></p>
+    </div>
+    <button class="action yellow ok" data-i18n="ok" data-ncq-main="tile-lesson"></button>
+  </dialog>
   <dialog id="guide" aria-labelledby="helpTitle">
     <div class="top"><h2 id="helpTitle" data-i18n="help"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
       <div class="demo"><img src="assets/stickers/doku-0.png" alt=""><img src="assets/stickers/bunny-2.png" alt=""><img src="assets/stickers/doku-0.png" alt=""></div>
       <p data-i18n="rule"></p>
       <p data-i18n="heartRule"></p>
+      <div class="tileGuide">
+        <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlice"/></svg><span data-i18n="iceTip"></span>
+        <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlback"/></svg><span id="coverRule" data-i18n="coverPlayTip"></span>
+        <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlsafe"/></svg><span data-i18n="lockTip"></span>
+        <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlmemory"/></svg><span data-i18n="memoryTip"></span>
+      </div>
       <p data-i18n="earn"></p>
       <p data-i18n="tips"></p>
     </div>
@@ -433,6 +579,7 @@
         <div id="stampSlots" aria-hidden="true"></div>
       </div>
       <p id="notice" aria-live="polite"></p>
+      <label id="kitFormat" hidden><input id="kitStill" type="checkbox"><span data-i18n="kitStill"></span></label>
       <button id="kitLink" hidden data-i18n="kitTitle"></button>
       <button class="action pink" id="choose" hidden></button>
       <div class="row" id="fileActions">

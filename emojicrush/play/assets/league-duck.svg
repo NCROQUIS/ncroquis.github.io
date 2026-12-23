@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 142">
+  <defs>
+    <linearGradient id="lf-copper" x1="0" y1="0" x2=".9" y2=".8">
+      <stop stop-color="#fff7c1"/><stop offset=".24" stop-color="#ffce89"/><stop offset=".54" stop-color="#db8743"/><stop offset=".84" stop-color="#a0481c"/><stop offset="1" stop-color="#ffbc71"/>
+    </linearGradient>
+    <radialGradient id="lf-head" cx=".36" cy=".22" r=".81">
+      <stop stop-color="#ffe5a3"/><stop offset=".5" stop-color="#fcb069"/><stop offset=".83" stop-color="#d27537"/><stop offset=".97" stop-color="#9c471f"/><stop offset="1" stop-color="#fdbb71"/>
+    </radialGradient>
+    <linearGradient id="lf-gold"><stop stop-color="#9d4922"/><stop offset=".12" stop-color="#e7994d"/><stop offset=".28" stop-color="#ffde97"/><stop offset=".48" stop-color="#eb9f57"/><stop offset=".78" stop-color="#a8471f"/><stop offset=".95" stop-color="#ef9b52"/><stop offset="1" stop-color="#a35021"/></linearGradient>
+    <linearGradient id="lf-leaf" x2=".6" y2="1"><stop stop-color="#fff3a1"/><stop offset=".5" stop-color="#ffd973"/><stop offset="1" stop-color="#ce7630"/></linearGradient>
+    <g id="lf-sprig">
+      <path d="M83 115Q38 95 40 55" fill="none" stroke="#f1b566" stroke-width="1.7"/>
+      <g fill="url(#lf-leaf)">
+        <path d="M40 61Q27 51 39 31Q48 46 40 61M43 76Q25 74 19 52Q37 55 43 76M43 77Q40 60 56 51Q60 65 43 77"/>
+        <path d="M52 91Q33 94 21 77Q41 75 52 91M51 90Q47 78 61 66Q67 81 51 90M66 105Q45 113 32 96Q51 92 66 105M66 104Q52 95 68 81Q74 94 66 104M85 115Q71 127 50 116Q65 108 85 115"/>
+      </g>
+    </g>
+    <path id="lf-glint" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="#fffab7"/>
+    <path id="lf-badge" d="M0 -10L3 -4L10 -3L5 2L6 9L0 6L-6 9L-5 2L-10 -3L-3 -4Z"/>
+  </defs>
+  <ellipse cx="130" cy="132" rx="57" ry="5" fill="#041c1f" opacity=".55"/>
+  <use href="#lf-sprig"/><use href="#lf-sprig" transform="translate(260 0) scale(-1 1)"/>
+  <g stroke="#5a2e1b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M97 100Q99 116 87 123V131H173V123Q161 113 163 100Z" fill="url(#lf-gold)"/>
+    <rect x="91" y="97" width="78" height="10" rx="5" fill="url(#lf-gold)"/>
+    <path d="M96 100H164" stroke="#fff3b4" stroke-width="2"/>
+    <rect x="84" y="123" width="92" height="10" rx="4" fill="url(#lf-gold)"/>
+    <path d="M89 125H171" stroke="#ffd689" stroke-width="2"/>
+    <use href="#lf-badge" transform="translate(130 115) scale(.82)" fill="#ffeb87" stroke="#843918"/>
+    <path fill="url(#lf-copper)" d="M106 75C90 71 77 64 77 54C77 50 79 49 82 49C76 36 90 40 96 49L111 60L152 60L169 46C180 37 185 42 180 50C190 50 183 70 156 75Q153 101 130 101Q103 101 106 75Z"/>
+    <path d="M82 56Q86 66 101 68M161 66Q175 56 177 46" fill="none" stroke="#ffe5aa" stroke-width="3.4"/>
+    <path d="M100 88C90 78 92 99 110 103Q124 103 117 90Q112 82 106 90Q105 83 100 88ZM160 88C170 78 168 99 150 103Q136 103 143 90Q148 82 154 90Q155 83 160 88Z" fill="url(#lf-copper)"/>
+    <path d="M126 23C116 13 122 5 132 7Q143 10 134 21C160 23 166 42 166 57C166 75 153 84 131 84C106 84 93 74 94 56C95 40 104 26 126 23Z" fill="url(#lf-head)"/>
+    <path d="M124 21Q114 16 110 24M127 23Q119 8 132 9" stroke="#ffeab0" stroke-width="3" fill="none"/>
+    <path d="M102 47Q107 32 123 30" stroke="#fff1ba" stroke-width="4.5" fill="none"/>
+    <path d="M105 38L107 35" fill="none" stroke="#fffbd1" stroke-width="3"/>
+    <path d="M123 63Q130 84 137 63Z" fill="#692e18"/>
+    <path d="M120 60Q130 51 141 60C144 68 117 68 120 60Z" fill="#ffb634"/>
+    <path d="M126 59L131 58.5" stroke="#fff5ab" stroke-width="1.8"/>
+    <g stroke="none">
+      <ellipse cx="113" cy="52" rx="3.6" ry="4.3" fill="#482718"/><ellipse cx="147" cy="51" rx="3.6" ry="4.3" fill="#482718"/>
+      <path d="M107 61H112M148 60H153" stroke="#ca5f2d" stroke-width="5"/>
+    </g>
+  </g>
+  <use href="#lf-glint" transform="translate(84 33) scale(.86)"/><use href="#lf-glint" transform="translate(186 87) scale(.68)"/>
+  <use href="#lf-glint" transform="translate(60 24) scale(.42)"/><use href="#lf-glint" transform="translate(193 48) scale(.43)"/>
+  <use href="#lf-glint" transform="translate(95 124) scale(.57)"/>
+</svg>

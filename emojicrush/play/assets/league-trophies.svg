@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="120" viewBox="0 0 720 120" stroke-linejoin="round" stroke-linecap="round">
+  <title>Doku Emoji Link League Trophies</title>
+  <defs>
+    <linearGradient id="copper" x2=".82" y2=".66">
+      <stop stop-color="#e78147"/><stop offset=".29" stop-color="#ffda98"/><stop offset=".53" stop-color="#ffa764"/><stop offset=".8" stop-color="#d56534"/><stop offset="1" stop-color="#ffb75d"/>
+    </linearGradient>
+    <linearGradient id="silver" x2=".83" y2=".7">
+      <stop stop-color="#9eacca"/><stop offset=".29" stop-color="#fff"/><stop offset=".59" stop-color="#d5edff"/><stop offset=".84" stop-color="#7b99c4"/><stop offset="1" stop-color="#d9e6ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".65" y2=".88">
+      <stop stop-color="#ffae09"/><stop offset=".22" stop-color="#fff597"/><stop offset=".43" stop-color="#ffde35"/><stop offset=".77" stop-color="#ffa30a"/><stop offset="1" stop-color="#ffdd48"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".82" y2=".8">
+      <stop stop-color="#20bcad"/><stop offset=".27" stop-color="#d6fff2"/><stop offset=".48" stop-color="#80f8e1"/><stop offset=".78" stop-color="#1fcdb2"/><stop offset="1" stop-color="#53efc4"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".76" y2=".82">
+      <stop stop-color="#397aff"/><stop offset=".28" stop-color="#e0feff"/><stop offset=".51" stop-color="#72e4ff"/><stop offset=".79" stop-color="#3a98ff"/><stop offset="1" stop-color="#88faff"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".84" y2=".8">
+      <stop stop-color="#b56bfa"/><stop offset=".33" stop-color="#ffcaff"/><stop offset=".57" stop-color="#de9cff"/><stop offset=".83" stop-color="#9952e7"/><stop offset="1" stop-color="#f299ff"/>
+    </linearGradient>
+    <linearGradient id="stand" x2="0" y2="1"><stop stop-color="#935d42"/><stop offset="1" stop-color="#502b28"/></linearGradient>
+    <path id="handles" d="M32 31H9Q7 61 39 65M88 31H111Q113 61 81 65" fill="none"/>
+    <path id="bowl" d="M27 26H93C92 63 85 77 60 78C35 77 28 63 27 26Z"/>
+    <path id="rim" d="M29 19H91A6.5 6.5 0 0 1 91 32H29A6.5 6.5 0 0 1 29 19Z"/>
+    <path id="stem" d="M51 73H69Q66 88 79 91L82 99H38L41 91Q54 88 51 73Z"/>
+    <path id="plinth" d="M39 93H81Q87 93 88 99L90 108Q91 113 85 113H35Q29 113 30 108L32 99Q33 93 39 93Z"/>
+    <g id="shine" fill="none" stroke="#fffce0">
+      <path d="M30 24H50M57 24H59" stroke-width="4" opacity=".94"/>
+      <path d="M36 39L38 49" stroke-width="4.8" opacity=".92"/>
+      <path d="M46 68Q54 74 65 72" stroke-width="2.6" opacity=".55"/>
+    </g>
+    <g id="doku">
+      <g fill="#392129" stroke="none"><ellipse cx="46" cy="48" rx="4" ry="5"/><ellipse cx="74" cy="48" rx="4" ry="5"/></g>
+      <path d="M39 56H44M76 56H81" stroke="#f96d60" stroke-width="4.5" opacity=".92"/>
+      <ellipse cx="60" cy="58" rx="10.4" ry="6.8" fill="#ffab31" stroke="#5e3018" stroke-width="3.7"/>
+      <path d="M57 58H63" stroke="#6e381b" stroke-width="2.8"/>
+    </g>
+    <g id="gem">
+      <path d="M60 15L71 25L60 37L49 25Z" stroke-width="3.6"/>
+      <path d="M60 19L64 24L55 25Z" stroke="none" fill="#fff" opacity=".94"/>
+    </g>
+    <g id="wing">
+      <path d="M36 41Q16 38 4 25Q3 42 15 50L8 49Q12 63 26 65L20 68Q28 78 44 73Z"/>
+      <path d="M16 42L31 51M20 56L35 60" fill="none" stroke-width="3.6"/>
+    </g>
+    <g id="wings"><use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(120 0) scale(-1 1)"/></g>
+    <g id="crystal">
+      <path d="M23 22L41 47L36 77L8 54L3 33L19 38Z" fill="url(#ice)"/>
+      <path d="M8 39L30 56L23 48L20 42ZM14 54L31 60L32 69Z" fill="#1e6fea" stroke="none"/>
+      <path d="M8 38L15 48M24 30L26 42" fill="none" stroke="white" stroke-width="2.8"/>
+    </g>
+    <path id="glint" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10" fill="#fff" stroke="none"/>
+  </defs>
+  <!-- Cells are in the order of divisions in src/league.js. -->
+  <g id="bronze" stroke="#613121" stroke-width="5" fill="url(#copper)">
+    <use xlink:href="#handles" stroke-width="13"/><use xlink:href="#handles" stroke="#f79551" stroke-width="5"/>
+    <use xlink:href="#stem"/><use xlink:href="#plinth" fill="url(#stand)"/>
+    <rect x="42" y="99" width="36" height="8" rx="3" fill="#ffb672" stroke="none"/>
+    <use xlink:href="#bowl"/><use xlink:href="#rim"/><use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <path d="M63 19Q72 7 60 6Q51 5 49 11" fill="none" stroke-width="6"/>
+  </g>
+  <g id="silver-cup" transform="translate(120)" stroke="#37445e" stroke-width="5" fill="url(#silver)">
+    <path d="M31 26L10 20L14 46L36 64M89 26L110 20L106 46L84 64" stroke-width="13" fill="none"/>
+    <path d="M31 26L10 20L14 46L36 64M89 26L110 20L106 46L84 64" stroke-width="5" stroke="#dfecff" fill="none"/>
+    <use xlink:href="#stem"/><use xlink:href="#plinth" fill="#607baa"/>
+    <rect x="41" y="99" width="38" height="8" rx="3" stroke="none"/>
+    <use xlink:href="#bowl"/><use xlink:href="#rim"/><use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <path d="M47 18Q34 0 56 11L60 16L64 11Q86 0 73 18Z" stroke-width="4"/>
+    <use xlink:href="#gem" fill="#83bcff"/>
+  </g>
+  <g id="gold-cup" transform="translate(240)" stroke="#713917" stroke-width="5" fill="url(#gold)">
+    <use xlink:href="#handles" stroke-width="14"/><use xlink:href="#handles" stroke="#ffd542" stroke-width="6"/>
+    <use xlink:href="#stem"/><use xlink:href="#plinth" fill="url(#stand)"/>
+    <rect x="39" y="99" width="42" height="8" rx="3" stroke="none"/>
+    <path d="M60 93L71 103L60 113L49 103Z" fill="#ff6149" stroke-width="3.7"/>
+    <use xlink:href="#bowl"/>
+    <path d="M29 24L25 7L45 16L60 3L75 16L95 7L91 24Z" stroke-width="4.6"/>
+    <use xlink:href="#rim"/><use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <use xlink:href="#gem" fill="#ff5847"/>
+    <use xlink:href="#glint" x="86" y="35"/>
+  </g>
+  <g id="platinum" transform="translate(360)" stroke="#165365" stroke-width="4.9" fill="url(#mint)">
+    <use xlink:href="#wings" fill="url(#silver)"/>
+    <use xlink:href="#stem" fill="url(#silver)"/><use xlink:href="#plinth" fill="#228c92"/>
+    <path d="M40 103H80" stroke="#a3fff1" stroke-width="6"/>
+    <path d="M47 80H73" stroke="#165365" stroke-width="9"/><path d="M47 80H73" stroke="#80ffe8" stroke-width="4"/>
+    <use xlink:href="#bowl"/>
+    <path d="M28 23L19 8Q32 6 46 15L60 20L74 15Q88 6 101 8L92 23Z" fill="url(#silver)"/>
+    <use xlink:href="#rim" fill="url(#silver)"/><use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <path d="M60 3L75 19L60 37L45 19Z" stroke-width="4.2"/>
+    <path d="M60 10L68 19H52Z" fill="#fff" stroke="none"/><path d="M60 30L68 19H60" fill="#008f96" stroke="none"/>
+    <use xlink:href="#glint" x="90" y="31"/>
+  </g>
+  <g id="diamond" transform="translate(480)" stroke="#233f83" stroke-width="4.8" fill="url(#ice)">
+    <use xlink:href="#crystal"/><use xlink:href="#crystal" transform="translate(120 0) scale(-1 1)"/>
+    <use xlink:href="#stem"/><use xlink:href="#plinth" fill="#4862c3"/>
+    <path d="M39 103H81" stroke="#adf6ff" stroke-width="6"/>
+    <path d="M60 91L71 102L60 114L49 102Z" stroke-width="3.7"/>
+    <use xlink:href="#bowl"/><use xlink:href="#rim" fill="url(#silver)"/>
+    <use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <path d="M36 15L47 4H73L84 15L60 37Z"/>
+    <path d="M40 15H80L60 33Z" stroke="none" fill="#1a77f0"/>
+    <path d="M50 15L60 6L70 15L60 33Z" stroke="none" fill="#80f6ff"/>
+    <path d="M50 15L60 6L70 15Z" stroke="none" fill="#fff"/>
+    <use xlink:href="#glint" x="85" y="27"/>
+  </g>
+  <g id="master" transform="translate(600)" stroke="#492253" stroke-width="4.8" fill="url(#gold)">
+    <use xlink:href="#wings"/>
+    <use xlink:href="#stem"/><use xlink:href="#plinth" fill="url(#violet)"/>
+    <rect x="36" y="99" width="48" height="8" rx="3" stroke="none"/>
+    <path d="M60 91L73 102L60 115L47 102Z" fill="#ff4876" stroke-width="4"/>
+    <path d="M56 101L60 96L64 100Z" fill="#fff7cf" stroke="none"/>
+    <use xlink:href="#bowl" fill="url(#violet)"/>
+    <path d="M28 27L18 8L43 16L60 3L77 16L102 8L92 27Z"/>
+    <use xlink:href="#rim"/><use xlink:href="#shine"/><use xlink:href="#doku"/>
+    <path d="M60 8L73 23L60 37L47 23Z" fill="#fc437f" stroke-width="4"/>
+    <path d="M60 13L67 22H53Z" fill="#ffdfc5" stroke="none"/>
+    <use xlink:href="#glint" x="89" y="27"/><use xlink:href="#glint" x="29" y="57"/>
+  </g>
+</svg>

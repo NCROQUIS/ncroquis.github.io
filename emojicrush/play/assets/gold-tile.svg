@@ -1,7 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-<defs><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#ffb813"/><stop offset=".5" stop-color="#fff36d"/><stop offset="1" stop-color="#ffb31d"/></linearGradient></defs>
-<rect x="1" y="2" width="98" height="98" rx="18" fill="#623813"/>
-<rect x="2" y="1.5" width="96" height="94" rx="16" fill="#e78818" stroke="#844515" stroke-width="3"/>
-<rect x="6" y="6" width="88" height="81" rx="13" fill="#fff9db" stroke="url(#rim)" stroke-width="7"/>
-<path d="M9 26V18Q9 9 20 9H45" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <defs>
+  <linearGradient id="wall">
+   <stop stop-color="#9f4307"/><stop offset=".08" stop-color="#ec8700"/><stop offset=".17" stop-color="#ffd443"/><stop offset=".24" stop-color="#e78601"/><stop offset=".7" stop-color="#c45a00"/><stop offset=".88" stop-color="#ffb20d"/><stop offset="1" stop-color="#9c3900"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2=".3" y2="1">
+   <stop stop-color="#fffab2"/><stop offset=".27" stop-color="#ffeb54"/><stop offset=".55" stop-color="#f29b04"/><stop offset=".82" stop-color="#d97c00"/><stop offset="1" stop-color="#ffc31a"/>
+  </linearGradient>
+  <linearGradient id="bullion" x1="0" y1=".15" x2="1" y2=".85">
+   <stop stop-color="#ffbd0b"/><stop offset=".25" stop-color="#ffdc32"/><stop offset=".25" stop-color="#ffed75"/><stop offset=".39" stop-color="#ffe560"/><stop offset=".39" stop-color="#ffd323"/><stop offset=".47" stop-color="#ffce15"/><stop offset=".56" stop-color="#ffbe05"/><stop offset=".76" stop-color="#ffac00"/><stop offset=".76" stop-color="#ffcc1b"/><stop offset="1" stop-color="#ffe85b"/>
+  </linearGradient>
+ </defs>
+ <rect x="1" y="3" width="98" height="97" rx="18" fill="#54351b"/>
+ <rect x="2.3" y="2" width="95.4" height="94" rx="16" fill="url(#wall)" stroke="#713509" stroke-width="3.6"/>
+ <rect x="2.3" y="2" width="95.4" height="83" rx="15.5" fill="url(#bevel)" stroke="#843e07" stroke-width="3.3"/>
+ <path d="M7 10L16 17L16 70L6 77Q3.6 73 3.6 68V19Q3.6 14 7 10" fill="#ffbc06"/>
+ <path d="M94 10L84 18V69L94 76Q96 74 96 68V18Q96 13 94 10" fill="#e58300"/>
+ <rect x="8.6" y="8" width="82.8" height="71.6" rx="10" fill="url(#bullion)" stroke="#ffe66c" stroke-width="2"/>
+ <path d="M7 35V18Q7 6 20 6H53M60 6H71" stroke="#fffbd3" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+ <path d="M19 80H81Q92 80 92 70" fill="none" stroke="#ffed72" stroke-width="3" stroke-linecap="round"/>
+ <path d="M14 86H83" stroke="#ffe657" opacity=".5" stroke-width="1.8"/>
 </svg>

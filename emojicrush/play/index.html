@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=8bb0b23c949882c7-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=5d7057e6d173d408-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -14,23 +14,61 @@
   <title>Doku Emoji Link</title>
   <link rel="icon" href="assets/stickers/doku-0.png">
   <link rel="stylesheet" href="game.css">
+  <link rel="preload" as="image" href="assets/coin-spin.webp">
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="dkl-gold" x2="0" y2="1"><stop stop-color="#fff894"/><stop offset=".43" stop-color="#ffda34"/><stop offset="1" stop-color="#ff9a1d"/></linearGradient>
+      <linearGradient id="dkl-bronze" x2=".3" y2="1"><stop stop-color="#ffeeab"/><stop offset=".43" stop-color="#ffb970"/><stop offset="1" stop-color="#d77149"/></linearGradient>
+      <symbol id="dkl-cup" viewBox="0 0 80 76">
+        <g stroke="#553422" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M20 13H5Q4 39 27 40M60 13H75Q76 39 53 40" fill="none" stroke-width="10"/><path d="M20 13H5Q4 39 27 40M60 13H75Q76 39 53 40" fill="none" stroke="#ffca43" stroke-width="3.5"/>
+          <path d="M34 45H46V54L56 62H24L34 54Z" fill="#ffb124"/>
+          <rect x="19" y="60" width="42" height="12" rx="4.5" fill="#c27545"/>
+          <path d="M17 7H63Q66 49 40 50Q14 49 17 7Z" fill="url(#dkl-gold)"/>
+          <rect x="13" y="4" width="54" height="9" rx="4.5" fill="#ffec74"/>
+          <path d="M24 19Q24 29 27 33" stroke="#fffddd" fill="none"/>
+          <path d="M40 18L44 25L52 26L46 32L47 40L40 36L33 40L34 32L28 26L36 25Z" stroke="#a86622" stroke-width="2.4" fill="#fff5af"/>
+        </g>
+      </symbol>
+      <symbol id="dkl-badge" viewBox="0 0 68 68">
+        <g stroke="#663720" stroke-width="3.6" stroke-linejoin="round">
+          <path d="M15 36L8 61L21 57L29 65L37 42L44 65L51 57L64 61L53 34" fill="#f26857"/>
+          <path d="M34 3L56 11Q61 43 34 53Q7 43 12 11Z" fill="url(#dkl-bronze)"/>
+          <path d="M34 9L50 15Q52 36 34 46Q16 36 18 15Z" fill="#da7954" stroke="#ffdf8f" stroke-width="2.3"/>
+          <path d="M34 14L38 22L47 23L40 30L42 39L34 34L26 39L28 30L21 23L30 22Z" fill="#fff290" stroke-width="2.4"/>
+        </g>
+      </symbol>
+      <symbol id="dkl-crown" viewBox="0 0 70 44">
+        <g stroke="#6e411d" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+          <path d="M13 36L6 12L22 20L35 5L48 20L64 12L57 36Z" fill="url(#dkl-gold)"/>
+          <rect x="11" y="33" width="48" height="8" rx="3" fill="#ffd641"/>
+          <circle cx="6" cy="11" r="4" fill="#fff48c"/><circle cx="64" cy="11" r="4" fill="#fff48c"/><circle cx="35" cy="6" r="4" fill="#fff48c"/>
+          <path d="M35 16L40 23L35 29L30 23Z" fill="#fe7766" stroke-width="2"/>
+        </g>
+      </symbol>
+      <symbol id="dkl-up" viewBox="0 0 22 22"><path d="M3 17L11 11L19 17M3 10L11 4L19 10" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="dkl-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fffdf2" stroke="currentColor" stroke-width="2.6"/><path d="M12 5.5V12L17 15" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+      <symbol id="dkl-loc" viewBox="0 0 24 24"><g stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 1V5M12 19V23M1 12H5M19 12H23"/></g><circle cx="12" cy="12" r="3.7" fill="currentColor"/></symbol>
+      <symbol id="dkl-lock" viewBox="0 0 70 80"><g stroke="#56341f" stroke-linejoin="round" stroke-width="4"><path d="M14 35V24A21 21 0 0 1 56 24V35H46V24A11 11 0 0 0 24 24V35Z" fill="#d4e5e4"/><rect x="4" y="31" width="62" height="45" rx="10" fill="url(#dkl-gold)"/><path d="M12 47Q12 39 20 39" stroke="#fff5ad" stroke-linecap="round" fill="none"/></g><path d="M31 56A8 8 0 1 1 39 56L41 67H29Z" fill="#613728"/></symbol>
+    </defs>
+  </svg>
   <main id="safe" data-ncq-no-main>
     <div id="game">
       <header>
-        <button class="round" id="help" data-i18n-attr="aria-label:help">?</button>
-        <h1><img src="assets/doku/duck_joy.webp" alt=""><span id="brand"></span></h1>
+        <button id="trophy"><svg aria-hidden="true"><use href="#dkl-cup"/></svg><span id="place"></span><svg id="leagueLock" aria-hidden="true"><use href="#dkl-lock"/></svg></button>
+        <h1><button id="help" data-i18n-attr="aria-label:help"><img src="assets/doku/duck_joy.webp" alt=""></button><span id="brand"></span></h1>
+        <button id="wallet" data-i18n-attr="aria-label:shop"><i class="coin" data-ncq-collect-icon></i><span id="coins"></span></button>
         <button class="round" id="settings" data-i18n-attr="aria-label:settings"><img src="assets/doku/ic_gear.webp" alt=""></button>
       </header>
       <div id="journey">
-        <button id="trip"><img id="tripIcon" alt=""><span id="tripName"></span></button>
+        <span id="level"><span id="levelText"></span></span>
         <span id="difficulty"><span id="tierLabel"></span></span>
-        <button id="wallet" data-i18n-attr="aria-label:shop"><i class="coin"></i><span id="coins"></span><b>+</b></button>
+        <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
       </div>
       <div id="status">
-        <span id="level"></span>
-        <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
+        <div id="roundStars" role="img" aria-live="polite" hidden></div>
         <div id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
           <div id="progress"></div>
           <span id="count"></span>
@@ -44,6 +82,7 @@
         </svg>
         <div id="bursts" aria-hidden="true"></div>
         <div id="impact" aria-hidden="true"></div>
+        <div id="coinGain" aria-hidden="true" hidden></div>
       </section>
       <nav>
         <button id="hint" class="action"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
@@ -56,6 +95,165 @@
       <button class="action" id="replay" data-ncq-main="replay" data-i18n="retry"></button>
     </div>
   </main>
+  <template id="direction"><svg aria-hidden="true"><use href="#dkl-up"/></svg></template>
+  <template id="crown"><svg class="crown" aria-hidden="true"><use href="#dkl-crown"/></svg></template>
+  <div id="starFlights" aria-hidden="true"></div>
+  <div id="difficultyIntro" role="status" hidden>
+    <div class="dk-veil"></div>
+    <svg viewBox="0 135 360 390" aria-hidden="true">
+      <defs>
+        <linearGradient id="dk-gold" x2="0" y2="1">
+          <stop stop-color="#fffbb5"/><stop offset=".35" stop-color="#ffe958"/><stop offset="1" stop-color="#ffab18"/>
+        </linearGradient>
+        <linearGradient id="dk-paper" x2="0" y2="1">
+          <stop stop-color="#fff"/><stop offset=".54" stop-color="#fffdf2"/><stop offset="1" stop-color="#fff0bc"/>
+        </linearGradient>
+        <linearGradient id="dk-banner" x2="0" y2="1">
+          <stop style="stop-color:var(--lit)"/><stop offset=".25" style="stop-color:var(--bright)"/>
+          <stop offset=".72" style="stop-color:var(--base)"/><stop offset="1" style="stop-color:var(--edge)"/>
+        </linearGradient>
+        <linearGradient id="dk-beam">
+          <stop stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".42"/>
+          <stop offset=".83" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="dk-soft">
+          <stop style="stop-color:var(--lit)" stop-opacity=".7"/><stop offset=".5" style="stop-color:var(--base)" stop-opacity=".32"/>
+          <stop offset="1" style="stop-color:var(--base)" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="dk-cut" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="3.1" result="edge"/>
+          <feFlood flood-color="#fffce9" result="white"/>
+          <feComposite in="white" in2="edge" operator="in" result="outline"/>
+          <feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <g id="dk-flare" stroke-linejoin="round">
+          <path d="M0 -14 Q2 -2 11 0 Q2 2 0 14 Q-2 2 -11 0 Q-2 -2 0 -14Z" stroke="#fffbe4" stroke-width="2.6" fill="url(#dk-gold)"/>
+        </g>
+        <g id="dk-bolt" stroke-linejoin="round">
+          <path d="M-7 -34 L19 -34 -1 -6 16 -8 -19 35 -7 5 -23 8Z" fill="url(#dk-gold)" stroke="#fff7d7" stroke-width="11"/>
+          <path d="M-7 -34 L19 -34 -1 -6 16 -8 -19 35 -7 5 -23 8Z" fill="url(#dk-gold)" stroke="#573020" stroke-width="4"/>
+          <path d="M-5 -29 L11 -29 -9 -4 1 -23 -7 -23Z" fill="#fff"/>
+        </g>
+        <path id="dk-tail" d="M73 348 Q40 348 13 358 Q9 360 12 364 L29 386 15 415 Q13 421 19 420 Q46 411 77 409 L98 373Z" stroke-linejoin="round"/>
+        <path id="dk-ribbon" d="M65 321 Q180 300 295 321 Q306 323 304 335 L299 392 Q298 400 289 398 Q180 378 71 398 Q62 400 61 392 L56 335 Q54 323 65 321 Z"/>
+        <clipPath id="dk-sweep-mask"><use href="#dk-ribbon"/></clipPath>
+        <g id="dk-fold">
+          <use href="#dk-tail" fill="var(--edge)" stroke="#492621" stroke-width="5.5"/>
+          <path d="M19 362 L52 356 55 363 24 367 M22 413 L33 389 40 401 66 396 67 403Z" fill="var(--bright)"/>
+          <path d="M63 392 L78 409 98 391Z" fill="#91351c" stroke="#492621" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+        <text id="dk-label" x="180"></text>
+        <path id="dk-rays" d="M176 227L180 142 185 227Q180 238 176 227 M176 433L180 518 185 433Q180 422 176 433"/>
+        <g id="dk-burst">
+          <use href="#dk-rays" fill="#fffadc"/>
+          <use href="#dk-rays" transform="rotate(20 180 330)" fill="var(--lit)"/>
+          <use href="#dk-rays" transform="rotate(40 180 330)" fill="var(--lit)"/>
+        </g>
+        <g id="dk-confetti">
+          <use x="48" y="294" href="#dk-flare"/>
+          <use x="306" y="256" href="#dk-flare"/>
+          <use href="#dk-flare" transform="translate(101 177) scale(.65)"/>
+          <use href="#dk-flare" transform="translate(26 320) scale(.5)"/>
+          <use href="#dk-flare" transform="translate(326 278) scale(.52)"/>
+        </g>
+        <g id="dk-little-lines" fill="url(#dk-gold)" stroke="#fff5cd" stroke-linejoin="round" stroke-width="2.5">
+          <path d="M0 0 L-29 -8 Q-34 -10 -30 -16 L-26 -20 Q-23 -22 -19 -19Z"/>
+          <path d="M6 -10 L-11 -32 Q-14 -36 -10 -39 L-5 -41 Q0 -43 1 -37Z"/>
+        </g>
+      </defs>
+      <g class="dk-art">
+        <ellipse cx="180" cy="306" rx="196" ry="179" fill="url(#dk-soft)"/>
+        <g class="dk-impact">
+          <use href="#dk-burst"/><use href="#dk-burst" transform="rotate(60 180 330)"/><use href="#dk-burst" transform="rotate(120 180 330)"/>
+        </g>
+        <g class="dk-sticker">
+          <g class="dk-duck-size">
+            <g class="dk-duck">
+              <image class="only-hard" id="dk-think" x="86" y="185" width="180" height="180" filter="url(#dk-cut)"/>
+              <image class="only-super" id="dk-super" x="75" y="152" width="210" height="210" filter="url(#dk-cut)"/>
+            </g>
+            <g class="dk-emote">
+              <g class="only-hard">
+                <use href="#dk-little-lines" transform="translate(112 261) rotate(4) scale(.86)"/>
+                <g transform="translate(261 230) rotate(18)" stroke="#4c291f" stroke-linejoin="round">
+                  <path d="M-6 2 L-10 -26 Q-11 -34 0 -34 Q11 -34 10 -26 L6 2 Q5 7 0 7 Q-5 7 -6 2Z" fill="url(#dk-gold)" stroke="#fffae5" stroke-width="10"/>
+                  <circle cy="19" r="7" fill="#ffb62d" stroke="#fffae5" stroke-width="10"/>
+                  <path d="M-6 2 L-10 -26 Q-11 -34 0 -34 Q11 -34 10 -26 L6 2 Q5 7 0 7 Q-5 7 -6 2Z" fill="url(#dk-gold)" stroke-width="4"/>
+                  <circle cy="19" r="7" fill="#ffb62d" stroke-width="4"/>
+                </g>
+              </g>
+              <g class="only-super">
+                <use href="#dk-bolt" transform="translate(73 228) rotate(-54) scale(.82)"/>
+                <use href="#dk-bolt" transform="translate(296 217) rotate(18) scale(.83)"/>
+              </g>
+            </g>
+          </g>
+          <g class="dk-ribbon-size">
+            <g class="dk-wrap">
+              <g transform="rotate(-3 180 354)">
+                <g class="dk-tails"><use href="#dk-fold"/><use href="#dk-fold" transform="translate(360 0) scale(-1 1)"/></g>
+                <use href="#dk-ribbon" stroke="#492621" stroke-width="11" fill="var(--edge)" transform="translate(0 3)"/>
+                <use href="#dk-ribbon" stroke="#492621" stroke-width="10" fill="url(#dk-banner)"/>
+                <use href="#dk-ribbon" stroke="var(--ice)" stroke-width="3.6" fill="none"/>
+                <path d="M66 336 Q65 328 73 328 Q116 320 145 321 Q101 325 75 333 Q70 334 69 341Z" fill="#fff9db" opacity=".84"/>
+                <path d="M69 388 Q179 366 291 388" stroke="var(--edge)" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <g class="only-hard">
+                  <use href="#dk-flare" transform="translate(84 359) scale(.85)"/>
+                  <use href="#dk-flare" transform="translate(276 359) scale(.85)"/>
+                </g>
+                <g class="dk-title">
+                  <use href="#dk-label" stroke="#55261b" stroke-width="9" fill="#55261b" transform="translate(0 3.2)"/>
+                  <use href="#dk-label" stroke="#55261b" stroke-width="8" fill="url(#dk-paper)"/>
+                </g>
+                <g clip-path="url(#dk-sweep-mask)"><path class="dk-sweep" d="M8 293 H73 L9 411 H-56Z" fill="url(#dk-beam)"/></g>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g class="dk-sparks">
+          <g class="dk-spark-size"><use href="#dk-confetti"/></g>
+          <g class="dk-ribbon-size">
+            <use x="98" y="436" href="#dk-flare"/>
+            <use href="#dk-flare" transform="translate(273 445) scale(.76)"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div id="rise" hidden aria-hidden="true"><div id="riseCard"><div id="riseWindow"><div id="riseList"></div></div></div></div>
+  <dialog id="league" aria-labelledby="leagueTitle">
+    <div id="leagueHead">
+      <div class="top">
+        <button id="leagueHelp" data-i18n-attr="aria-label:help">?</button>
+        <h2><svg aria-hidden="true"><use href="#dkl-badge"/></svg><span id="leagueTitle"></span></h2>
+        <button class="close" data-i18n-attr="aria-label:close">×</button>
+      </div>
+      <div id="leagueTimer"><svg aria-hidden="true"><use href="#dkl-clock"/></svg><time></time><span>AI × 49</span></div>
+      <div id="podium"></div>
+    </div>
+    <div id="leagueList" class="scroll"></div>
+    <div id="leagueFoot">
+      <div><span id="leagueGoal"></span><button id="findMe"><svg aria-hidden="true"><use href="#dkl-loc"/></svg><span data-i18n="myRank"></span></button></div>
+      <button class="action yellow ok" data-ncq-main="league-play" data-i18n="leaguePlay"></button>
+    </div>
+  </dialog>
+  <dialog id="leagueRules" aria-labelledby="rulesTitle">
+    <h2><svg aria-hidden="true"><use href="#dkl-badge"/></svg><span id="rulesTitle"></span></h2>
+    <div class="scroll">
+      <p id="leagueLocked" data-i18n="leagueLocked"></p>
+      <p data-i18n="leagueIntro"></p>
+      <div id="tiers">
+        <span>1–10</span><span data-i18n="promote"></span>
+        <span>11–30</span><span data-i18n="stay"></span>
+        <span>31–50</span><span data-i18n="drop"></span>
+      </div>
+      <p data-i18n="framePrize"></p>
+      <p data-i18n="goldRule"></p>
+      <p id="starRule"></p>
+      <p id="lastLeague" hidden></p>
+    </div>
+    <button class="action yellow ok" data-ncq-main="league-rule-ok" data-i18n="ok"></button>
+  </dialog>
   <dialog id="failure" aria-labelledby="failTitle">
     <div class="top">
       <img src="assets/doku/duck_sad.webp" alt="">
@@ -101,6 +299,7 @@
         </div>
         <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
       </div>
+      <button id="kitOptions" hidden><span data-i18n="kitTitle"></span><span aria-hidden="true">›</span></button>
       <button id="resetData" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>
@@ -114,6 +313,41 @@
       <button id="app-version" data-ncq-version></button>
     </div>
     <button class="action yellow ok" data-ncq-main="settings" data-i18n="ok"></button>
+  </dialog>
+  <dialog id="kitConsent" aria-labelledby="kitQuestion" aria-describedby="kitExplain">
+    <div class="top">
+      <h2 id="kitQuestion" data-i18n="kitAsk"></h2>
+      <button class="close" data-i18n-attr="aria-label:close">×</button>
+    </div>
+    <div class="scroll">
+      <img id="kitAward" alt="">
+      <p id="kitExplain"></p>
+      <button id="kitHelp" data-i18n="kitHelp"></button>
+    </div>
+    <div class="row">
+      <button class="action" id="kitNo" data-ncq-main="no-auto" data-i18n="kitNo" autofocus></button>
+      <button class="action yellow" id="kitYes" data-ncq-main="yes-auto" data-i18n="kitYes"></button>
+    </div>
+  </dialog>
+  <dialog id="kitPanel" aria-labelledby="kitHeading">
+    <div class="top"><h2 id="kitHeading" data-i18n="kitTitle"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
+    <div class="scroll">
+      <label><span data-i18n="kitAuto"></span><input type="checkbox" id="kitAuto"></label>
+      <p id="kitFolder"></p>
+      <section id="kitGalaxy" hidden>
+        <h3 data-i18n="kitGalaxy"></h3>
+        <p data-i18n="kitGalaxySteps"></p>
+      </section>
+      <section id="kitKeyboard" hidden>
+        <h3 data-i18n="kitKeyboard"></h3>
+        <p id="kitSteps"></p>
+      </section>
+    </div>
+    <div class="row">
+      <button class="action blue" data-ncq-main="kit-settings" id="kitEnable" data-i18n="kitSettings" hidden></button>
+      <button class="action yellow" data-ncq-main="kit-picker" id="kitPick" data-i18n="kitPick" hidden></button>
+      <button class="action yellow ok" data-ncq-main="kit-ok" id="kitOk" data-i18n="ok"></button>
+    </div>
   </dialog>
   <dialog id="legacyStage" aria-labelledby="legacyTitle" aria-describedby="legacyQuestion">
     <div class="top"><h2 id="legacyTitle" data-i18n="oldStage"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
@@ -199,6 +433,7 @@
         <div id="stampSlots" aria-hidden="true"></div>
       </div>
       <p id="notice" aria-live="polite"></p>
+      <button id="kitLink" hidden data-i18n="kitTitle"></button>
       <button class="action pink" id="choose" hidden></button>
       <div class="row" id="fileActions">
         <a class="action blue" id="save" data-i18n="save" download></a>
@@ -211,6 +446,7 @@
   <script src="ncq/save.js"></script>
   <script src="ncq/sound.js"></script>
   <script src="ncq/device.js"></script>
+  <script src="ncq/collect.js"></script>
   <script src="ncq/settings.js"></script>
   <script src="ncq/popup.js"></script>
   <script src="ncq/toast.js"></script>

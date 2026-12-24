@@ -137,7 +137,11 @@ const NcqSafeCore = (function () {
     var vp = viewport();
     var low = Number.isFinite(minAspect) && minAspect >= 1 ? minAspect : 12 / 9;
     var high = Number.isFinite(maxAspect) && maxAspect >= low ? maxAspect : Math.max(low, 20 / 9);
-    return NcqSafeCore.fit(bounds(vp, space()), vp.w > vp.h, low, high);
+    // A fixed player orientation also applies to resizable windows where the
+    // browser may decline the physical screen lock. In automatic mode, follow the host.
+    var mode = w.NcqDisplay && w.NcqDisplay.orientation;
+    var wide = mode === "landscape" || (mode !== "portrait" && vp.w > vp.h);
+    return NcqSafeCore.fit(bounds(vp, space()), wide, low, high);
   }
 
   function describe(el) {

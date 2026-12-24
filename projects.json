@@ -136,9 +136,9 @@
     "version": "0.9.0",
     "developer": "ncroquis-dev",
     "category": "퍼즐",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.emojicrush",
     "icon": "03ba6a2d9b1e",
-    "stores": "",
+    "stores": "googleplay",
     "apple": "",
     "toss_app": "",
     "kakaopay": ""

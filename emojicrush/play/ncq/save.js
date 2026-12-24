@@ -31,7 +31,8 @@
 //
 // 저장은 늘 기기(localStorage)에 바로 해요. 클라우드 백업은 출시 빌드가 켜 줄 때만(window.NCQ.NCQ_SAVE와 NcqAuth) 해요:
 // 토스는 토스 계정, 구글플레이는 Play 게임즈로 사용자를 알아서 다시 설치하거나 기기를 바꿔도 저장이 돌아와요.
-// 클라우드에 올리는 건 결제·보상(grant)·초기화·backup()이면 바로, 보통 저장(update·값 하나씩)은 마지막 백업 뒤 하루가
+// init에서 accountSlots:true는 로그인 환경·계정별 기기 저장, autoBackup:false는 일반 저장의 최초·하루 백업을 꺼요.
+// 기본으로 클라우드에 올리는 건 결제·보상(grant)·초기화·backup()이면 바로, 보통 저장(update·값 하나씩)은 마지막 백업 뒤 하루가
 // 지났을 때만이에요 (서버 쓰기를 줄여요. 앱을 열 때 클라우드 저장을 받아 보는 건 그대로).
 // 인터넷이 없으면 기기에 남겨 두고 다시 연결되면 올려요. 두 기기에서 따로 바뀌었으면 더 최근 저장을 고르고, 다른 쪽에만 있는
 // 보상(grant)을 다시 더해요 (init의 merge로 직접 합칠 수도 있어요). 개발 중(npm run dev)에는 기기에만 저장해요.
@@ -39,7 +40,7 @@
   "use strict";
   var w = typeof window !== "undefined" ? window : null;
   if (!w) return;
-  var VERSION = 4;
+  var VERSION = 5;
   if (w.NcqSave && w.NcqSave.version >= VERSION) return; // 두 번 불러도 한 번만
   var PREFIX = "ncq:save:";
 // BEGIN NcqSaveCore
@@ -209,7 +210,10 @@ const NcqSaveCore = (function () {
     for (i = 0; i < 24; i++) out += abc.charAt((bytes ? bytes[i] : Math.floor(Math.random() * 256)) % abc.length);
     return out;
   }
-  function key(suffix) { return PREFIX + cfg.id + (suffix || ""); }
+  // Only opt-in cloud games use slots. Never use the last player of another
+  // environment as the offline default, even for the same package and game.
+  function slot(player) { return cfg.slots + (player ? "player:" + player : "guest"); }
+  function key(suffix) { return (cfg.slots ? slot(cfg.player) : PREFIX + cfg.id) + (suffix || ""); }
   function readRaw(k) {
     try { return w.localStorage.getItem(k); } catch (e) { return own(memory, k) ? memory[k] : null; }
   }
@@ -229,8 +233,9 @@ const NcqSaveCore = (function () {
     return {v: 1, sid: newId(), rev: 0, base: 0, dirty: false, at: 0, owner: owner || null, data: fill(clone(cfg.data)), rc: {},
       up: 0, hot: false};
   }
-  function load() {
-    var raw = readRaw(key()), r = null;
+  function load(path) {
+    path = path || key();
+    var raw = readRaw(path), r = null;
     if (!raw) return null;
     try {
       if (raw.indexOf(STORE_TAG) === 0) {
@@ -242,8 +247,8 @@ const NcqSaveCore = (function () {
       }
     } catch (e) { r = null; }
     if (!isObj(r) || r.v !== 1 || typeof r.sid !== "string" || !isObj(r.data)) {
-      writeRaw(key(":broken"), raw); // 읽지 못한 저장은 지우지 않고 따로 둬요
-      warn("broken", "기기 저장을 읽지 못해 처음부터 시작해요 (예전 저장은 " + key(":broken") + "에 남겨 뒀어요).");
+      writeRaw(path + ":broken", raw);
+      warn("broken", "읽지 못한 기기 저장을 따로 보관했어요.");
       return null;
     }
     r.rc = isObj(r.rc) ? r.rc : {};
@@ -269,7 +274,53 @@ const NcqSaveCore = (function () {
       return json;
     }
   }
-  function store() { return writeRaw(key(), sealed(plain())); }
+  function store() {
+    if (!writeRaw(key(), sealed(plain()))) return false;
+    // A failed slot write must never move the offline pointer.
+    if (cfg.slots && cfg.player && cfg.last !== cfg.player && writeRaw(cfg.slots + "last", cfg.player)) cfg.last = cfg.player;
+    return true;
+  }
+  function ownedSlot(player) {
+    var r = load(slot(player));
+    if (r && (!r.owner || r.owner === player)) return r;
+    // v4 used one active save and an archive per displaced account. Read
+    // those only after authentication, and leave them intact for old builds.
+    var old = PREFIX + cfg.id;
+    var active = load(old), parked = load(old + ":account-" + player);
+    if (!parked || parked.owner !== player) parked = null;
+    if (!active || active.owner !== player) return parked;
+    // v4 may already have re-downloaded the very same backup. A timer
+    // checkpoint alone can make that older copy dirty again on pagehide.
+    if (parked && parked.dirty && !active.hot && parked.base === active.base && parked.sid === active.sid) {
+      if (!active.dirty || parked.hot) return parked;
+      var ids = Object.keys(active.rc);
+      if (cfg.merge && ids.length === Object.keys(parked.rc).length && ids.every(function (id) { return own(parked.rc, id); })) {
+        try {
+          var merged = cfg.merge(clone(active.data), clone(parked.data), {sameAccount:true});
+          if (isObj(merged)) {
+            active.data = fill(merged);
+            active.rev = Math.max(active.rev, parked.rev);
+            active.at = Math.max(active.at, parked.at);
+          }
+        } catch (e) { warn("migration", "기존 보관본을 합치지 못해 현재 저장을 유지해요.", e); }
+      }
+    }
+    return active;
+  }
+  function selectSlot(player) {
+    if (cfg.player === player) return;
+    var previous = cfg.player, saved = ownedSlot(player);
+    cfg.player = player;
+    cloud.checked = null;
+    cloud.restored = false;
+    // Keep a first-time guest's pre-login progress only on its first link.
+    if (previous || saved) {
+      use(saved || fresh(null));
+      cloud.restored = !!saved;
+    }
+    store();
+    if (previous || saved) emit("account");
+  }
   function emit(source) {
     var data = getData(), info = {source: source};
     listeners.slice().forEach(function (fn) {
@@ -296,7 +347,23 @@ const NcqSaveCore = (function () {
       return api;
     }
     cfg = {id: id, data: isObj(opts.data) ? clone(opts.data) : {}, merge: typeof opts.merge === "function" ? opts.merge : null};
-    use(load() || fresh());
+    cfg.autoBackup = opts.autoBackup !== false;
+    cfg.backupRequest = 0;
+    var auth = w.NCQ && w.NCQ.NCQ_AUTH;
+    if (opts.accountSlots === true && cloudOn() && auth && (auth.environment === "test" || auth.environment === "prod")) {
+      cfg.slots = PREFIX + id + ":env:" + auth.environment + ":";
+      cfg.last = cfg.player = readRaw(cfg.slots + "last") || null;
+    }
+    var local = load();
+    if (cfg.slots && (!local || (local.owner && local.owner !== cfg.player))) {
+      cfg.player = null;
+      local = null;
+    }
+    use(local || fresh());
+    if (cfg.slots && w.NcqAuth.account) {
+      var current = w.NcqAuth.account();
+      if (current && current.player) selectSlot(current.player);
+    }
     cloud.checked = null;
     store();
     notifyValues({source: "init"}); // init 전에 만든 값(on·bind)에 지금 값을 알려요
@@ -373,7 +440,7 @@ const NcqSaveCore = (function () {
     if (id) rec.rc[id] = {t: Date.now(), a: isObj(change) ? clone(change) : 0}; // a: 다른 기기 저장과 합칠 때 다시 더할 값
     rec.hot = true; // 결제·보상은 바로 올려요 (앱이 꺼져도 다음에 열면 올려요)
     var ok = commit(fill(draft), "grant", previous);
-    if (ok) schedule(0);
+    if (ok) { cfg.backupRequest++; schedule(0); }
     return ok;
   }
   function has(id) { ensure(); return own(rec.rc, String(id)); }
@@ -396,6 +463,7 @@ const NcqSaveCore = (function () {
     rec.base = base;
     rec.hot = true;
     if (!commit(getData(), "reset", previous) && keepGrants) return false;
+    cfg.backupRequest++;
     schedule(0);
     return true;
   }
@@ -407,7 +475,17 @@ const NcqSaveCore = (function () {
 
   // ------------------------------------------------------------ 클라우드 백업 (출시 빌드의 NcqAuth로)
   function cloudOn() { return !!(cfg && w.NCQ && w.NCQ.NCQ_SAVE && w.NcqAuth && w.NcqAuth.request); }
-  function call(method, body) { return w.NcqAuth.request("/save/v1/save", method, body); }
+  function call(method, body) {
+    if (!cfg.slots) return w.NcqAuth.request("/save/v1/save", method, body);
+    var player = cfg.player;
+    return w.NcqAuth.request("/save/v1/save", method, body, player).then(function (out) {
+      var current = w.NcqAuth.account && w.NcqAuth.account();
+      if (cfg.player !== player || (current && current.player !== player)) {
+        throw Object.assign(new Error("identity_changed"), {code:"identity_changed"});
+      }
+      return out;
+    });
+  }
   function parse(remote) {
     try {
       var s = JSON.parse(remote.data);
@@ -467,27 +545,36 @@ const NcqSaveCore = (function () {
     var action = NcqSaveCore.reconcile(!!remote, mine, !!remote && remote.rev === rec.base, !!rec.dirty, rec.rev === 0);
     if (action === "empty") {
       rec.owner = player;
-      if (rec.rev === 0 && !rec.dirty) { store(); return Promise.resolve({ok: true, restored: false}); }
       rec.base = 0;
+      if ((rec.rev === 0 && !rec.dirty) || (!cfg.autoBackup && !rec.hot)) {
+        store();
+        return Promise.resolve({ok: true, restored: false});
+      }
       return push(player, depth);
     }
     if (action === "current") return rec.dirty && due() ? push(player, depth) : Promise.resolve({ok: true, restored: false});
     var theirs = parse(remote);
     if (!theirs) return Promise.reject(Object.assign(new Error("bad_save"), {code: "bad_save"}));
-    if (action === "adopt") return Promise.resolve(adopt(remote, theirs, player));
+    // A newly made starter board must not cause a write on a clean reinstall.
+    if (action === "adopt" || (!cfg.autoBackup && !mine && !rec.hot && !Object.keys(rec.rc).length)) {
+      return Promise.resolve(adopt(remote, theirs, player));
+    }
     merge(remote, theirs, player);
     return push(player, depth).then(function (r) { r.restored = true; return r; });
   }
   function push(player, depth) {
     var body = JSON.stringify({sid: rec.sid, data: getData(), rc: rec.rc, at: rec.at});
     if (body.length > MAX_BYTES) return Promise.reject(Object.assign(new Error("too_large"), {code: "too_large"}));
-    var sent = rec.rev;
+    var sent = rec.rev, requested = cfg.backupRequest;
     return call("POST", {base: rec.base, save: body}).then(function (out) {
       if (out.conflict) return settle(out.save, player, depth + 1);
       rec.base = out.rev;
       rec.owner = player;
       rec.up = Date.now();
       if (rec.rev === sent) { rec.dirty = false; rec.hot = false; }
+      // Starting the next round while a milestone is in flight is a local
+      // change, not another milestone. A later grant must still be retried.
+      else if (!cfg.autoBackup && requested === cfg.backupRequest) rec.hot = false;
       store();
       cloud.at = Date.now();
       if (rec.dirty && due()) schedule(PUSH_WAIT); // 올리는 동안 grant가 왔으면 이어서
@@ -496,13 +583,18 @@ const NcqSaveCore = (function () {
   }
   function sync() {
     if (!cloudOn()) return Promise.resolve({ok: false, code: "disabled"});
-    if (syncing) return syncing;
+    if (syncing) {
+      var current = cfg.slots && w.NcqAuth.account && w.NcqAuth.account();
+      if (current && current.player !== cfg.player) return syncing.then(sync);
+      return syncing;
+    }
     syncing = w.NcqAuth.ready().then(function (me) {
       var player = me && me.player;
       if (!player) throw Object.assign(new Error("no_player"), {code: "no_player"});
       cloud.player = player;
       cloud.identity = me.identity || null;
-      if (rec.owner && rec.owner !== player) { // 다른 계정: 이 기기 저장은 따로 두고 그 계정의 저장으로
+      if (cfg.slots) selectSlot(player);
+      else if (rec.owner && rec.owner !== player) { // 다른 계정: 이 기기 저장은 따로 두고 그 계정의 저장으로
         stash("account-" + rec.owner);
         use(fresh(null));
         cloud.checked = null;
@@ -538,13 +630,14 @@ const NcqSaveCore = (function () {
   }
   function due() { // 클라우드에 올릴 때가 됐는지: 바로 올릴 변경, 처음 백업, 마지막 백업 뒤 하루 (시계를 크게 돌려도)
     if (!rec) return false;
-    return NcqSaveCore.due(!!rec.hot, rec.up || 0, Date.now());
+    return rec.hot || (cfg.autoBackup && NcqSaveCore.due(false, rec.up || 0, Date.now()));
   }
   function backup() {
     // NcqIap also calls backup after a server-wallet purchase. A records-only game
     // has no snapshot to force, and its records must keep their daily schedule.
     if (!cfg && recordStores && Object.keys(recordStores).length) return Promise.resolve({ok: true});
     ensure();
+    if (rec.dirty) cfg.backupRequest++;
     if (rec.dirty && !rec.hot) { rec.hot = true; store(); } // 게임이 직접 부르면 시간과 상관없이 올려요
     if (timer) { w.clearTimeout(timer); timer = null; }
     return sync().then(function (r) { return r.ok ? {ok: true} : {ok: false, code: r.code}; });
@@ -565,14 +658,14 @@ const NcqSaveCore = (function () {
       receipts: Object.keys(rec.rc).length, tamper: {storage: tamper.storage, at: tamper.at},
       cloud: {enabled: cloudOn(), player: cloud.player, identity: cloud.identity, base: rec.base, at: cloud.at,
         error: cloud.error, busy: !!syncing, restored: cloud.restored, backedUp: rec.up,
-        next: rec.dirty ? (due() ? 0 : rec.up + BACKUP_EVERY) : null}};
+        next: rec.dirty ? (due() ? 0 : cfg.autoBackup ? rec.up + BACKUP_EVERY : null) : null}};
   }
 
   try {
     w.addEventListener("storage", function (e) { // 같은 게임을 연 다른 탭이 저장했어요
       if (!cfg || e.key !== key()) return;
       var r = load();
-      if (r) { use(r); emit("other-tab"); }
+      if (r && (!cfg.slots || !r.owner || r.owner === cfg.player)) { use(r); emit("other-tab"); }
     });
     w.addEventListener("online", function () { if (cfg && rec.dirty && due()) sync(); });
     var d = w.document;

@@ -39,6 +39,22 @@ header button::before{content:"";position:absolute;inset:.9em;z-index:-1;border-
 #place:empty{display:none}
 #settings{width:13em}
 #settings img{width:7.5em;height:7.5em;object-fit:contain}
+#adFreeShortcut{width:17.6em;height:13.4em;flex-direction:column;color:#205373}
+#adFreeShortcut::before{inset:.2em .45em;border-radius:4em;background:#f5fffe;border-color:#68becf;box-shadow:inset 0 .6em #fff,0 .6em #50a5bd}
+#adFreeShortcut svg{height:8.15em;width:11em;flex:none;margin-top:-.5em}
+#adFreeShortcut span{white-space:nowrap;font-size:3.6em;line-height:1.06;letter-spacing:-.04em}
+/* Keep the original header geometry whenever the shortcut is absent. */
+#game:not(.compact) header.withAdFree{display:grid;grid-template-columns:minmax(0,1fr) 17.6em 21.3em 12em;gap:.7em}
+header.withAdFree #trophy{gap:.6em;padding:0 1.35em 0 1em}
+header.withAdFree #place{font-size:4.75em;min-width:1.84em}
+header.withAdFree #place:lang(zh){font-size:3.15em}
+header.withAdFree #place:lang(fr){font-size:4em}
+header.withAdFree #roundStars{margin-left:.18em;padding-left:1.1em;gap:.3em}
+header.withAdFree #roundStars .goldPoint{font-size:5.35em}
+header.withAdFree #wallet{gap:.7em;min-width:0;padding:0 1.4em 0 .7em}
+header.withAdFree #wallet .coin{width:7.6em;height:7.6em}
+header.withAdFree #settings{width:12em}
+header.withAdFree #settings::before{inset:1.1em .45em}
 #status{height:11em;background:white;border-radius:4em;box-shadow:0 .6em #b2dedb}
 #statusRow{position:relative;height:100%;gap:3.2em;padding:0 2.9em}
 #level{display:flex;align-items:center;max-width:30%;line-height:1;font-size:5.8em;letter-spacing:-.03em;white-space:nowrap}
@@ -237,7 +253,12 @@ p+p{margin-top:.6em}
 #adPrivacy,#restorePurchases{text-align:left;overflow-wrap:anywhere}
 #restoreStatus{font-size:.9em;color:#117664;padding:.4em .3em}
 #restoreStatus:empty{display:none}
-#prefs input{width:1.3em;height:1.3em;accent-color:#388976;margin:0}
+#prefs input[type=checkbox]{width:1.3em;height:1.3em;accent-color:#388976;margin:0}
+#prefs [data-ncq-account]{container-type:inline-size;padding:.35em .25em}
+#prefs .ncq-account-row{align-items:center;row-gap:.2em}
+#prefs .ncq-account-label{grid-column:1;font-size:1em;overflow-wrap:anywhere}
+#prefs [data-ncq-account-copy]{grid-column:2;grid-row:1;padding:.25em .85em;border-radius:.7em;background:#dff6ef;color:#167066}
+#prefs [data-ncq-account-id]{grid-column:1/-1;margin:0;padding:.55em;border:1px solid #d8c9b2;border-radius:.55em;background:#fffdf8;color:#49332b;font:14px/1.25 ui-monospace,Consolas,monospace;font-size:min(.94em,5.2cqw)}
 #testLevels{display:grid;grid-template-columns:1fr auto 1fr;gap:.45em;align-items:center;margin-bottom:.7em}
 #testLevels button{height:100%;min-height:2.9em;gap:.35em;padding:.35em .5em;color:#145b54;background:#d8f3ea;border:2px solid #8ecdbc;border-radius:.85em;box-shadow:inset 0 -3px #b5e5d8;font-size:.94em;overflow-wrap:anywhere}
 #testLevels button:disabled{opacity:.45;cursor:default;scale:1;translate:none}
@@ -324,6 +345,7 @@ select{border:2px solid var(--ink);background:#fff;border-radius:.6em;max-width:
 #game.compact #hud{container-type:inline-size}
 #game.compact header{height:auto;display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;margin-bottom:3em;font-size:clamp(.96em,1.5cqw,1.3em)}
 #game.compact #trophy{grid-column:1/-1;margin:0}
+#game.compact header.withAdFree{grid-template-columns:17.6em 22em 12em;gap:1em;font-size:1.45cqw}
 #game.compact #status{font-size:.69em;font-size:max(.69em,1.16cqw)}
 #game.compact #statusRow{gap:1.9em;padding:0 2em}
 #game.compact nav{flex-direction:column;align-items:stretch;justify-content:space-evenly}
@@ -612,8 +634,8 @@ body:has(#goalPicker[open]) #sticker::backdrop{background:transparent}
 }
 .awning{display:flex;flex:none;height:1.92em}
 #shop:has(#removeAds:not([hidden])){font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 41.8))}
-#shop:has([data-coin-ad]){font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 41.8))}
-#shop:has(#removeAds:not([hidden])):has([data-coin-ad]){font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 46.2))}
+#shop:has(.dailyCoins){font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 41.8))}
+#shop:has(#removeAds:not([hidden])):has(.dailyCoins){font-size:min(calc(var(--width) / 21.6),calc(var(--room) / 46.2))}
 .awning i{flex:1;background:#54cdb3;border-bottom:.14em solid var(--ink);border-radius:0 0 1em 1em;box-shadow:inset 0 -.29em #4c281825,inset 0 .22em #fff7;border-right:1px solid #673a2044}
 .awning i:nth-child(even){background:#fff9e7}
 #shop .top{position:relative;height:3.88em;padding:0 .6em 0 4.65em;gap:.48em}
@@ -663,9 +685,11 @@ body:has(#goalPicker[open]) #sticker::backdrop{background:transparent}
 .storeOffer .storePrice{width:5.81em;background:#86e9a8;height:2.28em;box-shadow:inset 0 .17em #fffa,inset 0 -.25em #227c574f,0 .1em #65371854;font-size:1.04em}
 #removeAds{background:linear-gradient(110deg,#c3ebff,#effaff 75%);border-color:#7bbada;box-shadow:0 .13em #5496be;margin-bottom:.87em}
 #removeAds small{color:#256181}
-.storeOffer[data-coin-ad]{background:linear-gradient(105deg,#d9f9f1,#f3fffa 78%);border-color:#54bca0;box-shadow:0 .13em #32967d}
-.storeOffer[data-coin-ad] small{color:#117664}
+.storeOffer.dailyCoins{background:linear-gradient(105deg,#d9f9f1,#f3fffa 78%);border-color:#54bca0;box-shadow:0 .13em #32967d}
+.storeOffer.dailyCoins small{color:#117664}
 .storeOffer[data-coin-ad] .storePrice{width:6.6em;background:#89dfff;box-shadow:inset 0 .17em #fffa,inset 0 -.25em #3098c75c,0 .1em #65371854}
+.dailyCoins:disabled{cursor:default;filter:grayscale(.85);scale:1;translate:none}
+.dailyCoins:disabled .storePrice{background:#e0e5e4;box-shadow:inset 0 .17em #fff9,inset 0 -.22em #0001}
 /* Purchase receipt. Each em in the frame is one unit of the portrait design. */
 #purchaseReward{
   --room:calc(100vh - var(--ncq-top) - var(--ncq-bottom) - 22px);
@@ -756,7 +780,7 @@ body:has(#purchaseReward[open]) :is(#shop,#failure,#choice)::backdrop,
 #purchaseBalance{display:flex;align-items:center;justify-content:center;gap:.58em;font-size:1.16em;padding:.35em;background:#fff0c9;border-radius:.75em}
 #balanceAfter{color:#117664}
 #choice:has(#packPicker:not([hidden])){font-size:min(calc(var(--span) / 21.5),calc(var(--room) / 22));width:var(--span);gap:.67em}
-#choice:has(#packPicker [data-coin-ad]){font-size:min(calc(var(--span) / 21.5),calc(var(--room) / 26.5))}
+#choice:has(#packPicker .dailyCoins){font-size:min(calc(var(--span) / 21.5),calc(var(--room) / 26.5))}
 #choice:has(#orderArt:not([hidden])){font-size:min(4.65vw,calc(var(--room) / 21.6),24px);gap:.78em}
 #choice:has(#orderArt svg) .ok{flex:.52}
 #choice:has(#orderArt svg) #accept{word-break:keep-all}

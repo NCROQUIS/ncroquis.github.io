@@ -60,10 +60,10 @@ function fail(error) {
   message.textContent = english ? 'Unable to load. Check your connection and WebGL 2 support.' : '게임을 열지 못했습니다. 연결과 브라우저의 WebGL 2 지원을 확인해 주세요.';
 }
 async function boot() {
-  const config = {"companyName": "NCROQUIS", "productName": "Guardians of Castle", "productVersion": "1.2.82", "streamingAssetsUrl": "StreamingAssets", "devicePixelRatio": 1, "dataUrl": "Build/d5a9861380cc5324299945900932cfee.data.unityweb", "frameworkUrl": "Build/872a0125981a5724a1f641b2d04639d5.framework.js.unityweb", "codeUrl": "Build/8b72b9ebac23be1bb8070b716f191875.wasm.unityweb"};
+  const config = {"companyName": "NCROQUIS", "productName": "Guardians of Castle", "productVersion": "1.2.82", "streamingAssetsUrl": "StreamingAssets", "devicePixelRatio": 1, "dataUrl": "Build/de1002ba9c7f99d45464f726ecf3ba70.data.unityweb", "frameworkUrl": "Build/1c1c32eed03724dd9e07e44668327a68.framework.js.unityweb", "codeUrl": "Build/8e1e61fa00d67a8d96e31fdcba9236e7.wasm.unityweb"};
   const script = document.createElement('script');
   await new Promise((resolve, reject) => {
-    script.src = 'Build/5ebc6f1e317c5e68aa4831e946c71622.loader.js';
+    script.src = 'Build/9f7dbd308a4bba20e8252869d3f5f190.loader.js';
     script.onload = resolve;
     script.onerror = reject;
     document.head.appendChild(script);

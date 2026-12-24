@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-ncq-orientation="portrait">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=135be9eafbe21ff4-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=94bde4c766112af4-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -17,6 +17,7 @@
   <link rel="preload" as="image" href="assets/coin-spin.webp">
 </head>
 <body>
+<div data-ncq-game-root>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
       <linearGradient id="dlcyan" x1="0" y1="0" x2=".28" y2="1">
@@ -123,6 +124,9 @@
         </g>
       </symbol>
       <symbol id="dkl-up" viewBox="0 0 22 22"><path d="M3 17L11 11L19 17M3 10L11 4L19 10" stroke="currentColor" fill="none" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="dkl-swap" viewBox="0 0 24 24">
+        <path d="M3 9a9.2 9.2 0 0 1 15-4l2.6 2.7M21 2v6h-6M21 15a9.2 9.2 0 0 1-15 4l-2.6-2.7M3 22v-6h6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/>
+      </symbol>
       <symbol id="dkl-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fffdf2" stroke="currentColor" stroke-width="2.6"/><path d="M12 5.5V12L17 15" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
       <symbol id="dkl-loc" viewBox="0 0 24 24"><g stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 1V5M12 19V23M1 12H5M19 12H23"/></g><circle cx="12" cy="12" r="3.7" fill="currentColor"/></symbol>
       <symbol id="dkl-lock" viewBox="0 0 70 80"><g stroke="#56341f" stroke-linejoin="round" stroke-width="4"><path d="M14 35V24A21 21 0 0 1 56 24V35H46V24A11 11 0 0 0 24 24V35Z" fill="#d4e5e4"/><rect x="4" y="31" width="62" height="45" rx="10" fill="url(#dkl-gold)"/><path d="M12 47Q12 39 20 39" stroke="#fff5ad" stroke-linecap="round" fill="none"/></g><path d="M31 56A8 8 0 1 1 39 56L41 67H29Z" fill="#613728"/></symbol>
@@ -150,10 +154,12 @@
               <img src="assets/clock.svg" alt=""><span id="timeLeft"></span>
               <span id="timeGain" aria-hidden="true" hidden></span>
             </div>
-            <div id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
-              <div id="progress"></div>
-              <span id="count"></span>
-            </div>
+            <button id="goalGauge" data-i18n-attr="aria-label:goal" aria-describedby="count stamps">
+              <span id="track" role="progressbar" aria-valuemin="0" data-i18n-attr="aria-label:pairs">
+                <span id="progress"></span>
+                <span id="count"></span>
+              </span>
+            </button>
             <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""><small id="stamps"></small></button>
             <div id="faceDebut" role="status" hidden>
               <span data-i18n="newEmoji"></span>
@@ -449,7 +455,7 @@
   <dialog id="guide" aria-labelledby="helpTitle">
     <div class="top"><h2 id="helpTitle" data-i18n="help"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
-      <div class="demo"><img src="assets/stickers/doku-0.png" alt=""><img src="assets/stickers/bunny-2.png" alt=""><img src="assets/stickers/doku-0.png" alt=""></div>
+      <div class="demo"><img data-face="doku-0" alt=""><img data-face="bunny-2" alt=""><img data-face="doku-0" alt=""></div>
       <p data-i18n="rule"></p>
       <p id="heartRule" data-i18n="heartRule"></p>
       <div class="tileGuide">
@@ -459,6 +465,14 @@
         <svg aria-hidden="true" viewBox="0 0 100 100"><use href="#dlmemory"/></svg><span data-i18n="memoryTip"></span>
       </div>
       <p data-i18n="earn"></p>
+      <div class="goalHelp">
+        <svg viewBox="0 0 108 80" aria-hidden="true">
+          <use href="#dkl-lock" width="70" height="80"/>
+          <circle cx="79" cy="50" r="27" fill="#91efd2" stroke="#442f2a" stroke-width="4"/>
+          <use href="#dkl-swap" x="64" y="35" width="30" height="30" color="#164d43"/>
+        </svg>
+        <span data-i18n="goalHelp"></span>
+      </div>
       <p data-i18n="tips"></p>
       <p id="timeTip" data-i18n="timeTip" hidden></p>
     </div>
@@ -467,6 +481,7 @@
   <dialog id="prefs" data-ncq-settings aria-labelledby="prefsTitle">
     <div class="top"><h2 id="prefsTitle" data-i18n="settings"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
+      
       <div class="preferences">
         <button id="help"><img src="assets/doku/duck_joy.webp" alt=""><span data-i18n="help"></span><span aria-hidden="true">›</span></button>
         <label><span data-i18n="language"></span><select id="language"></select></label>
@@ -477,6 +492,8 @@
         <label><span data-i18n="vibe"></span><input type="checkbox" id="haptic"></label>
       </div>
       <button id="kitOptions" hidden><span data-i18n="kitTitle"></span><span aria-hidden="true">›</span></button>
+      <button hidden id="restorePurchases" data-i18n="restorePurchases"></button>
+      <div id="restoreStatus" role="status"></div>
       <button id="resetData" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>
@@ -485,6 +502,7 @@
       </button>
       <button hidden id="feedback" data-i18n="feedback"></button>
       <button hidden id="survey" data-i18n="survey"></button>
+      <button hidden id="adPrivacy" data-i18n="adPrivacy"></button>
       <div data-ncq-auth hidden></div>
       <div data-ncq-account hidden></div>
       <button id="app-version" data-ncq-version></button>
@@ -590,6 +608,32 @@
       <use href="#store-disk" x="1" y="6"/>
       <use href="#store-disk" y="-1"/>
     </g>
+    <symbol id="store-ad-free" viewBox="0 0 128 100">
+      <g stroke="#493047" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="20" y="19" width="88" height="63" rx="15" fill="#559ad4" stroke-width="4"/>
+        <rect x="20" y="16" width="88" height="60" rx="14" fill="#91e5ff" stroke-width="4"/>
+        <path d="M28 36V30Q28 23 36 23H67" fill="none" stroke="#edfcff" stroke-width="5"/>
+        <path d="M54 32Q54 27 59 30L82 44Q86 47 82 50L59 64Q54 67 54 62Z" fill="#fffce9" stroke-width="3.5"/>
+        <path d="M30 84L98 14" stroke-width="17"/>
+        <path d="M30 84L98 14" stroke="#ff6b74" stroke-width="10"/>
+        <path d="M76 34L94 15" stroke="#ffc1a8" stroke-width="3"/>
+      </g>
+      <use href="#store-spark" x="6" y="8" width="18" height="22"/>
+      <use href="#store-spark" x="101" y="66" width="20" height="25"/>
+      <use href="#store-spark" x="112" y="53" width="10" height="12"/>
+    </symbol>
+    <symbol id="store-video" viewBox="0 0 128 100">
+      <ellipse cx="64" cy="88" rx="54" ry="6" fill="#25878e" opacity=".18"/>
+      <g transform="rotate(-8 53 46)" stroke="#493047" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="13" y="20" width="84" height="62" rx="15" fill="#4496c9" stroke-width="4"/>
+        <rect x="13" y="15" width="84" height="60" rx="14" fill="#81deff" stroke-width="4"/>
+        <path d="M21 34V29Q21 22 29 22H61" fill="none" stroke="#edfcff" stroke-width="5"/>
+        <path d="M44 32Q44 27 49 30L70 43Q74 46 70 49L49 62Q44 65 44 60Z" fill="#fffce9" stroke-width="3.5"/>
+      </g>
+      <use href="#store-coin" x="67" y="39" width="55" height="55" transform="rotate(12 94 66)"/>
+      <use href="#store-spark" x="98" y="9" width="18" height="23"/>
+      <use href="#store-spark" x="8" y="71" width="13" height="16"/>
+    </symbol>
     <symbol id="store-few" viewBox="0 0 128 100">
       <ellipse cx="64" cy="86" rx="52" ry="6" fill="#c97131" opacity=".22"/>
       <use href="#store-stack" transform="translate(24 34) scale(1.22)"/>
@@ -649,7 +693,7 @@
   </defs>
   </svg>
   <template id="packCard">
-    <button class="coinPack">
+    <button class="storeOffer">
       <svg viewBox="0 0 128 100" aria-hidden="true"><use/></svg>
       <span class="storeLabel"><span></span><small></small></span>
       <span class="storePrice"><span></span></span>
@@ -664,6 +708,11 @@
       <button class="close ok" data-ncq-main="shop-close" data-i18n-attr="aria-label:close">×</button>
     </div>
     <div id="storeShelves" class="scroll">
+      <button id="removeAds" class="storeOffer" data-ncq-main="shop-remove-ads" hidden>
+        <svg viewBox="0 0 128 100" aria-hidden="true"><use href="#store-ad-free"/></svg>
+        <span class="storeLabel"><span data-i18n="removeAds"></span><small data-i18n="oneTime"></small></span>
+        <span class="storePrice"><span></span></span>
+      </button>
       <section id="itemShelf">
         <h3 data-i18n="storeItems"></h3>
         <div id="products">
@@ -744,6 +793,9 @@
       </div>
       <div id="stickerArt" data-ncq-selectable>
         <img id="preview" alt="">
+        <button id="changeGoal" hidden data-i18n-attr="aria-label:changeGoal" aria-haspopup="dialog" aria-controls="goalPicker">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dkl-swap"/></svg>
+        </button>
         <svg id="stickerLock" viewBox="0 0 92 104" aria-hidden="true">
           <path id="rattleLines" d="M-3 24Q-18 38-12 55M-15 15Q-31 32-27 47M95 24Q110 38 104 55M107 15Q123 32 119 47" fill="none" stroke="#713d28" stroke-width="5" stroke-linecap="round"/>
           <g id="shackle" fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -761,6 +813,11 @@
           </g>
         </svg>
       </div>
+      <div id="goalGuide" role="status" hidden>
+        <img src="assets/doku/duck_joy.webp" alt="">
+        <span data-i18n="goalGuide"></span>
+        <span data-i18n="keepStamps"></span>
+      </div>
       <div id="stampCard" hidden>
         <p aria-live="polite"><span id="stampScore"></span><span id="stampRemaining"></span></p>
         <div id="stampSlots" aria-hidden="true"></div>
@@ -777,6 +834,27 @@
     </div>
     <div id="rewardEffects" aria-hidden="true"></div>
   </dialog>
+  <dialog id="goalPicker" aria-labelledby="goalTitle">
+    <div class="top">
+      <h2 id="goalTitle"></h2>
+      <button class="close" data-i18n-attr="aria-label:close">×</button>
+    </div>
+    <div id="goalCandidate" aria-live="polite">
+      <img alt="">
+      <div><span id="goalLabel"></span><div id="goalName"></div><span id="goalProgress"></span></div>
+    </div>
+    <div id="goalThemes">
+      <button id="prevTheme" data-i18n-attr="aria-label:prevTheme">‹</button>
+      <select id="goalTheme" data-i18n-attr="aria-label:themes"></select>
+      <button id="nextTheme" data-i18n-attr="aria-label:nextTheme">›</button>
+    </div>
+    <div id="goalChoices" class="scroll" role="group" aria-labelledby="goalTheme"></div>
+    <div class="row">
+      <button class="action ok" data-i18n="cancel"></button>
+      <button id="confirmGoal" class="action yellow" data-ncq-main="confirm-goal" data-i18n="setGoal" disabled></button>
+    </div>
+  </dialog>
+</div>
   <script src="ncq/save.js"></script>
   <script src="ncq/sound.js"></script>
   <script src="ncq/device.js"></script>

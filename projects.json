@@ -1,5 +1,23 @@
 [
   {
+    "codename": "fishbay",
+    "name": "피시 베이",
+    "summary": "버블 속 같은 물고기 세 마리를 모아 어항을 채우는 바닷속 퍼즐",
+    "pitch": "버블 속을 헤엄치는 물고기를 톡톡 눌러 같은 친구 셋을 모아 보세요. 대기 어항의 빈칸을 잘 활용해 새로운 물고기를 만나고 나만의 바다를 꾸며 보세요.",
+    "status": "개발 중",
+    "created": "2026-12-24",
+    "updated": "2026-12-24",
+    "version": "",
+    "developer": "byochan1994",
+    "category": "",
+    "play": "",
+    "icon": "",
+    "stores": "",
+    "apple": "",
+    "toss_app": "",
+    "kakaopay": ""
+  },
+  {
     "codename": "single-matgo",
     "name": "싱글 맞고",
     "summary": "혼자서 즐기는 맞고 카드 게임",

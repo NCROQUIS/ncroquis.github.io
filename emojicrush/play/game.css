@@ -118,9 +118,7 @@ header.withAdFree #settings::before{inset:1.1em .45em}
 .tile.shake{animation:shake .28s}
 .tile.leaving{z-index:3;pointer-events:none;transition:none;translate:none;scale:none;opacity:0}
 .tile.leaving .tileArt::after{transition:none}
-.tile.beginner .tileArt::after{background:#dcffaf;box-shadow:0 0 0 .72em #51d978;animation:firstPair .8s ease-in-out alternate infinite}
-.tile.selected:is(.beginner,.hinted) .tileArt::after{outline:.72em solid #ff9123;outline-offset:-.72em}
-@keyframes firstPair{to{background:#b4ff88;box-shadow:0 0 0 .94em #32ed78,inset 0 0 0 .7em #edffc2}}
+.tile.selected.hinted .tileArt::after{outline:.72em solid #ff9123;outline-offset:-.72em}
 #grid.shuffling{isolation:isolate;pointer-events:none}
 #grid.shuffling .tile{will-change:transform;translate:none;scale:none;transition:none}
 #grid.shuffling .tile::before{content:"";position:absolute;inset:11% 7% 5%;z-index:-1;border-radius:15%;background:#173d3655;box-shadow:0 .9em .75em #173d3655}
@@ -135,6 +133,47 @@ header.withAdFree #settings::before{inset:1.1em .45em}
 .tile:is([data-kind="cover"],[data-kind="moon"]) .tileArt::before{background:none}
 .tile:is([data-kind="moon"],[data-kind="key"],[data-kind="cover"]) .tileArt::after{inset:1%;border-radius:17%}
 .tile.nearby:not(.beginner) .tileArt::after{background:#aef9ec;box-shadow:0 0 0 .8em #3cefd7;animation:nearby .65s ease-in-out 3 forwards}
+/* Only the art bounces. The hit box stays fixed and memory flips keep their own transform. */
+/* Share layers so adjacent hints never draw a ripple across each other's face. */
+.tile.beginner{isolation:auto;--cue-red:#ff182b;--cue-period:1.5s;--cue-band:.65em}
+.tile.beginner .tileArt{z-index:2;animation:firstPair var(--cue-period) ease-in-out infinite}
+.tile.beginner .tileArt::after{
+  z-index:1;inset:2% 2% 6%;border-radius:18%;
+  background:linear-gradient(155deg,#ff766b18,transparent 60%,#ff530813);
+  box-shadow:0 0 0 .34em #930622,0 0 0 .85em white,0 .1em 1.75em .65em #9f002a80,
+    inset 0 0 0 var(--cue-band) var(--cue-red),inset 0 0 0 calc(var(--cue-band) + .43em) #fff7e4
+}
+.tile.beginner::before,.tile.beginner::after{
+  content:"";position:absolute;inset:1%;z-index:1;pointer-events:none;
+  border-radius:23%;border:.78em solid var(--cue-red);opacity:0;
+  box-shadow:0 0 0 .35em #fff,0 0 .95em #ed112b66;
+  animation:hintRipple var(--cue-period) ease-out infinite
+}
+.tile.beginner::after{animation-delay:calc(var(--cue-period) * .16)}
+@keyframes firstPair{
+  0%,60%,100%{scale:1;translate:0 0}
+  19%{scale:1.08;translate:0 -3%}
+  32%{scale:.99;translate:0 0}
+  44%{scale:1.045}
+}
+@keyframes hintRipple{
+  0%{scale:.98;opacity:.98}
+  24%{opacity:.92}
+  64%,100%{scale:1.68;opacity:0}
+}
+/* Keep the animation clocks running under the selection so cancelling restores both in sync. */
+.tile.beginner.selected{z-index:3;transform:none}
+.tile.beginner.selected .tileArt{scale:1.025!important;translate:0 -4%!important}
+.tile.beginner.selected img{transform:none}
+.tile.beginner.selected .tileArt::after{
+  background:#ffbd1424;
+  box-shadow:0 0 0 .42em #ae4b0c,0 0 0 .84em #fff,inset 0 0 0 1.08em #ff971c,inset 0 0 0 1.53em #fff58e
+}
+.tile.beginner.selected::before{visibility:hidden}
+.tile.beginner.selected::after{
+  inset:-11% -10% auto auto;z-index:3;width:39%;height:39%;border:none;box-shadow:none;
+  background:center/contain no-repeat url(assets/hint-check.svg);opacity:1!important;scale:1!important
+}
 .tile .released{animation:unlockTile .26s ease-out both}
 .tile.thawing{z-index:2}
 .tile svg.iceBurst,.lessonTarget svg.iceBurst{overflow:visible;pointer-events:none;animation:none}

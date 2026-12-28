@@ -112,53 +112,33 @@ var NcqDisplayCore = (function () {
     wake = held;
     poke();
   }
-  function orientationNotice(direction) {
-    var notice;
-    function update() {
-      if (!d.body) return;
-      var wrong = NcqDisplayCore.rotate_notice(direction, w.innerWidth, w.innerHeight);
-      if (!wrong) {
-        if (notice && notice.open) notice.close();
-        if (notice && !notice.showModal) {
-          root.removeAttribute("data-ncq-rotate");
-          notice.hidden = true;
-        }
-        return;
-      }
-      if (!notice) {
-        notice = d.createElement("dialog");
-        if (!notice.showModal) {
-          notice = d.createElement("div");
-          notice.setAttribute("role", "alert");
-          firstStyle("ncq-orientation-legacy", "html[data-ncq-rotate] body > :not(#ncq-orientation-notice){visibility:hidden!important}html[data-ncq-rotate] #ncq-orientation-notice{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:1em;background:#171a18;color:white;text-align:center;font:1rem/1.5 system-ui}");
-        }
-        notice.id = "ncq-orientation-notice";
-        var korean = /^(ko)(-|$)/i.test(root.lang || w.navigator.language || "ko");
-        notice.textContent = direction === "portrait"
-          ? (korean ? "세로로 돌리거나 창을 세로로 조절해 주세요." : "Rotate your device or resize the window to portrait.")
-          : (korean ? "가로로 돌리거나 창을 가로로 조절해 주세요." : "Rotate your device or resize the window to landscape.");
-        notice.setAttribute("aria-label", notice.textContent);
-        notice.addEventListener("cancel", function (event) { event.preventDefault(); });
-        firstStyle("ncq-orientation-style", "#ncq-orientation-notice[open]{position:fixed;inset:0;margin:auto;padding:1em 1.4em;max-width:85vw;border:0;border-radius:.5em;background:#202421;color:white;text-align:center;font:1rem/1.5 system-ui}#ncq-orientation-notice::backdrop{background:#171a18}");
-        d.body.appendChild(notice);
-      }
-      if (!notice.open && notice.showModal) notice.showModal();
-      if (!notice.showModal) {
-        notice.hidden = false;
-        root.setAttribute("data-ncq-rotate", "");
-      }
+  // The native player/host locks its own display. On the web, ask the browser
+  // to lock without entering fullscreen, changing focus or interrupting play.
+  function lockOrientation(mode) {
+    var screen = w.screen && w.screen.orientation;
+    if (!screen || typeof screen.lock !== "function") return;
+    var target = mode === "portrait" ? "portrait-primary" : "landscape";
+    function request() {
+      if (d.hidden) return;
+      try {
+        var pending = screen.lock(target);
+        if (pending && typeof pending.catch === "function") pending.catch(function () {});
+      } catch (err) { /* The host may disallow locks. Keep the logical orientation. */ }
     }
-    w.addEventListener("resize", update);
-    w.addEventListener("pageshow", update);
-    if (!d.body) d.addEventListener("DOMContentLoaded", update);
-    else update();
+    // A normal tab can reject a lock that succeeds later in fullscreen.
+    d.addEventListener("fullscreenchange", function () { if (d.fullscreenElement) request(); });
+    d.addEventListener("visibilitychange", request);
+    w.addEventListener("pageshow", function (event) { if (event.persisted) request(); });
+    request();
   }
   function step(fn) { try { fn(); } catch (e) { /* 하나가 안 돼도 게임과 나머지는 그대로 */ } }
 
+  var direction = cfg.orientation || (!platform && root && root.getAttribute("data-ncq-orientation"));
+  var mode = w.NCQ_LAYOUT_PREVIEW ? "both" :
+    NcqDisplayCore.orientation(direction !== "landscape", direction !== "portrait");
   if (d) {
-    var mode = NcqDisplayCore.orientation(cfg.orientation !== "landscape", cfg.orientation !== "portrait");
-    if (!w.NCQ_LAYOUT_PREVIEW && mode !== "both")
-      step(function () { orientationNotice(mode); });
+    if (mode !== "both" && (!platform || platform === "web"))
+      step(function () { lockOrientation(mode); });
     if (!zoomOpen) {
       // 게임의 viewport 태그가 이 스크립트 뒤에 있으면(<head> 맨 앞에서 불렀을 때) 다 읽은 뒤에 맞춰요 (태그를 둘로 만들지 않게)
       if (d.querySelector('meta[name="viewport"]') || d.readyState !== "loading") step(lockViewport);
@@ -175,6 +155,7 @@ var NcqDisplayCore = (function () {
   }
   w.NcqDisplay = Object.freeze({
     version: 1,
+    orientation: mode,
     state: function () {
       var vp = w.NcqViewport && typeof w.NcqViewport.status === "function" ? w.NcqViewport.status() : null;
       return {

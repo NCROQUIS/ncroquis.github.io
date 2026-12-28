@@ -61,7 +61,7 @@ header.withAdFree #settings::before{inset:1.1em .45em}
 #levelText{flex:none;transform-origin:left center}
 #goalGauge{flex:1;height:100%;margin-right:6.1em}
 #track{flex:1;position:relative;display:grid;place-items:center;background:#e0f2ef;height:5.6em;box-shadow:inset 0 .4em .85em #80b6b660;border-radius:7em;overflow:hidden}
-#progress{height:100%;width:0;position:absolute;left:0;border-radius:inherit;background:linear-gradient(#82f4d6,#4adbb0);transition:width .23s}
+#progress{height:100%;width:100%;position:absolute;left:0;transform:translateX(-100%);border-radius:inherit;background:linear-gradient(#82f4d6,#4adbb0);transition:transform .23s}
 #progress::before{content:"";position:absolute;inset:9% .85em auto;height:20%;border-radius:4em;background:#ffffff7a}
 #count{position:relative;font-size:4.5em;line-height:1;letter-spacing:.01em;white-space:nowrap}
 .timed #statusRow{gap:1.8em;padding-inline:2.45em}
@@ -82,67 +82,77 @@ header.withAdFree #settings::before{inset:1.1em .45em}
 #prize{position:absolute;width:12.5em;height:13em;right:.55em;transform-origin:bottom center}
 #prize img{width:10.1em;height:10.1em;margin-bottom:1.2em}
 /* Keep the grid and connector coordinates aligned with position() in game.js. */
-#board{position:relative;display:grid;grid-template-columns:100%;align-content:center;flex:none;width:100%;background:var(--felt) padding-box;border:.91em solid transparent;border-radius:5.5em;padding:2.25em;margin:1.2em 0 2.5em;touch-action:none}
+#board{position:relative;display:grid;grid-template-columns:100%;align-content:center;flex:none;width:100%;border:.91em solid transparent;border-radius:5.5em;padding:2.25em;margin:1.2em 0 2.5em;touch-action:none}
+.matchFelt{position:absolute;inset:0;border-radius:4.59em;background:var(--felt);pointer-events:none}
 @supports (color:color-mix(in srgb,black,white)){
-  #board{background-color:color-mix(in srgb,var(--felt),#163b43 38%)}
+  .matchFelt{background-color:color-mix(in srgb,var(--felt),#163b43 38%)}
 }
 /* Tiles, paths and effects share the same centered area even on the first board. */
 #grid,#trace,#bursts,#impact{grid-area:1 / 1;width:100%;height:100%}
 #grid{display:grid;grid-template:repeat(var(--rows),1fr)/repeat(var(--cols),1fr)}
+.rock{position:relative;min-width:0;min-height:0;border:0;padding:0;background:none;touch-action:none}
+.rock svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .tile{position:relative;width:100%;height:100%;border:0;padding:0;isolation:isolate;touch-action:none}
-.tile::before,.tile::after{content:"";position:absolute;inset:2%;z-index:-1}
-.tile::before{background:center/100% 100% url(assets/tile.svg)}
-.tile::after{inset:4% 5% 14%;border-radius:15%;transition:background .12s}
+.tileArt{position:absolute;inset:0;isolation:isolate;pointer-events:none}
+.tile .tileArt::before,.tile .tileArt::after{content:"";position:absolute;inset:2%;z-index:-1}
+.tile .tileArt::before{background:center/100% 100% url(assets/tile.svg)}
+.tile .tileArt::after{inset:4% 5% 14%;border-radius:15%;transition:background .12s}
 .tile img{position:absolute;width:82%;height:79%;object-fit:contain;top:6%;left:9%;transition:transform .15s}
 .goldPoint{display:block;flex:none;background:center/contain no-repeat url(assets/gold-point.svg);width:1em;height:1em;pointer-events:none}
-.tile.gold::before{background-image:url(assets/gold-tile.svg)}
+.tile.gold .tileArt::before{background-image:url(assets/gold-tile.svg)}
 .tile.gold img{width:76%;left:12%;top:8%;height:71%}
+/* Center the bunny's face (x=194 on the 360px artwork) at each tile's own image height. */
+:is(.tile,.lessonExample) img[data-face^="bunny-"]{
+  --face-center:calc(100% * 194 / 360);
+  width:auto;aspect-ratio:1;left:50%;right:auto;
+  translate:calc(-1 * var(--face-center)) 0;transform-origin:var(--face-center) 50%
+}
 #roundStars{display:flex;align-items:center;gap:.55em;margin-left:1em;padding-left:2.3em;border-left:1px solid #eed096}
 #roundStars .goldPoint{font-size:6.5em}
 #roundStars .goldPoint:not(.filled){background-image:url(assets/gold-slot.svg)}
 @media (hover:hover){.tile:hover{translate:0 -.35em}.action:hover,.round:hover,#prize:hover{scale:1.04}}
-.tile.selected,.tile.lit,.tile.hinted{z-index:1;transform:translateY(-3%)}
-.tile.selected::after,.tile.lit::after{background:#ffda44;box-shadow:0 0 0 .78em #ff9528,inset 0 0 0 .6em #fff786}
-.tile.hinted::after{background:#d2ff90;box-shadow:0 0 0 .78em #69ef84;animation:pulse .7s infinite alternate}
+.tile.selected,.tile.hinted{z-index:1;transform:translateY(-3%)}
+.tile.selected .tileArt::after,.tile.lit .tileArt::after{background:#ffda44;box-shadow:0 0 0 .78em #ff9528,inset 0 0 0 .6em #fff786}
+.tile.hinted .tileArt::after{background:#d2ff90;box-shadow:0 0 0 .78em #69ef84;animation:pulse .7s infinite alternate}
 .tile.selected img,.tile.hinted img{transform:scale(1.05) rotate(-7deg)}
 .tile.shake{animation:shake .28s}
-.tile.leaving{animation:poof .26s both;pointer-events:none}
-.tile.beginner::after{background:#fff1b6;box-shadow:0 0 0 .7em #f59926;animation:firstPair .8s alternate infinite}
-@keyframes firstPair{to{box-shadow:0 0 0 .82em #ef8727,inset 0 0 0 .8em #ffe461}}
-.tile.mixed img{animation:pop .36s both}
+.tile.leaving{z-index:3;pointer-events:none;transition:none;translate:none;scale:none;opacity:0}
+.tile.leaving .tileArt::after{transition:none}
+.tile.beginner .tileArt::after{background:#dcffaf;box-shadow:0 0 0 .72em #51d978;animation:firstPair .8s ease-in-out alternate infinite}
+.tile.selected:is(.beginner,.hinted) .tileArt::after{outline:.72em solid #ff9123;outline-offset:-.72em}
+@keyframes firstPair{to{background:#b4ff88;box-shadow:0 0 0 .94em #32ed78,inset 0 0 0 .7em #edffc2}}
+#grid.shuffling{isolation:isolate;pointer-events:none}
+#grid.shuffling .tile{will-change:transform;translate:none;scale:none;transition:none}
+#grid.shuffling .tile::before{content:"";position:absolute;inset:11% 7% 5%;z-index:-1;border-radius:15%;background:#173d3655;box-shadow:0 .9em .75em #173d3655}
+#autoShuffle{position:absolute;z-index:4;left:50%;display:flex;align-items:center;gap:.3em;pointer-events:none;
+  color:#fffdf2;background:#193f43f7;border-radius:2em;box-shadow:0 .12em #13333555,inset 0 .07em #699892;
+  font-size:4.6em;line-height:1.08;padding:.36em .62em;white-space:nowrap}
+#autoShuffle svg{width:1.2em;height:1.2em;color:#ffe474}
 .tile svg{position:absolute;inset:2%;width:96%;height:96%;pointer-events:none}
-.tile[data-kind="ice"]::before{background:linear-gradient(135deg,#deffff,#8ce0ff);clip-path:polygon(0 17%,16% 0,81% 0,100% 15%,100% 81%,84% 99%,16% 99%,0 82%)}
-.tile:is([data-kind="cover"],[data-kind="moon"])::before{background:none}
-.tile:is([data-kind="moon"],[data-kind="key"],[data-kind="cover"])::after{inset:1%;border-radius:17%}
-.tile.nearby::after{background:#aef9ec;box-shadow:0 0 0 .8em #3cefd7;animation:nearby .65s ease-in-out 3 forwards}
+/* Rotate the art and backing together, keeping the full button tappable. */
+.memoryFace{position:absolute;inset:0;pointer-events:none}
+.tile[data-kind="ice"] .tileArt::before{background:linear-gradient(135deg,#deffff,#8ce0ff);clip-path:polygon(0 17%,16% 0,81% 0,100% 15%,100% 81%,84% 99%,16% 99%,0 82%)}
+.tile:is([data-kind="cover"],[data-kind="moon"]) .tileArt::before{background:none}
+.tile:is([data-kind="moon"],[data-kind="key"],[data-kind="cover"]) .tileArt::after{inset:1%;border-radius:17%}
+.tile.nearby:not(.beginner) .tileArt::after{background:#aef9ec;box-shadow:0 0 0 .8em #3cefd7;animation:nearby .65s ease-in-out 3 forwards}
 .tile .released{animation:unlockTile .26s ease-out both}
 .tile.thawing{z-index:2}
 .tile svg.iceBurst,.lessonTarget svg.iceBurst{overflow:visible;pointer-events:none;animation:none}
-.tile.remembered.leaving{animation:moonMatch .28s both}
 @keyframes nearby{0%,65%{opacity:1}100%{opacity:0}}
 @keyframes unlockTile{40%{transform:translateY(-9%) rotate(10deg)}100%{transform:translateY(-35%) rotate(-18deg);opacity:0}}
-@keyframes moonMatch{0%{transform:perspective(16em) rotateY(90deg)}32%,69%{transform:scale(1.12)}100%{transform:scale(.23);opacity:0}}
 @keyframes pulse{to{box-shadow:0 0 0 1em #fff789,0 0 3em #fff586;background:#fff78a}}
 @keyframes shake{25%,75%{transform:translateX(-8%)}50%{transform:translateX(8%)}}
-@keyframes poof{0%{transform:scale(1)}25%{transform:scale(.9)}43%,50%{transform:scale(1.11)}100%{transform:scale(.18);opacity:0}}
 @keyframes pop{0%{transform:scale(.65);opacity:0}70%{transform:scale(1.09)}100%{transform:scale(1)}}
 #trace,#bursts,#impact{position:relative;z-index:3;pointer-events:none;overflow:visible}
 polyline{fill:none;stroke-width:8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .rim{stroke:#1dbb98}.beam{stroke:#ceffce;stroke-width:4}
-#impact span{position:absolute;translate:-50% -50%;pointer-events:none}
-.traveller{width:4em;height:4em;background:#fff79a;box-shadow:0 0 3em #fff9c6;border-radius:50%}
-.flash{width:22em;height:22em;background:radial-gradient(circle,#fff 6%,#ffed7c 25%,transparent 68%);animation:snap .21s both}
-@keyframes snap{from{transform:scale(.1)}45%{transform:scale(1.1)}to{opacity:0}}
-.twinkle{width:6.4em;height:6.4em;background:url(assets/doku/ic_star.webp) center/contain no-repeat;animation:twinkle .46s ease-out both}
-@keyframes twinkle{from{transform:scale(.25)}58%{transform:translate(var(--dx),var(--dy)) rotate(108deg)}to{transform:translate(var(--dx),calc(var(--dy) + 4em)) rotate(180deg) scale(.15);opacity:0}}
-.cheer{font-size:10.5em;color:#ffdf45;line-height:1;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.155em var(--ink);text-shadow:0 .09em var(--ink);animation:prizeWord .53s both}
-.cheer.tier2{color:#a3ffd1}
-.cheer.tier3{color:#ff9ec6}
-.cheer.tier4{color:#85eaff}
-.cheer.tier5{color:#dab0ff}
-.cheer.tier6{color:#ffab73}
-.cheer.tier7{color:#fff9bb;text-shadow:0 .09em var(--ink),0 0 .3em #ffbf22}
-@keyframes prizeWord{0%{transform:scale(.48) rotate(-6deg);opacity:0}18%{transform:scale(1.15) rotate(-5deg);opacity:1}36%{transform:scale(1) rotate(-3deg)}75%{transform:translateY(-12%) rotate(-3deg);opacity:1}100%{transform:translateY(-38%) scale(.96);opacity:0}}
+#impact canvas,.cheer{position:absolute;pointer-events:none;translate:-50% -50%}
+#impact canvas{top:50%;left:50%;--edge:linear-gradient(transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);-webkit-mask-image:var(--edge);mask-image:var(--edge)}
+.cheer{line-height:1;white-space:nowrap;color:var(--paint);-webkit-text-stroke:.205em #4c3027;text-shadow:0 .074em #4c3027;paint-order:stroke fill}
+.cheer b{font-weight:400}
+.cheer b::after{content:attr(data-word);position:absolute;inset:0;color:transparent;background:linear-gradient(#fffde3 10%,var(--paint) 52%,var(--base) 83%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.04em #fff9dc;text-shadow:none}
+.cheer::before,.cheer::after{content:"";position:absolute;top:48%;left:-.31em;width:.21em;height:.27em;rotate:-13deg;background:#fff4aa;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.cheer::after{top:9%;left:calc(100% + .08em);rotate:10deg;scale:1.3;background:#ffffd6}
 #bursts img{position:absolute;width:5em;height:5em;object-fit:contain;animation:fly .5s ease-out both}
 @keyframes fly{from{transform:translate(-50%,-50%) scale(.1)}40%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(92deg) scale(.75);opacity:0}}
 nav{width:95%;background:#ffffffed;border-radius:5em}
@@ -204,6 +214,12 @@ p+p{margin-top:.6em}
 #tileLesson[data-kind=cover] .lessonTarget svg{animation-name:lessonSide}
 #tileLesson[data-kind=memory] .lessonTarget svg:first-of-type{animation:none}
 #tileLesson[data-kind=memory] .lessonTarget svg:last-child{animation-name:lessonBack}
+#tileLesson[data-kind=rock] .lessonExample{position:relative}
+#tileLesson[data-kind=rock] .lessonPair{width:100%;justify-content:space-between;animation:none}
+#tileLesson[data-kind=rock] .lessonPair i{width:32%;animation:lessonMatch 3s infinite}
+#tileLesson[data-kind=rock] .lessonPair::before{left:15%;right:15%;height:58%}
+#tileLesson[data-kind=rock] .lessonTarget{position:absolute;left:34%;background:none;animation:none}
+#tileLesson[data-kind=rock] .lessonTarget svg{animation:none}
 #lessonTip{line-height:1.42;text-wrap:balance}
 @keyframes lessonMatch{
   0%,16%,92%,100%{opacity:1;transform:scale(1)}
@@ -401,8 +417,7 @@ body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 #paused{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;background:#173c4466;z-index:6}
 #paused .action{flex:0 1 9em;font-size:clamp(16px,4.6vw,24px);white-space:normal}
 #failure[open]{align-items:stretch;gap:.65em;padding:1em 1em 1.2em}
-#failure .top{position:relative;flex-direction:column;gap:.25em}
-#failure .close{position:absolute;right:0;top:0}
+#failure .top{flex-direction:column;gap:.25em}
 #failure .top>img{height:3.8em;animation:droop .36s}
 @keyframes droop{45%{transform:translateY(6%) rotate(-9deg)}}
 #failure h2{font-size:1.78em}
@@ -412,7 +427,9 @@ body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 #timedRescues button>span{display:flex;align-items:center;justify-content:center;gap:.18em}
 #timedRescues .effect{background:#fffdf0cc;border-radius:1em;width:100%;padding:.32em 0;color:#643619;white-space:nowrap}
 #timedRescues .effect img{width:1.35em;height:1.35em;object-fit:contain}
-#reviveInfo img+span+img{margin-left:.26em}
+#reviveInfo .refill{display:flex;align-items:center;margin-right:.18em}
+#reviveInfo .refill img{width:1.1em;height:1.1em}
+#reviveInfo .refill img+img{margin-left:-.08em}
 #reviveInfo:lang(vi),#reviveInfo:lang(ms),#reviveInfo:lang(id),#reviveInfo:lang(tr),#reviveInfo:lang(th){font-size:.9em}
 #timedRescues .coin{font-size:1.1em}
 #timedRescues .cost{flex-wrap:wrap}
@@ -448,19 +465,32 @@ body:has(#choice[open]) #failure{visibility:hidden}
 #views [aria-pressed=true]{background:#24685e;color:white}
 #shelf{flex:1;container-type:size}
 #filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3em;padding:.2em .15em}
-#filters[data-view=trips]{grid-template-columns:repeat(7,minmax(0,1fr));gap:.18em}
+#filters[data-view=trips]{grid-template-columns:repeat(8,minmax(0,1fr));gap:.18em}
+#filters[data-view=faces]{grid-template-columns:repeat(5,minmax(0,1fr));gap:.2em}
+#filters[data-view=faces] button{flex-direction:row;padding:.2em 0}
+#filters[data-view=faces] img{width:48%;height:1.96em}
+#filters[data-view=faces] span{font-size:.64em;padding-inline:.12em}
 #filters[data-view=trips] span{font-size:.64em;padding-inline:.16em}
 #filters[data-view=trips]~#pages{grid-template-columns:repeat(5,minmax(0,1fr))}
 #filters[data-view=trips]~#pages[data-group=weather]{grid-template-columns:repeat(4,minmax(0,1fr))}
 #filters button{border:.13em solid #dbbf9f;background:#fff;border-radius:.85em;flex-direction:column;min-width:0;gap:.14em;padding:.26em 0}
 #filters img{width:85%;height:1.9em;object-fit:contain}
 #filters [data-scene]{background:var(--scene) center/100% 100%;padding-top:.48em}
+#filters [data-scene=dokuDay]{background:#ffe398}
 #filters [data-scene] img{height:2.68em}
 #filters span{background:#fffbeeeb;border-radius:1em;font-size:.72em;padding:.1em .46em 0}
 #filters .complete{background:#ffe587;box-shadow:inset 0 0 0 .15em #ffb43f}
 #filters [aria-pressed=true]{border-color:#25796a;outline:.095em solid #25796a}
-/* Fit all twenty stickers in three rows on a short shelf. */
+/* Keep the fifth row above the caption. Short shelves switch to four rows. */
+@container (aspect-ratio < 1/1){
+  #filters[data-view=trips]~#pages[data-group=dokuDay]{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,100cqh - 7.5em);margin-inline:auto}
+}
+@container (min-aspect-ratio:1/1){
+  #shelf #bookHeader{padding-block:.12em}
+}
 @container (min-aspect-ratio:4/5){
+  #filters[data-view=faces] img{height:1.55em}
+  #filters[data-view=faces] button{padding:.06em 0}
   #filters[data-view=animals]{grid-template-columns:repeat(6,minmax(0,1fr));gap:.2em}
   #filters[data-view=trips]~#pages{grid-template-columns:repeat(7,minmax(0,1fr))}
   #filters[data-view=trips]~#pages[data-group=weather]{width:min(100%,calc(133cqh - 9.3em));margin-inline:auto}
@@ -609,6 +639,8 @@ body:has(#goalPicker[open]) #sticker::backdrop{background:transparent}
 #goalThemes button{background:#fffdf6;box-shadow:inset 0 0 0 .06em #e1c7a0,inset 0 -.18em #f7e6c6;border-radius:50%;font:600 1.45em/1 Arial;width:max(44px,1.7em);aspect-ratio:1;padding-bottom:.14em}
 #goalTheme{flex:1;min-width:0;text-align:center;background:#def5e9;border-radius:.6em;border:0;color:#105e55;font-size:max(16px,.93em);padding:0 .25em}
 #goalChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max(44px,calc((100% - .9em) / 3));align-content:start;gap:.45em;flex:1;padding:.14em}
+#goalPicker:has(#goalChoices[data-theme=dokuDay]){gap:.35em}
+#goalChoices[data-theme=dokuDay]{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max(2em,calc((100% - 1em) / 5));gap:.25em}
 #goalChoices button{position:relative;border-radius:.8em;background:#fffdf6;border:.11em solid #e6d1ac;box-shadow:inset 0 -.21em #f2e1c4}
 #goalChoices img{position:absolute;width:87%;height:87%;object-fit:contain}
 #goalChoices [aria-pressed=true]{background:#ccf5dd;border-color:#198470;box-shadow:0 0 0 .08em #198470,inset 0 -.22em #8cdfc4}
@@ -923,6 +955,15 @@ body:has(#purchaseReward[open]) :is(#shop,#failure,#choice)::backdrop,
 #prizeNext{margin-top:.88em;color:#117766;font-size:.94em;line-height:1.15}
 #prizeNext[data-action="drop"]{color:#924721}
 #leaguePrize .ok{margin:.12em .95em 1.05em;flex:none;min-height:2.58em}
+#leaguePrize.prizeLeaving:not([open]){
+  pointer-events:none;z-index:49;opacity:0;transform:translateY(8px) scale(.91);
+  transition:opacity .175s ease,transform .175s ease,display .175s allow-discrete;
+}
+.prizeSprite{border-radius:50%;background:#fff8d6;border:1px solid #f0ba55;filter:drop-shadow(0 0 5px #ffd044) drop-shadow(0 2px 2px #49230673)}
+.prizeSprite.mixes{background:#ebfffd;border-color:#99d8c9;filter:drop-shadow(0 0 5px #62ead9) drop-shadow(0 2px 2px #49230673)}
+.itemTrace.mixes{background:radial-gradient(closest-side,#fff,#9af6edb0 30%,transparent)}
+.prizeGain{z-index:2;color:#fff4ab;-webkit-text-stroke-color:#6a3212;text-shadow:none}
+.prizeGain.mixes{color:#d7fffb;-webkit-text-stroke-color:#154d50}
 @media(min-aspect-ratio:6/5){
   #leaguePrize[open]{display:grid;width:min(560px,var(--room-x),32em);font-size:min(var(--room-x) / 30,var(--room-y) / 15.6,18px);grid-template-columns:40% 60%;grid-template-rows:1fr auto}
   .prizeHero{grid-row:1/3;border:0;border-right:2px solid #e49b3d}
@@ -930,7 +971,31 @@ body:has(#purchaseReward[open]) :is(#shop,#failure,#choice)::backdrop,
   .prizeBody{align-self:center}
 }
 
-/* Stars fly between real HUD slots and the moving score, above the dimmer. */
+/* Keep the real memory tiles above the shade and the board tappable throughout. */
+#introShade{position:absolute;inset:0;z-index:5;pointer-events:none;background:#142b38;opacity:.36}
+#grid.memoryFocus .tile[data-kind="memory"]{z-index:6}
+#grid.memoryFocus .tile[data-kind="memory"]::before{
+  content:"";position:absolute;inset:3%;border-radius:16%;pointer-events:none;
+  box-shadow:0 0 .83em .83em #fffbb0,0 0 4.44em 1.66em #ffbf48;
+  animation:memoryLight var(--focus-time) ease-in-out both
+}
+@keyframes memoryLight{0%,100%{opacity:0}28%{opacity:1}73%{opacity:.85}}
+#iqChallenge{
+  position:absolute;width:100em;height:75em;top:50%;left:50%;translate:-50% -50%;z-index:6;pointer-events:none;
+  --iq-ink:#521d33;--iq-taglight:#ff8770;--iq-tag:#f14357;--iq-tagshade:#ba1740;--iq-band:#ffe399;--iq-fill:url(#iq-golden)
+}
+#iqChallenge[data-tier="1"]{--iq-ink:#572818;--iq-taglight:#ffb342;--iq-tag:#ef761c;--iq-tagshade:#bc4212;--iq-fill:url(#iq-warm)}
+#iqChallenge[data-tier="0"]{--iq-ink:#173f45;--iq-taglight:#4dc7b2;--iq-tag:#168878;--iq-tagshade:#0c6058;--iq-band:#d4ffdc;--iq-fill:url(#iq-mint)}
+.iq-light,.iq-radial{position:absolute;left:-15.56em;top:-30.56em;width:131.11em;height:131.11em}
+.iq-light{background:radial-gradient(closest-side,#ffec91d6 4%,#ffb52280 37%,#fd49043b 62%,transparent)}
+.iq-radial{background:repeating-conic-gradient(from -7deg,#fff8cb88 0deg 6deg,transparent 6.4deg 22.5deg);mask-image:radial-gradient(closest-side,#000c 5%,#0009 45%,transparent 91%)}
+.iq-fx{position:absolute;inset:0}
+.iq-sign{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 4px #40182054)}
+.iq-invite,.iq-crown{display:none}
+#iqChallenge[data-tier="2"] :is(.iq-invite,.iq-crown){display:block}
+.iq-subtitle{transform-origin:180px 177px}
+.iq-emblem{transform-origin:180px 106px}
+.iq-sub{paint-order:stroke fill;stroke:var(--iq-tagshade);stroke-width:2.5px;stroke-linejoin:round}
 /* Difficulty intro. Size the ribbon and duck outside their animated groups. */
 #difficultyIntro{
   position:fixed;inset:0;z-index:9;touch-action:none;user-select:none;

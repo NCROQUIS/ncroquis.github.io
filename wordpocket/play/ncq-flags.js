@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.6.6", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.wordpocket", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "JOKER": "REWARDED", "STAGE_CLEAR": "INTERSTITIAL", "WIN_DOUBLE": "REWARDED"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "wordpocket", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/wordpocket"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/wordpocket", "board": "https://ncroquis.github.io/wordpocket/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "wordpocket", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1000": {"id": "coin_1000", "type": "consumable"}, "COIN_10000": {"id": "coin_10000", "type": "consumable"}, "COIN_2500": {"id": "coin_2500", "type": "consumable"}, "COIN_25000": {"id": "coin_25000", "type": "consumable"}, "COIN_500": {"id": "coin_500", "type": "consumable"}, "COIN_50000": {"id": "coin_50000", "type": "consumable"}}, "NCQ_SOURCE_COMMIT": "94ef37f329547b81961c2fe4bfda1794a24b12cf", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.7.2", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.wordpocket", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "JOKER": "REWARDED", "STAGE_CLEAR": "INTERSTITIAL", "WIN_DOUBLE": "REWARDED"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "wordpocket", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/wordpocket"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/wordpocket", "board": "https://ncroquis.github.io/wordpocket/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "wordpocket", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_1000": {"id": "coin_1000", "type": "consumable"}, "COIN_10000": {"id": "coin_10000", "type": "consumable"}, "COIN_2500": {"id": "coin_2500", "type": "consumable"}, "COIN_25000": {"id": "coin_25000", "type": "consumable"}, "COIN_500": {"id": "coin_500", "type": "consumable"}, "COIN_50000": {"id": "coin_50000", "type": "consumable"}}, "NCQ_SOURCE_COMMIT": "8b40cf04cdd78186054087a8989c5d3e7948a965", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -261,53 +261,33 @@ var NcqDisplayCore = (function () {
     wake = held;
     poke();
   }
-  function orientationNotice(direction) {
-    var notice;
-    function update() {
-      if (!d.body) return;
-      var wrong = NcqDisplayCore.rotate_notice(direction, w.innerWidth, w.innerHeight);
-      if (!wrong) {
-        if (notice && notice.open) notice.close();
-        if (notice && !notice.showModal) {
-          root.removeAttribute("data-ncq-rotate");
-          notice.hidden = true;
-        }
-        return;
-      }
-      if (!notice) {
-        notice = d.createElement("dialog");
-        if (!notice.showModal) {
-          notice = d.createElement("div");
-          notice.setAttribute("role", "alert");
-          firstStyle("ncq-orientation-legacy", "html[data-ncq-rotate] body > :not(#ncq-orientation-notice){visibility:hidden!important}html[data-ncq-rotate] #ncq-orientation-notice{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:1em;background:#171a18;color:white;text-align:center;font:1rem/1.5 system-ui}");
-        }
-        notice.id = "ncq-orientation-notice";
-        var korean = /^(ko)(-|$)/i.test(root.lang || w.navigator.language || "ko");
-        notice.textContent = direction === "portrait"
-          ? (korean ? "세로로 돌리거나 창을 세로로 조절해 주세요." : "Rotate your device or resize the window to portrait.")
-          : (korean ? "가로로 돌리거나 창을 가로로 조절해 주세요." : "Rotate your device or resize the window to landscape.");
-        notice.setAttribute("aria-label", notice.textContent);
-        notice.addEventListener("cancel", function (event) { event.preventDefault(); });
-        firstStyle("ncq-orientation-style", "#ncq-orientation-notice[open]{position:fixed;inset:0;margin:auto;padding:1em 1.4em;max-width:85vw;border:0;border-radius:.5em;background:#202421;color:white;text-align:center;font:1rem/1.5 system-ui}#ncq-orientation-notice::backdrop{background:#171a18}");
-        d.body.appendChild(notice);
-      }
-      if (!notice.open && notice.showModal) notice.showModal();
-      if (!notice.showModal) {
-        notice.hidden = false;
-        root.setAttribute("data-ncq-rotate", "");
-      }
+  // The native player/host locks its own display. On the web, ask the browser
+  // to lock without entering fullscreen, changing focus or interrupting play.
+  function lockOrientation(mode) {
+    var screen = w.screen && w.screen.orientation;
+    if (!screen || typeof screen.lock !== "function") return;
+    var target = mode === "portrait" ? "portrait-primary" : "landscape";
+    function request() {
+      if (d.hidden) return;
+      try {
+        var pending = screen.lock(target);
+        if (pending && typeof pending.catch === "function") pending.catch(function () {});
+      } catch (err) { /* The host may disallow locks. Keep the logical orientation. */ }
     }
-    w.addEventListener("resize", update);
-    w.addEventListener("pageshow", update);
-    if (!d.body) d.addEventListener("DOMContentLoaded", update);
-    else update();
+    // A normal tab can reject a lock that succeeds later in fullscreen.
+    d.addEventListener("fullscreenchange", function () { if (d.fullscreenElement) request(); });
+    d.addEventListener("visibilitychange", request);
+    w.addEventListener("pageshow", function (event) { if (event.persisted) request(); });
+    request();
   }
   function step(fn) { try { fn(); } catch (e) { /* 하나가 안 돼도 게임과 나머지는 그대로 */ } }
 
+  var direction = cfg.orientation || (!platform && root && root.getAttribute("data-ncq-orientation"));
+  var mode = w.NCQ_LAYOUT_PREVIEW ? "both" :
+    NcqDisplayCore.orientation(direction !== "landscape", direction !== "portrait");
   if (d) {
-    var mode = NcqDisplayCore.orientation(cfg.orientation !== "landscape", cfg.orientation !== "portrait");
-    if (!w.NCQ_LAYOUT_PREVIEW && mode !== "both")
-      step(function () { orientationNotice(mode); });
+    if (mode !== "both" && (!platform || platform === "web"))
+      step(function () { lockOrientation(mode); });
     if (!zoomOpen) {
       // 게임의 viewport 태그가 이 스크립트 뒤에 있으면(<head> 맨 앞에서 불렀을 때) 다 읽은 뒤에 맞춰요 (태그를 둘로 만들지 않게)
       if (d.querySelector('meta[name="viewport"]') || d.readyState !== "loading") step(lockViewport);
@@ -324,6 +304,7 @@ var NcqDisplayCore = (function () {
   }
   w.NcqDisplay = Object.freeze({
     version: 1,
+    orientation: mode,
     state: function () {
       var vp = w.NcqViewport && typeof w.NcqViewport.status === "function" ? w.NcqViewport.status() : null;
       return {
@@ -1435,7 +1416,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"wordpocket","pf":"web","mk":"web","tr":"share","vn":"0.6.6","vc":0,"cm":"94ef37f","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"wordpocket","pf":"web","mk":"web","tr":"share","vn":"0.7.2","vc":0,"cm":"8b40cf0","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

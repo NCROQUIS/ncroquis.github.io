@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.8.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.fishbay", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"FISH_TANK": "REWARDED", "FISH_TOOL": "REWARDED"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "fishbay", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/fishbay"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/fishbay", "board": "https://ncroquis.github.io/fishbay/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "fishbay", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "405861d86b05ef8e380217f2b329a4a6f638639e", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "0.9.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.fishbay", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"FISH_TANK": "REWARDED", "FISH_TOOL": "REWARDED"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "fishbay", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/fishbay"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/fishbay", "board": "https://ncroquis.github.io/fishbay/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "fishbay", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {}, "NCQ_SOURCE_COMMIT": "58e7e67e8cd97342b592ba8e984ef7a4da28dded", "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -1436,7 +1436,7 @@ var NcqMetricsPolicy = (function () {
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"fishbay","pf":"web","mk":"web","tr":"share","vn":"0.8.0","vc":0,"cm":"405861d","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"fishbay","pf":"web","mk":"web","tr":"share","vn":"0.9.0","vc":0,"cm":"58e7e67","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

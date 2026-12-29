@@ -31,7 +31,7 @@ button {border:none;border-radius:8px;padding:12px 22px;font:inherit;font-weight
 <div id="loading">
 <svg viewBox="0 0 100 92" aria-hidden="true"><path d="M47 1h5v3l24 7-24 7v7h10v7h6v-7h5v17h-6v12H33V42h-6V25h5v7h6v-7h9zM6 44h6v7h7v-7h6v7h7v-7h5v19h26V44h5v7h7v-7h6v7h7v-7h6v20l-5 6v17H60V77a10 10 0 0 0-20 0v10H11V70l-5-6z"/></svg>
 <h1>가디언즈 오브 캐슬</h1>
-<small>웹 플레이 · v1.2.84</small>
+<small>웹 플레이 · v1.2.85</small>
 <progress id="bar" max="1" value="0" aria-label="불러온 비율"></progress>
 <p id="message" role="status">게임을 준비하고 있습니다.</p>
 <button hidden onclick="location.reload()">다시 시도</button>
@@ -42,7 +42,7 @@ if (english) {
   document.documentElement.lang = "en";
   document.title = "Guardians of Castle";
   document.querySelector('h1').textContent = document.title;
-  document.querySelector('small').textContent = "Play online · v1.2.84";
+  document.querySelector('small').textContent = "Play online · v1.2.85";
   document.querySelector('button').textContent = "Try again";
   document.querySelector('#message').textContent = "Preparing the game…";
   document.querySelector('canvas').setAttribute('aria-label', document.title);
@@ -60,10 +60,10 @@ function fail(error) {
   message.textContent = english ? 'Unable to load. Check your connection and WebGL 2 support.' : '게임을 열지 못했습니다. 연결과 브라우저의 WebGL 2 지원을 확인해 주세요.';
 }
 async function boot() {
-  const config = {"companyName": "NCROQUIS", "productName": "Guardians of Castle", "productVersion": "1.2.84", "streamingAssetsUrl": "StreamingAssets", "devicePixelRatio": 1, "dataUrl": "Build/db277ad1423c84c0385ac0e4d0c847da.data.unityweb", "frameworkUrl": "Build/4236ea6494cdd782e0d7b1f0a7823e87.framework.js.unityweb", "codeUrl": "Build/be595df7100c579769ad3b4681679bdd.wasm.unityweb"};
+  const config = {"companyName": "NCROQUIS", "productName": "Guardians of Castle", "productVersion": "1.2.85", "streamingAssetsUrl": "StreamingAssets", "devicePixelRatio": 1, "dataUrl": "Build/5699551d497241ca2ace605af9cab9be.data.unityweb", "frameworkUrl": "Build/6891b8f042a0c860ea2c576c51aa6615.framework.js.unityweb", "codeUrl": "Build/f4a2544a986959c226028606cd5e04bf.wasm.unityweb"};
   const script = document.createElement('script');
   await new Promise((resolve, reject) => {
-    script.src = 'Build/17948935cf1e28bd2aada8638ad5160b.loader.js';
+    script.src = 'Build/47d7e0251c13cf4ac7875cd181aa2ea7.loader.js';
     script.onload = resolve;
     script.onerror = reject;
     document.head.appendChild(script);

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "1.2.85",
+  "version": "1.2.86",
   "platform": "WebGL",
-  "source_sha": "f56d8631d698231fba6588eaa9270c2d4eb355b5",
+  "source_sha": "f56f401fc01ae3be3ddb605ac7782a7e6f87041f",
   "dirty": false,
   "destination": "public",
   "features": []

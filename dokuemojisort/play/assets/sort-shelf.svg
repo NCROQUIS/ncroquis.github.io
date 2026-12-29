@@ -1,0 +1,29 @@
+<svg viewBox="0 0 300 144" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="frame" x2="0" y2="1">
+      <stop stop-color="#ffe4a3"/><stop offset=".3" stop-color="#ffcb78"/><stop offset="1" stop-color="#df8647"/>
+    </linearGradient>
+    <linearGradient id="inside" x2="0" y2="1">
+      <stop stop-color="#b6673f"/><stop offset=".13" stop-color="#d48b54"/><stop offset=".68" stop-color="#edaf69"/><stop offset=".7" stop-color="#ffdb89"/><stop offset="1" stop-color="#ffecac"/>
+    </linearGradient>
+    <linearGradient id="ledge" x2="0" y2="1">
+      <stop stop-color="#ffedac"/><stop offset=".15" stop-color="#ffcf76"/><stop offset=".78" stop-color="#f4a24e"/><stop offset=".8" stop-color="#dd7f3e"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <rect x="7" y="5" width="286" height="134" rx="19" fill="url(#frame)" stroke="#78432c" stroke-width="4.5"/>
+    <path d="M11 48V25Q11 9 29 9H269Q287 9 288 24" fill="none" stroke="#fff0bd" stroke-width="4"/>
+    <rect x="19" y="17" width="262" height="110" rx="10" fill="url(#inside)" stroke="#b76936" stroke-width="3"/>
+    <path d="M21 91H279L292 117H8Z" fill="#ffe293"/>
+    <path d="M20 92H280M19 87L10 115M281 87L290 115" stroke="#be713c" stroke-width="2.5" opacity=".56"/>
+    <path d="M20 71V30Q20 18 31 18H269Q280 18 280 30V70" fill="none" stroke="#894124" stroke-width="3.5" opacity=".4"/>
+    <path d="M35 18H264Q278 18 278 28V36Q275 26 263 26H37Q24 26 22 38V27Q22 18 35 18" fill="#833d2828"/>
+    <path d="M22 53H278M104 19V91M195 19V91" stroke="#ad5e38" fill="none" stroke-width="2" opacity=".23"/>
+    <path d="M22 56H278M106 25V90M197 25V90" stroke="#ffde94" stroke-width="2" opacity=".31"/>
+    <path d="M30 34Q47 37 62 34T94 33M119 76Q138 70 149 75T183 74M223 40Q249 34 266 40M43 63Q63 68 83 62" stroke="#9f5434" fill="none" stroke-width="2.6" opacity=".16"/>
+    <rect x="3" y="114" width="294" height="27" rx="10" fill="url(#ledge)" stroke="#78432c" stroke-width="4.5"/>
+    <path d="M10 122Q11 119 16 119H284" fill="none" stroke="#fff3b8" stroke-width="4"/>
+    <path d="M42 130Q52 131 68 128T106 128M220 130L247 128M156 126H182M111 133H148" fill="none" stroke="#d97a36" stroke-width="2.7" opacity=".42"/>
+    <g fill="#bd6930" stroke="#ffe79b" stroke-width="1.5"><circle cx="20" cy="128" r="4.6"/><circle cx="280" cy="128" r="4.6"/></g>
+  </g>
+</svg>

@@ -532,9 +532,9 @@
     "version": "0.16.0",
     "developer": "ncroquis-dev",
     "category": "보드",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.matjjangyut",
     "icon": "4add30dd84b1",
-    "stores": "",
+    "stores": "googleplay",
     "apple": "",
     "toss_app": "",
     "kakaopay": ""

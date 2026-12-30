@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<g><defs>
+<linearGradient id="ice" x2=".45" y2="1"><stop stop-color="#e2ffff"/><stop offset=".5" stop-color="#98f3ff"/><stop offset="1" stop-color="#39a4fa"/></linearGradient>
+<g id="clock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M31 20L16 12L16 35M69 20L84 12L84 35" fill="#b7fdff" stroke="#443947" stroke-width="4"/>
+  <path d="M36 9H64V26H36Z" fill="#679fdd" stroke="#443947" stroke-width="4"/>
+  <path d="M19 30L42 17L76 22L91 42L88 75L66 93L30 89L8 68L9 46Z" fill="url(#ice)" stroke="#403448" stroke-width="4"/>
+  <path d="M13 53L22 32L37 26M69 28L80 34" stroke="white" stroke-width="5" fill="none"/>
+  <circle cx="48" cy="54" r="26" fill="#f7ffff" stroke="#284871" stroke-width="4"/>
+  <path d="M48 36V54L34 60" fill="none" stroke="#3963a4" stroke-width="6"/>
+  <circle cx="48" cy="54" r="5" fill="#7bd7ff" stroke="#284871" stroke-width="3"/>
+  <path id="flake" d="M76 57V89M62 65L90 81M62 81L90 65" stroke="#2072cc" stroke-width="10"/>
+  <path d="M76 57V89M62 65L90 81M62 81L90 65" stroke="#f2fcff" stroke-width="4"/>
+</g>
+</defs>
+<use href="#clock" transform="rotate(-9 50 50)"/></g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<g><defs>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ff9d9c"/><stop offset="1" stop-color="#f23c56"/></linearGradient>
+<g id="magnet" stroke="#512f35" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.2">
+  <path d="M14 78V46a36 36 0 1 1 72 0v32H63V47a13 13 0 0 0-26 0V78Z" fill="url(#rose)"/>
+  <path d="M20 48Q21 18 51 17" fill="none" stroke="#ffd6c3" stroke-width="5"/>
+  <path d="M80 45C80 26 63 17 63 17Q85 21 85 51V58H71Z" fill="#da3155" stroke="none"/>
+  <path d="M14 60H37V78H14ZM63 60H86V78H63Z" fill="#97dafa"/>
+  <path d="M19 65H29M68 65H78" stroke="#fff" stroke-width="4"/>
+  <path d="M46 49L35 64H48L43 78L63 57H51L55 49Z" fill="#ffe34f" stroke-width="3"/>
+  <path d="M6 85L14 82M24 87V94M40 87L44 91M56 91L60 87M76 87V94M86 82L94 85" stroke="#eb863a" stroke-width="4"/>
+</g>
+</defs>
+<use href="#magnet" transform="rotate(-15 50 50)"/></g>
+</svg>

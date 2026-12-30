@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-ncq-orientation="portrait">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=026d261418669839-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=908843b1aae7ca29-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -59,9 +59,8 @@
         <div id="status">
           <div id="statusRow">
             <span id="level"><span id="levelText"></span></span>
-            <div id="hearts" role="img" aria-live="polite" hidden><i></i><i></i><i></i></div>
             <div id="timer" role="timer" hidden>
-              <img src="assets/clock.svg" alt=""><span id="timeLeft"></span>
+              <button id="addTime" disabled><img src="assets/clock.svg" alt=""><small id="timeCount" hidden></small></button><span id="timeLeft"></span>
               <span id="timeGain" aria-hidden="true" hidden></span>
             </div>
             <button id="goalGauge" data-i18n-attr="aria-label:goal" aria-describedby="count stamps">
@@ -71,6 +70,9 @@
               </span>
             </button>
             <button id="prize" data-i18n-attr="aria-label:reward"><img src="assets/gift.svg" alt=""><small id="stamps"></small></button>
+            <button id="album" data-i18n-attr="aria-label:album" aria-haspopup="dialog" aria-controls="collection" aria-describedby="owned">
+              <img id="bookIcon" src="assets/book.svg" alt=""><small id="owned" hidden></small>
+            </button>
           </div>
         </div>
       </div>
@@ -79,11 +81,14 @@
         <div id="coinGain" aria-hidden="true" hidden></div>
       </section>
       <nav>
-        <button id="hint" class="action"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
-        <button id="mix" class="action"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><small id="mixCount"></small></button>
-        <button id="addTime" class="action" hidden><img src="assets/clock.svg" alt=""><span data-i18n="addTime"></span><small id="timeCount"></small></button>
-        <button id="album" class="action"><img id="bookIcon" src="assets/book.svg" alt=""><span data-i18n="album"></span><small id="owned"></small></button>
+        <button id="vacuum" class="action"><img src="assets/toys/magnet.svg" alt=""><span data-i18n="hint"></span><small id="hintCount"></small></button>
+        <button id="shuffle" class="action"><img src="assets/toys/pinwheel.svg" alt=""><span data-i18n="mix"></span><small id="mixCount"></small></button>
+        <button id="painter" class="action"><img src="assets/toys/stamp.svg" alt=""><span data-i18n="stampToy"></span><small id="paintCount"></small></button>
+        <button id="freeze" class="action"><img src="assets/toys/ice-clock.svg" alt=""><span data-i18n="iceToy"></span><small id="freezeCount"></small></button>
       </nav>
+      <section id="toyGuide" hidden aria-labelledby="toyHow">
+        <p class="toyTip" id="toyHow"></p>
+      </section>
     </div>
     <div id="paused" hidden>
       <button class="action yellow" id="reopen" data-ncq-main="resume" data-i18n="resume"></button>
@@ -148,8 +153,8 @@
           <thead><tr>
             <th scope="col" id="prizeBandsTitle" data-i18n="rankLabel"></th>
             <th scope="col"><img src="assets/coin.webp" data-i18n-attr="alt:coinLabel" alt=""></th>
-            <th scope="col"><img src="assets/doku/ic_bulb.webp" data-i18n-attr="alt:hint" alt=""></th>
-            <th scope="col"><img src="assets/shuffle.svg" data-i18n-attr="alt:mix" alt=""></th>
+            <th scope="col"><img src="assets/toys/magnet.svg" data-i18n-attr="alt:hint" alt=""></th>
+            <th scope="col"><img src="assets/toys/pinwheel.svg" data-i18n-attr="alt:mix" alt=""></th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -167,44 +172,90 @@
     <div class="prizeBody">
       <div id="prizeItems">
         <div data-item="coins"><img src="assets/coin.webp" alt=""><span data-i18n="coinLabel"></span><b></b></div>
-        <div data-item="hints"><img src="assets/doku/ic_bulb.webp" alt=""><span data-i18n="hint"></span><b></b></div>
-        <div data-item="mixes"><img src="assets/shuffle.svg" alt=""><span data-i18n="mix"></span><b></b></div>
+        <div data-item="hints"><img src="assets/toys/magnet.svg" alt=""><span data-i18n="hint"></span><b></b></div>
+        <div data-item="mixes"><img src="assets/toys/pinwheel.svg" alt=""><span data-i18n="mix"></span><b></b></div>
       </div>
       <p id="prizeNext"></p>
     </div>
     <button class="action yellow ok" data-ncq-main="league-prize" data-i18n="ok"></button>
   </dialog>
   <dialog id="failure" aria-labelledby="failTitle">
-    <div class="top">
-      <img src="assets/doku/duck_sad.webp" alt="">
-      <h2 id="failTitle" data-i18n="fail"></h2>
+    <div id="failHud">
+      <span id="failLevel"></span>
+      <span id="failTimer"><img src="assets/clock.svg" alt=""><span></span></span>
+      <span><i class="coin"></i><span id="failCoins"></span></span>
     </div>
-    <div id="timedRescues" hidden>
-      <button id="continueTime" class="action blue" data-ncq-main="continue-time" hidden>
-        <span class="effect"><img src="assets/clock.svg" alt=""><span id="continueGain"></span></span>
-        <span class="cost"><span id="continueAction"></span><i class="coin"></i><span id="continueCost"></span></span>
-      </button>
-      <button id="revive" class="action yellow" data-ncq-main="revive">
-        <span class="effect" id="reviveInfo">
-          <span class="refill">
-            <img src="assets/doku/ic_heart.webp" alt="">
-            <img src="assets/doku/ic_heart.webp" alt="">
-            <img src="assets/doku/ic_heart.webp" alt="">
-          </span>
-          <img src="assets/clock.svg" alt=""><span id="reviveGain"></span>
-        </span>
-        <span class="cost"><span data-i18n="revive"></span><i class="coin"></i><span id="reviveCost"></span></span>
+    <div id="failBody">
+      <div id="failPanel">
+        <div class="fail-art" aria-hidden="true">
+          <svg viewBox="0 0 220 144">
+            <g stroke-linejoin="round" stroke-linecap="round">
+              <g fill="#ffde5e" stroke="#763f21" stroke-width="2.7">
+                <path d="M27 41Q29 54 40 56Q29 58 27 70Q24 58 15 56Q24 54 27 41Z"/>
+                <path d="M173 23Q175 35 185 37Q175 39 173 50Q171 39 161 37Q171 35 173 23Z"/>
+              </g>
+              <g fill="#fffefa" stroke="#492f2a" stroke-width="5.2">
+                <path d="M41 129C36 113 34 92 38 75C43 47 64 31 93 30C127 28 153 47 157 78C162 103 148 123 138 129Z"/>
+                <path d="M87 18C92 -4 133 2 105 43" fill="none"/>
+                <path d="M35 129C19 122 26 108 42 108C56 107 68 119 62 129Z"/>
+              </g>
+              <g stroke="#492f2a" stroke-width="4.2" fill="none">
+                <path d="M62 63Q70 64 76 56M110 56Q115 63 123 62"/>
+                <path d="M62 77Q69 81 76 76M110 76Q118 81 124 77"/>
+              </g>
+              <g fill="#ffacaa"><ellipse cx="55" cy="90" rx="10" ry="6.4"/><ellipse cx="126" cy="91" rx="10" ry="6.4"/></g>
+              <path d="M79 94C78 79 109 79 107 94Q107 97 103 98L79 98Z" fill="#ffb153" stroke="#492f2a" stroke-width="4"/>
+              <path d="M79 97Q94 91 106 97Q95 110 79 97Z" fill="#f99437" stroke="#492f2a" stroke-width="3"/>
+              <g class="fail-drop">
+                <path d="M54 60C46 66 43 72 44 76C45 84 56 84 57 76Q58 72 54 60Z" fill="#62d7ff" stroke="#432d2d" stroke-width="2.6"/>
+                <path d="M48 75L49 72" stroke="#fff" stroke-width="3"/>
+              </g>
+              <path d="M46 129H145" stroke="#fffefa" stroke-width="5"/>
+            </g>
+          </svg>
+          <img id="failHero" src="assets/clock.svg" alt="">
+          <svg class="fail-wing" viewBox="0 0 220 144">
+            <path d="M132 111C122 105 109 109 105 117C101 124 107 130 116 130H128C139 130 142 119 132 111Z" stroke="#492f2a" fill="#fffefa" stroke-width="4.7"/>
+            <g fill="none" stroke-linecap="round" stroke-width="4.4">
+              <path d="M147 53L143 44M158 55L160 45M168 61L175 54" stroke="#ffe074"/>
+            </g>
+          </svg>
+        </div>
+        <h2 id="failTitle"></h2>
+        <p id="failPrompt"></p>
+        <button id="continueTime" class="failOffer" data-ncq-main="continue-time">
+          <img id="continueIcon" src="assets/clock.svg" alt="">
+          <span id="continueGain"></span>
+          <span class="cost"><i class="coin"></i><span id="continueCost"></span></span>
+        </button>
+        <button id="continueAd" class="failOffer" data-ncq-main="continue-ad" hidden>
+          <svg viewBox="0 0 40 38" aria-hidden="true">
+                <g stroke="#472e28" stroke-width="2.6" stroke-linejoin="round">
+                  <rect x="2.8" y="11" width="34" height="24" rx="5" fill="#fff"/>
+                  <path d="M16 16L27 22.7L16 29Z" stroke-width="1.8" fill="#49baf0"/>
+                  <path d="M2 7L35 2L36 10L3 15Z" fill="#ffcd44"/>
+                  <path d="M8 6L14 13M19 4L25 11M29 3L35 10"/>
+                </g>
+              </svg>
+          <img src="assets/clock.svg" alt="" hidden>
+          <span id="adGain"></span><span id="adCount"></span>
+        </button>
+        <button id="useTimeStock" data-ncq-main="continue-stock" hidden></button>
+        <button id="retry" data-ncq-main="retry">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8.2 8.2 0 1 1 1 6M3 5v7h7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span data-i18n="retry"></span>
+        </button>
+      </div>
+      <button id="supportPack" data-ncq-main="support-pack" hidden>
+        <span id="supportHeader"><span data-i18n="packTitle"></span><em data-i18n="packLimit"></em></span>
+        <span class="supportItems"></span>
+        <span id="supportPrice"></span>
       </button>
     </div>
-    <div id="rescues">
-      <button class="action yellow" data-rescue="hints" data-ncq-main="rescue-hint">
-        <span><img src="assets/doku/ic_bulb.webp" alt=""><span class="kind"></span></span><span class="cost"></span>
-      </button>
-      <button class="action blue" data-rescue="mixes" data-ncq-main="rescue-shuffle">
-        <span><img src="assets/shuffle.svg" alt=""><span class="kind"></span></span><span class="cost"></span>
-      </button>
-    </div>
-    <button class="action" id="retry" data-ncq-main="retry" data-i18n="retry"></button>
+    <button id="peekBoard" aria-pressed="false" data-ncq-main="peek-board">
+      <svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1.7 11Q15 -7 28.3 11Q15 29 1.7 11Z" stroke="currentColor" fill="none" stroke-width="2.4"/><circle cx="15" cy="11" r="4.3" fill="currentColor"/></svg>
+      <span data-i18n="peekBoard"></span>
+    </button>
   </dialog>
   <dialog id="choice" aria-labelledby="question">
     <div id="orderArt" hidden aria-hidden="true"></div>
@@ -218,11 +269,36 @@
       <button class="action yellow" id="accept" data-ncq-main="accept-choice"></button>
     </div>
   </dialog>
+  <dialog id="toyUnlock" aria-labelledby="toyUnlockTitle toyName toyAmount" aria-describedby="toyFirst">
+    <h2 id="toyUnlockTitle" data-i18n="toyOpen"></h2>
+    <div class="toyBurst">
+      <i></i><i></i><i></i><i></i>
+      <img id="toyGiftIcon" alt=""><b id="toyAmount"></b>
+    </div>
+    <strong id="toyName"></strong>
+    <p id="toyFirst" data-i18n="toyFree"></p>
+    <button id="toyTry" class="action yellow" data-i18n="toyTry" data-ncq-main="first-use" autofocus></button>
+  </dialog>
+  <dialog id="mechanicGuide" aria-labelledby="mechanicTitle" aria-describedby="mechanicInfo">
+    <h2 id="mechanicTitle"></h2>
+    <div class="scroll">
+      <div id="mechanicStage" aria-hidden="true"></div>
+      <p id="mechanicInfo"></p>
+    </div>
+    <button class="action yellow ok" id="mechanicOk" data-ncq-main="mechanic" autofocus></button>
+  </dialog>
   <dialog id="guide" aria-labelledby="helpTitle">
     <div class="top"><h2 id="helpTitle" data-i18n="help"></h2><button class="close" data-i18n-attr="aria-label:close">×</button></div>
     <div class="scroll">
       <p data-i18n="sortGoal"></p>
       <p data-i18n="sortHow"></p>
+      <div id="mechanicList"></div>
+      <div class="toyGuide">
+        <img src="assets/toys/magnet.svg" data-i18n-attr="alt:hint" alt=""><span data-i18n="magnetHelp"></span>
+        <img src="assets/toys/pinwheel.svg" data-i18n-attr="alt:mix" alt=""><span data-i18n="pinwheelHelp"></span>
+        <img src="assets/toys/stamp.svg" data-i18n-attr="alt:stampToy" alt=""><span data-i18n="stampHelp"></span>
+        <img src="assets/toys/ice-clock.svg" data-i18n-attr="alt:iceToy" alt=""><span data-i18n="iceHelp"></span>
+      </div>
       <p data-i18n="earn"></p>
       <div class="goalHelp">
         <svg viewBox="0 0 108 80" aria-hidden="true">
@@ -496,23 +572,22 @@
         <h3 data-i18n="storeItems"></h3>
         <div id="products">
           <button data-item="hints" data-ncq-main="shop-hint">
-            <img src="assets/doku/ic_bulb.webp" alt=""><small></small>
+            <img src="assets/toys/magnet.svg" alt=""><small></small>
             <span class="itemName" data-i18n="hint"></span><span class="storePrice"><i class="coin"></i><span></span></span>
           </button>
           <button data-item="mixes" data-ncq-main="shop-mix">
-            <img src="assets/shuffle.svg" alt=""><small></small>
+            <img src="assets/toys/pinwheel.svg" alt=""><small></small>
             <span class="itemName" data-i18n="mix"></span><span class="storePrice"><i class="coin"></i><span></span></span>
           </button>
-          <button data-item="timeBoosts" data-ncq-main="shop-time" hidden>
-            <img src="assets/clock.svg" alt=""><small></small><span id="timeTag"></span>
-            <span class="itemName" data-i18n="addTime"></span><span class="storePrice"><i class="coin"></i><span></span></span>
+          <button data-item="paints" data-ncq-main="shop-stamp">
+            <img src="assets/toys/stamp.svg" alt=""><small></small>
+            <span class="itemName" data-i18n="stampToy"></span><span class="storePrice"><i class="coin"></i><span></span></span>
+          </button>
+          <button data-item="freezes" data-ncq-main="shop-freeze">
+            <img src="assets/toys/ice-clock.svg" alt=""><small></small>
+            <span class="itemName" data-i18n="iceToy"></span><span class="storePrice"><i class="coin"></i><span></span></span>
           </button>
         </div>
-        <button id="timeTrio" data-item="timeTrio" data-ncq-main="shop-time-trio" hidden>
-          <span class="threeClocks"><img src="assets/clock.svg" alt=""><img src="assets/clock.svg" alt=""><img src="assets/clock.svg" alt=""></span>
-          <span class="storeLabel"><span></span><small></small></span>
-          <span class="storePrice"><i class="coin"></i><span></span></span>
-        </button>
       </section>
       <section id="coinShelf" hidden>
         <h3><span data-i18n="storeCoins"></span><small id="mockStore" data-i18n="testBuy" hidden></small></h3>
@@ -566,7 +641,7 @@
         <h2 id="stickerTitle" aria-live="polite"></h2>
         <div id="payout" hidden>
           <i class="coin"></i><span id="gain"></span>
-          <span id="bonus" hidden><img src="assets/doku/ic_bulb.webp" alt="" data-i18n-attr="alt:hint">+1</span>
+          <span id="bonus" hidden><img src="assets/toys/magnet.svg" alt="" data-i18n-attr="alt:hint">+1</span>
         </div>
         <button class="close" data-i18n-attr="aria-label:close">×</button>
       </div>

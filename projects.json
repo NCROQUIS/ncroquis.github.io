@@ -156,8 +156,8 @@
     "category": "퍼즐",
     "play": "https://play.google.com/store/apps/details?id=com.ncroquis.emojicrush",
     "icon": "03ba6a2d9b1e",
-    "stores": "googleplay",
-    "apple": "",
+    "stores": "googleplay,appstore",
+    "apple": "6851547179",
     "toss_app": "",
     "kakaopay": ""
   },
@@ -462,8 +462,8 @@
     "category": "캐주얼",
     "play": "https://play.google.com/store/apps/details?id=com.ncroquis.qbipiggysmash",
     "icon": "9ee217f03551",
-    "stores": "googleplay",
-    "apple": "",
+    "stores": "googleplay,appstore",
+    "apple": "6840649386",
     "toss_app": "",
     "kakaopay": ""
   },

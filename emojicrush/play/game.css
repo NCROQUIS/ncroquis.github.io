@@ -546,6 +546,7 @@ body:has(#choice[open]) #failure{visibility:hidden}
 #views{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.22em;padding:.19em;background:#f2e4c9;border-radius:1.1em}
 #views button{border-radius:1em;font-size:.92em;line-height:1.06;padding:.52em .12em;overflow-wrap:anywhere}
 #views [aria-pressed=true]{background:#24685e;color:white}
+#views,#views button{touch-action:pan-y}
 #bookHeader,#payout{display:flex;align-items:center;justify-content:center;gap:.45em}
 #bookHeader{flex:none;font-size:.97em;padding-inline:.15em;color:#245d53}
 #groupName{margin-right:auto;overflow-wrap:anywhere;line-height:1.1}
@@ -554,15 +555,16 @@ body:has(#choice[open]) #failure{visibility:hidden}
 #browseGroups[aria-expanded=true]{background:#236b60;color:white}
 #filters{
   position:relative;display:flex;gap:.34em;padding:.15em .1em .25em;flex:none;
-  overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x;
-  scroll-snap-type:x proximity
+  overflow:auto hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x
 }
 #filters button{
-  position:relative;flex:none;flex-direction:column;scroll-snap-align:center;
+  position:relative;flex:none;flex-direction:column;
   background-color:#fffdf8;border:.1em solid #e8d5b8;border-radius:.82em;
-  min-width:0;width:20%;padding:.23em .1em .32em;gap:.14em;overflow:hidden;
+  min-width:0;width:20%;padding:.23em .1em .32em;gap:.14em;overflow:hidden;overflow:clip;
   box-shadow:0 .12em #e3ceac
 }
+#collection:not(.browsing) #filters button{touch-action:pan-x;cursor:grab}
+#collection :is(#views,#filters).dragging,#collection :is(#views,#filters).dragging button{cursor:grabbing;scale:1;translate:none}
 #filters img{width:2.15em;height:2.15em;object-fit:contain}
 #filters small{font-size:.7em;line-height:1.12;color:#67533e;font-variant-numeric:tabular-nums}
 #filters span{display:none;font-size:.78em;line-height:1.12;overflow-wrap:anywhere}
@@ -588,7 +590,7 @@ body:has(#choice[open]) #failure{visibility:hidden}
 #collection.browsing #filters{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
   gap:.46em .38em;overflow:hidden auto;scrollbar-width:thin;touch-action:pan-y;
-  flex:1;min-height:0;scroll-snap-type:none;padding:.15em .21em .45em
+  flex:1;min-height:0;padding:.15em .21em .45em
 }
 #collection.browsing #filters button{width:auto;padding:.3em .2em .42em}
 #collection.browsing #filters span{display:block;max-width:100%;font-size:.72em}

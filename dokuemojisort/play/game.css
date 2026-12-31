@@ -351,7 +351,11 @@ body[data-scene]:not([data-scene=pond]){background-image:var(--scene)}
 #wallet .coin{width:8.1em;height:8.1em;font-size:inherit}
 #coinGain{position:absolute;z-index:4;pointer-events:none;color:#fff8dd;font-size:37px;line-height:1;white-space:nowrap;-webkit-text-stroke:.13em #874415;paint-order:stroke fill;text-shadow:0 .09em #693513}
 .ncq-collect-layer[data-doku-flight] .ncq-collect-strip{background-image:url(assets/coin-spin.webp)}
-.ncq-collect-layer[data-doku-flight] .ncq-collect-piece{filter:drop-shadow(0 2px 2px #512f1a5c)}
+[data-doku-flight] .ncq-collect-piece{filter:drop-shadow(0 2px 2px #512f1a5c)}
+.smallCoinFlight{transform-origin:0 0;z-index:2}
+.smallCoinFlight .ncq-collect-piece{position:absolute;left:0;top:0;width:var(--ncq-collect-size);height:var(--ncq-collect-size);overflow:hidden;background:none}
+.smallCoinFlight .ncq-collect-piece::before{content:"";display:block;width:1200%;height:100%;background:url(assets/coin-spin.webp) left top/100% 100% no-repeat;animation:coinSpin var(--period) steps(12) var(--delay) infinite}
+@keyframes coinSpin{to{transform:translateX(-100%)}}
 .coinGlint{position:absolute;width:9px;height:9px;background:#fff9bd;clip-path:polygon(50% 0%,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none}
 .coinGlint:nth-child(even){width:6px;height:6px;background:#fff}
 #coins{line-height:1;flex:none}

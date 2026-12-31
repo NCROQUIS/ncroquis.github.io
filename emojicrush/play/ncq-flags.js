@@ -8,7 +8,7 @@ window.NCQ = (function (flags) {
     if (on) { flags.NCQ_ADS = true; flags["NCQ_ADS_" + slot] = true; }
   }
   return Object.freeze(flags);
-})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.13.5", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.emojicrush", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "SHOP_COINS": "REWARDED", "STAGE_CLEAR": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "emojicrush", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/emojicrush"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/emojicrush", "board": "https://ncroquis.github.io/emojicrush/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "emojicrush", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_120": {"id": "coin_120", "type": "consumable"}, "COIN_400": {"id": "coin_400", "type": "consumable"}, "COIN_720": {"id": "coin_720", "type": "consumable"}, "REMOVE_ADS": {"id": "remove_ads", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "af17fbb2f2b6941a6eca06f643c931a9c66071e8", "NCQ_AD_TIMING": {"start": 0, "gap": 0}, "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
+})({"NCQ_MARKET_WEB": true, "NCQ_TRACK_PUBLIC": true, "NCQ_PLATFORM": "web", "NCQ_VERSION": "1.14.0", "NCQ_VERSION_CODE": 0, "NCQ_PACKAGE": "com.ncroquis.emojicrush", "NCQ_WEB_ADS": {"origin": "https://ncroquis.github.io", "client": "ca-pub-6070264274618756", "site_ready": false, "banner_slot": "", "h5": "off", "formats": {"BANNER": "BANNER", "SHOP_COINS": "REWARDED", "STAGE_CLEAR": "INTERSTITIAL"}}, "NCQ_SURVEY": {"schema_version": "1", "game": "emojicrush", "environment": "live", "url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/surveys/live/emojicrush"}, "NCQ_FEEDBACK": {"url": "https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/feedback/emojicrush", "board": "https://ncroquis.github.io/emojicrush/feedback/"}, "NCQ_SAVE": true, "NCQ_AUTH": {"url": "https://ncq-game-api-476465444216.asia-northeast3.run.app", "game": "emojicrush", "environment": "test", "platform": "web", "firebase": {"projectId": "ncq-auth-test", "apiKey": "AIzaSyD4CoZ5Zgu5tn1I_xcEqyA-8OdNQY4hoFI", "appId": "1:1092518000531:web:59b3357077a1178a329a66"}}, "NCQ_WEB_DESTINATION": "public", "NCQ_WEB_PRODUCTS": {"COIN_120": {"id": "coin_120", "type": "consumable"}, "COIN_400": {"id": "coin_400", "type": "consumable"}, "COIN_720": {"id": "coin_720", "type": "consumable"}, "REMOVE_ADS": {"id": "remove_ads", "type": "non_consumable"}}, "NCQ_SOURCE_COMMIT": "5ffc328d9ef4203cba6594a0d6fc35e0d5996d6f", "NCQ_AD_TIMING": {"start": 0, "gap": 0}, "NCQ_VIEWPORT": {"pageScroll": false, "keyboardFocus": false}, "NCQ_DISPLAY": {"zoom": "locked", "awake": true, "textScale": "web", "orientation": "portrait"}});
 Object.assign(window, window.NCQ);
 // NcqRuntime — browser capabilities shared by development and release builds.
 // ES5. No network/storage. UUIDs always use the browser's cryptographic RNG.
@@ -464,16 +464,17 @@ var NcqDisplayCore = (function () {
 
 
 /* 엔크로키 지표 모듈 (ncq_build.py가 ncq-flags.js 뒤에 붙여요. 직접 고치지 마세요)
-   ncq-metrics 12 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
+   ncq-metrics 13 (2: 판 시작·끝 NcqMetrics.levelStart·levelEnd, 3: 광고·결제 도구가 보내는 광고·결제 이벤트,
    4: 저장 모듈의 save_tamper, 5: 게임 오류 app_error, 6: 토스 포인트 지급 promo_reward, 7: 진행 단계 NcqMetrics.step,
    8: 초기 반복 동선 NcqMetrics.flow — 20판·300건·14일, 9: 비정상 종료 app_exit·웹뷰 되살림 app_recover,
    10: 판 속성 levelStart·levelEnd의 map·layout·rules, 실험 배정 NcqMetrics.experiment — 더하기만 했어요: 속성 없이 부르는
-       예전 호출과 예전 이벤트는 그대로예요. 11: 실행·복구 사건 연결, 서버 수신 뒤 네이티브 ACK, 종료 원인 진단. 12: 설치별 첫 유입 경로)
+       예전 호출과 예전 이벤트는 그대로예요. 11: 실행·복구 사건 연결, 서버 수신 뒤 네이티브 ACK, 종료 원인 진단. 12: 설치별 첫 유입 경로.
+   13: engagement의 off — 그중 인터넷 없이 보던 시간)
 
    아래 이벤트는 게임 코드가 할 일 없이 저절로 모아 킥오프 서버로 보내요.
      first_open     이 기기에서 처음 실행 (설치 ID를 만들 때)
      session_start  세션 시작 (30분 넘게 쉬었다 다시 열면 새 세션)
-     engagement     화면을 보고 있던 시간(ms). 화면을 벗어날 때와 5분마다
+     engagement     화면을 보고 있던 시간(ms). 화면을 벗어날 때와 5분마다. 인터넷이 끊긴 채 보던 시간이 있으면 off(ms)도 실어요
      app_update     버전이 바뀐 뒤 처음 실행
    한 판씩 하는 게임은 판 시작·끝을 알려요 (Firebase 추천 이벤트와 같은 이름. 경험치로 오르는 유저 레벨이 아니에요):
      NcqMetrics.levelStart("stage-3")                  → level_start {level_name, round}
@@ -505,7 +506,7 @@ var NcqDisplayCore = (function () {
   if (!cfg || !cfg.url || !cfg.cn || typeof window === "undefined" || typeof document === "undefined") return;
 
   // @@ncq-metrics-spec 시작 — server/metrics/spec.json에서 만들어요. 여기를 고치지 말고 명세를 고친 뒤 python -m server.metrics.spec
-  var SDK = 12;                                 // 지표 모듈 판 (이벤트의 sdk). 모듈이 하는 일이 바뀌면 명세에서 올려요
+  var SDK = 13;                                 // 지표 모듈 판 (이벤트의 sdk). 모듈이 하는 일이 바뀌면 명세에서 올려요
   var SESSION_GAP = 1800000;                    // 이만큼(30분) 쉬면 새 세션
   var BEAT = 15000;                             // 살아 있음 기록 (꺼져도 그때까지 시간은 남는다)
   var ENGAGE_EVERY = 300000;                    // 오래 켜 둬도 이만큼(5분)마다 플레이 시간을 보낸다
@@ -757,6 +758,7 @@ var NcqMetricsPolicy = (function () {
   queue.c[ctxKey] = ctx;
   var session = loadJson("sess");
   var visibleSince = null, pendingMs = 0, lastEngage = now(), lastBeat = now();
+  var offline = offlineNow(), offlineMs = 0;  // 지금 끊겨 있는지, 보고 있던 시간(pendingMs) 중 끊긴 채였던 몫
   var sendingAt = 0, sendTicket = 0, failures = 0, retryAt = 0;  // 정기 전송은 한 번에 하나 (답이 1분 넘게 없으면 다음)
   var inflight = {};  // 보내는 중인 이벤트 ID → 보낸 시각 (답을 받기 전에 같은 이벤트를 또 보내지 않게)
   var rounds = {};    // 진행 중인 판: 판 이름 → {r: 판 ID, t: 시작, away: 안 보고 있던 시간, hid: 숨은 시각, p: 판 속성}
@@ -924,16 +926,28 @@ var NcqMetricsPolicy = (function () {
     session.last = t;
     save("sess", JSON.stringify(session));
   }
+  function offlineNow() {  // 기기가 끊겼다고 알려 줄 때만 true (모르면 연결된 것으로)
+    try { return navigator.onLine === false; } catch (e) { return false; }
+  }
+  function watched(ms) {
+    pendingMs += ms;
+    if (offline) offlineMs += ms;
+  }
   function settle(t) {  // 보고 있던 시간을 쌓아 둔 몫에 더한다
     if (visibleSince !== null) {
-      pendingMs += policy.visible(t - visibleSince, SESSION_GAP);
+      watched(policy.visible(t - visibleSince, SESSION_GAP));
       visibleSince = t;
     }
   }
   function engage(t) {
     settle(t);
-    if (policy.report_engagement(pendingMs, ENGAGE_MIN)) track("engagement", {ms: Math.round(pendingMs)});
+    if (policy.report_engagement(pendingMs, ENGAGE_MIN)) {
+      var props = {ms: Math.round(pendingMs)};
+      if (offlineMs > 0) props.off = Math.min(props.ms, Math.round(offlineMs));
+      track("engagement", props);
+    }
     pendingMs = 0;
+    offlineMs = 0;
     lastEngage = t;
   }
   function roundsAway(t, hid) {  // 화면을 벗어나면 진행 중인 판의 시간을 멈추고, 돌아오면 다시 잰다
@@ -960,6 +974,7 @@ var NcqMetricsPolicy = (function () {
     if (policy.new_session(!!session, session ? t - session.last : 0, SESSION_GAP)) startSession(t);
     else touch(t);
     if (visibleSince === null) visibleSince = t;
+    offline = offlineNow();
     lastBeat = t;
     flush(false);
     if (lastFlow) flow(lastFlow.state, {mode: lastFlow.mode});
@@ -969,7 +984,7 @@ var NcqMetricsPolicy = (function () {
     var t = now();
     if (policy.slept(t - lastBeat, BEAT)) {  // 타이머가 멈췄었다 (화면 알림 없이 앱이 뒤로 갔거나 기기가 잠들었다)
       for (var name in rounds) if (rounds[name].hid === null) rounds[name].away += t - lastBeat;
-      if (visibleSince !== null) pendingMs += policy.visible(lastBeat - visibleSince, SESSION_GAP);
+      if (visibleSince !== null) watched(policy.visible(lastBeat - visibleSince, SESSION_GAP));
       visibleSince = t;
       if (session && policy.new_session(true, t - session.last, SESSION_GAP)) {
         engage(t);
@@ -982,6 +997,10 @@ var NcqMetricsPolicy = (function () {
     touch(t);
     runMark(t, true);
     if (policy.engagement_due(t - lastEngage, ENGAGE_EVERY)) engage(t);
+  }
+  function network() {  // 끊기거나 이어지면 그때까지 본 시간을 나눠 담는다 (beat가 잠들었던 시간은 빼 줘요)
+    beat();
+    offline = offlineNow();
   }
   function isHidden() { return document.visibilityState ? document.visibilityState === "hidden" : !!document.hidden; }
   function safe(fn) {  // 이벤트·타이머 안에서 난 오류도 게임으로 번지지 않게
@@ -1404,7 +1423,8 @@ var NcqMetricsPolicy = (function () {
     window.addEventListener("pageshow", safe(function (e) { if (e && e.persisted) shown(); }));
     document.addEventListener("pause", safe(hidden), false);   // Capacitor·Cordova 앱이 뒤로 갈 때
     document.addEventListener("resume", safe(shown), false);
-    window.addEventListener("online", safe(function () { retryAt = 0; flush(false); }));
+    window.addEventListener("online", safe(function () { network(); retryAt = 0; flush(false); }));
+    window.addEventListener("offline", safe(network));
     window.addEventListener("error", safe(function (e) {  // 스크립트 오류만 (이미지·소리 못 불러옴은 빼요)
       if (!e || (e.target && e.target !== window)) return;
       appError("error", e.message, e.filename, e.lineno);
@@ -1412,11 +1432,11 @@ var NcqMetricsPolicy = (function () {
     window.addEventListener("unhandledrejection", safe(function (e) {
       appError("promise", reasonText(e && e.reason));
     }));
-    window.setInterval(safe(beat), BEAT);
+    window.setInterval(safe(network), BEAT);
     window.setInterval(safe(function () { flush(false); }), FLUSH_EVERY);
     window.setTimeout(safe(function () { flush(false); }), FIRST_FLUSH);
   } catch (e) { /* 지표 때문에 게임이 멈추면 안 된다 */ }
-})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"emojicrush","pf":"web","mk":"web","tr":"share","vn":"1.13.5","vc":0,"cm":"af17fbb","ft":[]});
+})({"url":"https://kickoff-476465444216.asia-northeast3.run.app/ncq/v1/sync","cn":"emojicrush","pf":"web","mk":"web","tr":"share","vn":"1.14.0","vc":0,"cm":"5ffc328","ft":[]});
 
 (function(w){
   var items=w.NCQ && w.NCQ.NCQ_WEB_PRODUCTS || {};

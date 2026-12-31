@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-ncq-orientation="portrait">
-<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=18d2a77d01a3eaae-d7dc3874c78a" data-ncq-title></script>
+<head><link data-ncq-title-preload rel="preload" as="image" href="ncq-brand-title.png?v=d7dc3874c78a"><script src="ncq-build-info.js?b=087e47385d1ea0ae-d7dc3874c78a" data-ncq-title></script>
 <script id="ncq-authored-motion" src="ncq-motion.js?v=7ee842d38428"></script>
   <meta charset="utf-8"><style id="ncq-text-scale">:where(html){font-size:16px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><style id="ncq-no-zoom">*{touch-action:manipulation}</style><script src="ncq-flags.js"></script><script src="ncq-review.js"></script><script src="ncq-account.js"></script><script src="ncq-device.js"></script><script src="ncq-popup.js"></script><script src="ncq-ads.js"></script><script src="ncq-feedback.js"></script><script src="ncq-auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
@@ -707,12 +707,22 @@
       <button data-view="animals" data-i18n="animals"></button>
       <button data-view="faces" data-i18n="faces"></button>
     </div>
+    <div id="bookHeader">
+      <span id="groupName"></span><button id="equip" hidden></button>
+      <button id="browseGroups" aria-controls="filters" aria-expanded="false">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <rect x="1" y="1" width="8" height="8" rx="2"/><rect x="11" y="1" width="8" height="8" rx="2"/>
+          <rect x="1" y="11" width="8" height="8" rx="2"/><rect x="11" y="11" width="8" height="8" rx="2"/>
+        </svg>
+        <span data-i18n="browseGroups"></span>
+      </button>
+    </div>
+    <div id="filters"></div>
+    <div id="albumFriends" class="friendPicker" role="group" data-i18n-attr="aria-label:animals" hidden></div>
     <div id="shelf" class="scroll">
-      <div id="filters"></div>
-      <div id="bookHeader"><span id="groupName"></span><button id="equip" hidden></button></div>
       <div id="pages"></div>
     </div>
-    <p id="caption"></p>
+    <button id="caption"></button>
     <button class="action yellow ok" data-ncq-main="collection" data-i18n="play"></button>
   </dialog>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -985,6 +995,7 @@
       <select id="goalTheme" data-i18n-attr="aria-label:themes"></select>
       <button id="nextTheme" data-i18n-attr="aria-label:nextTheme">›</button>
     </div>
+    <div id="goalFriends" class="friendPicker" role="group" data-i18n-attr="aria-label:animals" hidden></div>
     <div id="goalChoices" class="scroll" role="group" aria-labelledby="goalTheme"></div>
     <div class="row">
       <button class="action ok" data-i18n="cancel"></button>

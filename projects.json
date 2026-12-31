@@ -10,9 +10,9 @@
     "version": "0.4.0",
     "developer": "ncroquis-dev",
     "category": "퍼즐",
-    "play": "",
+    "play": "https://play.google.com/store/apps/details?id=com.ncroquis.dokuemojisort",
     "icon": "a3b90bffbd6e",
-    "stores": "",
+    "stores": "googleplay",
     "apple": "",
     "toss_app": "",
     "kakaopay": ""
